@@ -1,6 +1,7 @@
 import type { Server } from "http";
 import { app, net, session } from "electron";
 import type { Logger } from "./RemoteLogger";
+import { isTrustedRequest, denyRequest } from "./server";
 
 const PROXY_HOSTS = [
   { host: "www.pathofexile.com", official: true },
@@ -23,6 +24,10 @@ export class HttpProxy {
   constructor(server: Server, logger: Logger) {
     server.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
+      if (!isTrustedRequest(req)) {
+        denyRequest(res);
+        return;
+      }
       const host = req.url.split("/", 3)[2];
 
       const official = PROXY_HOSTS.find(
