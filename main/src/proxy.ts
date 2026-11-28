@@ -15,7 +15,8 @@ const PROXY_HOSTS = [
   { host: "fr.pathofexile.com", official: true },
   { host: "poe.ninja", official: false },
   { host: "www.poeprices.info", official: false },
-  // me :)
+  // TODO(remove-ee2-api): upstream dev's price cache; remove once poe.ninja has a
+  // combined PoE2 endpoint (see renderer/src/web/background/Prices.ts)
   { host: "api.exiledexchange2.dev", official: false },
 ];
 

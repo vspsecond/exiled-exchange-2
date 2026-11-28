@@ -169,6 +169,12 @@ export const usePoeninja = createGlobalState(() => {
       isLoading.value = true;
       downloadController = new AbortController();
 
+      // TODO(remove-ee2-api): api.exiledexchange2.dev is only a cache that merges
+      // poe.ninja's PoE2 per-category overviews (~23 requests) into one file.
+      // When poe.ninja offers a combined PoE2 endpoint like PoE1's
+      // `poe.ninja/poe1/api/economy/current/dense/overviews?league=...`
+      // (checked 2026-11-28: `poe2/.../dense/overviews` returned 404), fetch from
+      // poe.ninja directly and drop this host from main/src/proxy.ts.
       ITEM_DROP.value = JSON.parse(
         await Host.proxy("api.exiledexchange2.dev/proxy/data/item-drop.json", {
           signal: downloadController.signal,
