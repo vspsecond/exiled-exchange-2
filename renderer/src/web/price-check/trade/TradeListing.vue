@@ -130,7 +130,6 @@
 import {
   defineComponent,
   computed,
-  watch,
   PropType,
   inject,
   ref,
@@ -146,7 +145,6 @@ import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ItemCategory, ParsedItem } from "@/parser";
-import { artificialSlowdown } from "./artificial-slowdown";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
@@ -155,8 +153,6 @@ import { useTradeApi } from "./trade-api";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
-
-const slowdown = artificialSlowdown(900);
 
 const SHOW_RESULTS = 20;
 
@@ -187,14 +183,6 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    watch(
-      () => props.item,
-      (item) => {
-        slowdown.reset(item);
-      },
-      { immediate: true },
-    );
-
     const { error, searchResult, groupedResults, search } = useTradeApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
@@ -236,16 +224,12 @@ export default defineComponent({
       t,
       list: searchResult,
       groupedResults: computed(() => {
-        if (!slowdown.isReady.value) {
-          return Array<undefined>(SHOW_RESULTS);
-        } else {
-          return [
-            ...groupedResults.value,
-            ...(groupedResults.value.length < SHOW_RESULTS
-              ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
-              : []),
-          ];
-        }
+        return [
+          ...groupedResults.value,
+          ...(groupedResults.value.length < SHOW_RESULTS
+            ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
+            : []),
+        ];
       }),
       execSearch: () => {
         search(props.filters, props.stats, props.item);
