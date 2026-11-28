@@ -35,8 +35,7 @@ import {
   _configModelValue,
   findWidget,
 } from "./utils";
-import { PriceCheckWidget, DelveGridWidget } from "@/web/overlay/interfaces";
-import { ItemCheckWidget } from "../item-check/widget.js";
+import { PriceCheckWidget } from "@/web/overlay/interfaces";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
@@ -46,14 +45,6 @@ const props = defineProps(configProp());
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = findWidget<PriceCheckWidget>(
     "price-check",
-    props.config,
-  )!;
-  const itemCheckWidget = findWidget<ItemCheckWidget>(
-    "item-check",
-    props.config,
-  )!;
-  const delveGridWidget = findWidget<DelveGridWidget>(
-    "delve-grid",
     props.config,
   )!;
   return [
@@ -77,18 +68,6 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.overlay",
       config: _configModelValue(props.config, "overlayKey"),
       required: true,
-    },
-    {
-      translationKey: "map_check.name",
-      config: _configModelValue(itemCheckWidget, "hotkey"),
-    },
-    {
-      translationKey: "item.info",
-      config: _configModelValue(itemCheckWidget, "hotkey"),
-    },
-    {
-      translationKey: "settings.delve_grid",
-      config: _configModelValue(delveGridWidget, "toggleKey"),
     },
   ];
 });

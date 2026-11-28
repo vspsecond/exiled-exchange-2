@@ -3,13 +3,17 @@ import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
 
+export const configDir = () =>
+  path.join(app.getPath("userData"), "apt-lite-data");
+
+// Config of the original Exiled Exchange 2, read once to import settings.
+// It is never written, so the original app keeps working with its own config.
+const upstreamConfig = () =>
+  path.join(app.getPath("userData"), "apt-data", "config.json");
+
 export class ConfigStore {
   private isTmpFile = false;
-  private cfgPath = path.join(
-    app.getPath("userData"),
-    "apt-data",
-    "config.json",
-  );
+  private cfgPath = path.join(configDir(), "config.json");
 
   constructor(server: ServerEvents) {
     server.onEventAnyClient("CLIENT->MAIN::save-config", (cfg) => {
@@ -22,11 +26,12 @@ export class ConfigStore {
   }
 
   async load(): Promise<string | null> {
-    let contents: string | null = null;
-    try {
-      contents = await fs.readFile(this.cfgPath, "utf8");
-    } catch {}
-    return contents;
+    for (const file of [this.cfgPath, upstreamConfig()]) {
+      try {
+        return await fs.readFile(file, "utf8");
+      } catch {}
+    }
+    return null;
   }
 
   private async save(contents: string, tmp: boolean) {

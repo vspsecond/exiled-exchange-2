@@ -7,24 +7,15 @@ import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
-import { addFileUploadRoutes } from "./host-files/file-uploads";
-import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
 
 export const server = createServer();
 const websocketServer = new WebSocketServer({ noServer: true });
 let lastActiveClient: WebSocket;
 
-addFileUploadRoutes(server);
-
 if (!process.env.VITE_DEV_SERVER_URL) {
   server.addListener("request", (req, res) => {
-    if (
-      req.url?.startsWith("/config") ||
-      req.url?.startsWith("/uploads") ||
-      req.url?.startsWith("/proxy")
-    )
-      return;
+    if (req.url?.startsWith("/config") || req.url?.startsWith("/proxy")) return;
 
     const filePath = req.url === "/" ? "/index.html" : req.url!;
     switch (path.extname(filePath)) {
@@ -87,10 +78,7 @@ server.on("upgrade", (req, socket, head) => {
   });
 });
 
-export async function startServer(
-  appUpdater: AppUpdater,
-  logger: Logger,
-): Promise<number> {
+export async function startServer(logger: Logger): Promise<number> {
   const configStore = new ConfigStore(eventPipe);
 
   websocketServer.on("connection", (socket) => {
@@ -121,7 +109,6 @@ export async function startServer(
       res.setHeader("content-type", "application/json");
       const resBody: HostState = {
         version: app.getVersion(),
-        updater: appUpdater.info,
         contents: await configStore.load(),
       };
       res.end(JSON.stringify(resBody));

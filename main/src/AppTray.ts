@@ -1,6 +1,7 @@
 import path from "path";
 import { app, Tray, Menu, shell, nativeImage, dialog } from "electron";
 import type { ServerEvents } from "./server";
+import { configDir } from "./host-files/ConfigStore";
 
 export class AppTray {
   public overlayKey = "Shift + Space";
@@ -23,7 +24,7 @@ export class AppTray {
     }
 
     this.tray = new Tray(trayImage);
-    this.tray.setToolTip(`Exiled Exchange 2 v${app.getVersion()}`);
+    this.tray.setToolTip(`PoE2 Trade Lite v${app.getVersion()}`);
     this.rebuildMenu();
 
     server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
@@ -54,7 +55,7 @@ export class AppTray {
       {
         label: "Open config folder",
         click: () => {
-          shell.openPath(path.join(app.getPath("userData"), "apt-data"));
+          shell.openPath(configDir());
         },
       },
       {

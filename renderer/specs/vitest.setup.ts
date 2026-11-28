@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import { Headers } from "node-fetch"; // Assuming you are using node-fetch
-import { Config, TipsFrequency } from "@/web/Config";
+import { Config } from "@/web/Config";
 
 vi.mock("@/web/Config", async () => {
   return {
@@ -13,9 +13,6 @@ vi.mock("@/web/Config", async () => {
         return mockConfig.widgets.find((w) => w.wmType === type)!;
       }
     }),
-    TipsFrequency: {
-      Always: 1,
-    },
   };
 });
 let mockConfig: Config;
@@ -129,7 +126,6 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     overlayBackgroundClose: false,
     restoreClipboard: false,
     commands: [],
-    clientLog: null,
     gameConfig: null,
     windowTitle: "Test Window",
     logKeys: false,
@@ -154,10 +150,6 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     fontSize: 12,
     showAttachNotification: true,
     overlayAlwaysClose: false,
-    enableAlphas: false,
-    alphas: [],
-    tipsFrequency: TipsFrequency.Always,
-    readClientLog: false,
     hideOverlayOnBlur: false,
   };
 

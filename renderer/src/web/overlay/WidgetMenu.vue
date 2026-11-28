@@ -24,7 +24,7 @@
             <template v-if="widget.title">{{ widget.title }}</template>
           </button>
         </template>
-        <ui-popover>
+        <ui-popover v-if="instantiableWidgets.length">
           <template #target>
             <button class="rounded text-gray-600 px-2 py-1 leading-none">
               <i class="fas fa-ellipsis-h"></i>

@@ -76,7 +76,6 @@ import LoadingAnimation from "./LoadingAnimation.vue";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
-import { useClientLog } from "@/web/client-log/client-log";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -89,7 +88,6 @@ export default defineComponent({
   setup() {
     usePoeninja();
     useLeagues().load();
-    const { handleLine } = useClientLog();
 
     const active = shallowRef(!Host.isElectron);
     const gameFocused = shallowRef(false);
@@ -151,21 +149,6 @@ export default defineComponent({
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });
-
-    const lineQueue: string[] = [];
-    let processing = false;
-    Host.onEvent("MAIN->CLIENT::game-log", (e) => {
-      lineQueue.push(...e.lines);
-      processQueue();
-    });
-    function processQueue() {
-      if (processing) return;
-      processing = true;
-      while (lineQueue.length) {
-        handleLine(lineQueue.shift()!);
-      }
-      processing = false;
-    }
 
     onMounted(() => {
       nextTick(() => {

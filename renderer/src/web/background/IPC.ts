@@ -1,9 +1,4 @@
-import type {
-  IpcEvent,
-  IpcEventPayload,
-  UpdateInfo,
-  HostState,
-} from "@ipc/types";
+import type { IpcEvent, IpcEventPayload, HostState } from "@ipc/types";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
 
@@ -12,14 +7,10 @@ class HostTransport {
   private socket!: Sockette;
   logs = shallowRef("");
   version = shallowRef("0.0.00000");
-  updateInfo = shallowRef<UpdateInfo>({ state: "initial" });
 
   async init() {
     this.onEvent("MAIN->CLIENT::log-entry", (entry) => {
       this.logs.value += entry.message;
-    });
-    this.onEvent("MAIN->CLIENT::updater-state", (info) => {
-      this.updateInfo.value = info;
     });
     await new Promise((resolve) => {
       this.socket = new Sockette(`ws://${window.location.host}/events`, {
@@ -67,18 +58,7 @@ class HostTransport {
     const config = (await response.json()) as HostState;
     // TODO: refactor this
     this.version.value = config.version;
-    this.updateInfo.value = config.updater;
     return config.contents;
-  }
-
-  async importFile(file: File): Promise<string> {
-    const response = await fetch(`/uploads/${file.name}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
-      body: file,
-    });
-    const body = (await response.json()) as { name: string };
-    return body.name;
   }
 
   proxy: (typeof window)["fetch"] = async (url, init) => {

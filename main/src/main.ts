@@ -9,13 +9,9 @@ import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";
-import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
-import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
-import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
-import { FileWriter } from "./host-files/FileWriter";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -67,21 +63,9 @@ let tray: AppTray;
     const logger = new Logger(eventPipe);
     const gameConfig = new GameConfig(eventPipe, logger);
     const poeWindow = new GameWindow();
-    const appUpdater = new AppUpdater(eventPipe);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _httpProxy = new HttpProxy(server, logger);
-    const fileWriter = new FileWriter(eventPipe, logger);
-    const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
 
-    if (process.env.VITE_DEV_SERVER_URL) {
-      try {
-        await installExtension(VUEJS_DEVTOOLS);
-        logger.write("info Vue Devtools installed");
-      } catch (error) {
-        logger.write(`error installing Vue Devtools: ${error}`);
-        console.log(`error installing Vue Devtools: ${error}`);
-      }
-    }
     process.addListener("uncaughtException", (err) => {
       logger.write(`error [uncaughtException] ${err.message}, ${err.stack}`);
     });
@@ -114,19 +98,15 @@ let tray: AppTray;
               cfg.stashScroll,
               cfg.logKeys,
               cfg.restoreClipboard,
-              cfg.language,
             );
             shortcuts.updateDelay(cfg.initialDelay);
-            gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
             gameConfig.readConfig(cfg.gameConfig ?? "");
-            appUpdater.checkAtStartup();
             tray.overlayKey = cfg.overlayKey;
-            fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
           },
         );
         uIOhook.start();
         console.log("uIOhook started");
-        const port = await startServer(appUpdater, logger);
+        const port = await startServer(logger);
         // TODO: move up (currently crashes)
         logger.write(`info ${os.type()} ${os.release} / v${app.getVersion()}`);
         overlay.loadAppPage(port);

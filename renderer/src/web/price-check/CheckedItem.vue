@@ -37,26 +37,6 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
-    <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
-      <!-- <div class="mb-1">
-        {{ t("Support development on") }}
-        <a
-          href="https://patreon.com/awakened_poe_trade"
-          class="inline-flex align-middle animate__animated animate__fadeInRight"
-          target="_blank"
-          ><img class="inline h-5" src="/images/Patreon.svg"
-        /></a>
-      </div> -->
-      <i18n-t keypath="app.thanks_3rd_party" tag="div">
-        <a
-          href="https://poe.ninja/support"
-          target="_blank"
-          class="bg-gray-900 px-1 rounded"
-          >poe.ninja</a
-        >
-      </i18n-t>
-    </div>
-    <tip v-else-if="showTip" :selected="showTip" />
   </div>
 </template>
 
@@ -82,19 +62,14 @@ import { createPresets } from "./filters/create-presets";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
-import Tip from "../help/Tip.vue";
 import {
   CATEGORY_TO_TRADE_ID,
   createTradeRequest,
 } from "./trade/pathofexile-trade";
-import { AppConfig, TipsFrequency } from "@/web/Config";
+import { AppConfig } from "@/web/Config";
 import { FilterPreset } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
-import { randomTip, TIP_FREQUENCY_MAP } from "../help/tips";
-
-let _showSupportLinksCounter = 0;
-let _showTipCounter = 15;
 
 export default defineComponent({
   name: "CheckedItem",
@@ -108,7 +83,6 @@ export default defineComponent({
     FiltersBlock,
     FilterName,
     StackValue,
-    Tip,
   },
   props: {
     item: {
@@ -285,42 +259,6 @@ export default defineComponent({
       }
     }
 
-    const showSupportLinks = ref(false);
-    const showTip = ref(0);
-    watch(
-      () => [props.item, doSearch.value],
-      ([cItem, cInteracted], [pItem]) => {
-        if (
-          _showSupportLinksCounter >= 13 &&
-          (!cInteracted || tradeAPI.value === "bulk")
-        ) {
-          showSupportLinks.value = true;
-          _showSupportLinksCounter = 0;
-        } else {
-          showSupportLinks.value = false;
-          if (
-            AppConfig().tipsFrequency !== TipsFrequency.Never &&
-            (AppConfig().tipsFrequency === TipsFrequency.Always ||
-              _showTipCounter >=
-                TIP_FREQUENCY_MAP[AppConfig().tipsFrequency]) &&
-            !cInteracted
-          ) {
-            _showTipCounter = 0;
-            showTip.value = randomTip();
-          } else {
-            showTip.value = 0;
-            if (cItem !== pItem) {
-              _showTipCounter += 1;
-            }
-          }
-
-          if (cItem !== pItem) {
-            _showSupportLinksCounter += 1;
-          }
-        }
-      },
-    );
-
     watch(
       () => itemFilters.value.itemEditorSelection,
       (val) => {
@@ -339,10 +277,8 @@ export default defineComponent({
       tradeAPI,
       tradeService,
       filtersComponent,
-      showTip,
       noUniqueSelection,
       handleSearchMouseenter,
-      showSupportLinks,
       presets: computed(() =>
         presets.value.presets.map((preset) => ({
           id: preset.id,
