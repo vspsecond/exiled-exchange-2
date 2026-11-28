@@ -10,6 +10,8 @@ const POLL_LIMIT = 500;
 // wrong content (= restored clipboard, potentially containing password).
 const RESTORE_AFTER = 120;
 
+// Electron's clipboard API is asynchronous (readText/writeText return
+// promises), so every step that the game depends on is awaited in order.
 export class HostClipboard {
   private pollPromise?: Promise<string>;
   private elapsed = 0;
@@ -28,63 +30,82 @@ export class HostClipboard {
     this.shouldRestore = restoreClipboard;
   }
 
-  async readItemText(): Promise<string> {
+  // `pressCopyKeys` is called once the clipboard is prepared, so the game
+  // never copies the item before we clear the old item text.
+  async readItemText(pressCopyKeys: () => void): Promise<string> {
     this.elapsed = 0;
     if (this.pollPromise) {
+      pressCopyKeys();
       return await this.pollPromise;
     }
 
-    let textBefore = clipboard.readText();
-    if (isPoeItem(textBefore)) {
-      textBefore = "";
-      if (process.platform !== "linux") {
-        clipboard.writeText("");
-      } else {
-        // workaround KDE's "Prevent empty clipboard" feature
-        // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
-        clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+    let resolvePoll!: (text: string) => void;
+    let rejectPoll!: (err: Error) => void;
+    this.pollPromise = new Promise((resolve, reject) => {
+      resolvePoll = resolve;
+      rejectPoll = reject;
+    });
+    const pollPromise = this.pollPromise;
+
+    let textBefore = "";
+    try {
+      textBefore = await clipboard.readText();
+      if (isPoeItem(textBefore)) {
+        textBefore = "";
+        if (process.platform !== "linux") {
+          await clipboard.writeText("");
+        } else {
+          // workaround KDE's "Prevent empty clipboard" feature
+          // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
+          await clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+        }
+      } else if (process.platform === "linux") {
+        // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
+        await clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
       }
-    } else if (process.platform === "linux") {
-      // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
-      clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+    } catch (err) {
+      this.pollPromise = undefined;
+      rejectPoll(err as Error);
+      return await pollPromise;
     }
 
-    this.pollPromise = new Promise((resolve, reject) => {
-      const poll = () => {
-        const textAfter = clipboard.readText();
+    pressCopyKeys();
 
-        if (isPoeItem(textAfter)) {
+    const poll = async () => {
+      const textAfter = await clipboard.readText();
+
+      if (isPoeItem(textAfter)) {
+        if (this.shouldRestore) {
+          await clipboard.writeText(textBefore);
+        }
+        this.pollPromise = undefined;
+        resolvePoll(textAfter);
+      } else {
+        this.elapsed += POLL_DELAY;
+        if (this.elapsed < POLL_LIMIT) {
+          setTimeout(() => {
+            void poll();
+          }, POLL_DELAY);
+        } else {
           if (this.shouldRestore) {
-            clipboard.writeText(textBefore);
+            await clipboard.writeText(textBefore);
           }
           this.pollPromise = undefined;
-          resolve(textAfter);
-        } else {
-          this.elapsed += POLL_DELAY;
-          if (this.elapsed < POLL_LIMIT) {
-            setTimeout(poll, POLL_DELAY);
-          } else {
-            if (this.shouldRestore) {
-              clipboard.writeText(textBefore);
-            }
-            this.pollPromise = undefined;
-
-            if (!isPoeItem(textAfter)) {
-              this.logger.write("warn [ClipboardPoller] No item text found.");
-            }
-            reject(new Error("Reading clipboard timed out"));
-          }
+          this.logger.write("warn [ClipboardPoller] No item text found.");
+          rejectPoll(new Error("Reading clipboard timed out"));
         }
-      };
-      setTimeout(poll, this.initialDelay);
-    });
+      }
+    };
+    setTimeout(() => {
+      void poll();
+    }, this.initialDelay);
 
-    return await this.pollPromise;
+    return await pollPromise;
   }
 
   // when `shouldRestore` is false, this function continues
   // to work as a throttler for callback
-  restoreShortly(cb: (clipboard: Clipboard) => void) {
+  async restoreShortly(cb: (clipboard: Clipboard) => Promise<void>) {
     // Not only do we not overwrite the clipboard, but we don't exec callback.
     // This throttling helps against disconnects from "Too many actions".
     if (!this.isRestored) {
@@ -92,14 +113,18 @@ export class HostClipboard {
     }
 
     this.isRestored = false;
-    const saved = clipboard.readText();
-    cb(clipboard);
-    setTimeout(() => {
-      if (this.shouldRestore) {
-        clipboard.writeText(saved);
-      }
+    try {
+      const saved = await clipboard.readText();
+      await cb(clipboard);
+      setTimeout(() => {
+        if (this.shouldRestore) {
+          void clipboard.writeText(saved);
+        }
+        this.isRestored = true;
+      }, RESTORE_AFTER);
+    } catch {
       this.isRestored = true;
-    }, RESTORE_AFTER);
+    }
   }
 
   updateDelay(delay: number) {
