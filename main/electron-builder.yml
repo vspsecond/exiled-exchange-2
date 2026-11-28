@@ -1,4 +1,5 @@
-productName: "Exiled Exchange 2"
+appId: "com.vspsecond.poe2-trade-lite"
+productName: "PoE2 Trade Lite"
 npmRebuild: false
 files:
   - "package.json"

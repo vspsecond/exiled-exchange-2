@@ -8,8 +8,14 @@ export const configDir = () =>
 
 // Config of the original Exiled Exchange 2, read once to import settings.
 // It is never written, so the original app keeps working with its own config.
+// This app's own data lives in its own folder (named after the package).
 const upstreamConfig = () =>
-  path.join(app.getPath("userData"), "apt-data", "config.json");
+  path.join(
+    app.getPath("appData"),
+    "exiled-exchange-2",
+    "apt-data",
+    "config.json",
+  );
 
 export class ConfigStore {
   private isTmpFile = false;
