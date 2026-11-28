@@ -65,8 +65,13 @@ class HostTransport {
     return await window.fetch(`/proxy/${url as string}`, init);
   };
 
+  // Exile Lens (Rust/Tauri host) provides the same overlay as Electron.
   get isElectron() {
-    return navigator.userAgent.includes("Electron");
+    return navigator.userAgent.includes("Electron") || this.isExileLens;
+  }
+
+  get isExileLens() {
+    return navigator.userAgent.includes("ExileLens");
   }
 }
 

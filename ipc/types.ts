@@ -59,7 +59,8 @@ export type IpcEvent =
   | IpcWidgetAction
   | IpcItemText
   | IpcConfigChanged
-  | IpcUserAction;
+  | IpcUserAction
+  | IpcOpenBrowser;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -158,6 +159,9 @@ type IpcItemText = Event<
 // Hotkeyable actions are defined in `ShortcutAction`.
 // Actions below are triggered by user interaction with the UI.
 type IpcUserAction = Event<"CLIENT->MAIN::user-action", { action: "quit" }>;
+
+// Exile Lens only: show a page in the built-in trade browser window.
+type IpcOpenBrowser = Event<"CLIENT->MAIN::open-browser", { url: string }>;
 
 interface Event<TName extends string, TPayload = undefined> {
   name: TName;

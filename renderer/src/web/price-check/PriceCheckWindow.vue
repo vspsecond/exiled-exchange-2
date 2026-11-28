@@ -413,6 +413,14 @@ export default defineComponent({
     const iframeEl = shallowRef<HTMLIFrameElement | null>(null);
 
     function showBrowser(url: string) {
+      // Exile Lens has no <webview>: it opens the page in its own window
+      if (Host.isExileLens) {
+        Host.sendEvent({
+          name: "CLIENT->MAIN::open-browser",
+          payload: { url },
+        });
+        return;
+      }
       wm.setFlag(props.config.wmId, "has-browser", true);
       nextTick(() => {
         iframeEl.value!.src = url;
