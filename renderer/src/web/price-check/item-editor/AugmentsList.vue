@@ -1,5 +1,5 @@
 <template>
-  <hr class="my-1 border-gray-700" />
+  <hr class="el-divider my-1" />
   <div class="overflow-y-auto max-h-96">
     <item-editor-item
       v-for="augment in augments"

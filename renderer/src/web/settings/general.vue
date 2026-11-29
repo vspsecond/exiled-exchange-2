@@ -1,8 +1,9 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="el-settings-page">
+    <h2 class="el-section-title mb-4">{{ t("settings.general") }}</h2>
     <div class="mb-4">
       <div class="flex-1 mb-1">{{ t(":language") }}</div>
-      <select v-model="language" class="p-1 rounded bg-gray-700 w-24">
+      <select v-model="language" class="el-input w-44">
         <option value="en">English</option>
         <option value="ru">Русский</option>
         <option value="cmn-Hant">正體中文</option>
@@ -16,7 +17,7 @@
     </div>
     <div class="mb-4" v-if="language !== 'en'">
       <div class="flex-1 mb-1">{{ t(":preferred_trade_site") }}</div>
-      <select v-model="preferredTradeSite" class="p-1 rounded bg-gray-700 w-24">
+      <select v-model="preferredTradeSite" class="el-input w-44">
         <option value="default">{{ tradeUrl }}</option>
         <option value="www">www.pathofexile.com</option>
       </select>
@@ -34,10 +35,10 @@
     </div>
     <div class="mb-4">
       <div class="flex-1 mb-1">{{ t(":font_size") }}</div>
-      <div class="flex gap-1">
+      <div class="flex gap-2 items-center">
         <input
           v-model.number="fontSize"
-          class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
+          class="el-input block w-16 text-center"
         />
         <span>px</span>
       </div>
@@ -49,17 +50,17 @@
       <div class="flex-1 mb-1">{{ t(":poe_cfg_file") }}</div>
       <input
         v-model.trim="gameConfig"
-        class="rounded bg-gray-900 px-1 block w-full font-sans"
+        class="el-input block w-full"
         placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
       />
     </div>
-    <hr class="mb-4 mx-8 border-gray-700" />
+    <hr class="el-divider mb-4" />
     <div class="mb-2">
       <div class="mb-1">{{ t(":overlay_bg") }}</div>
       <div class="flex gap-4 items-baseline">
         <input
           v-model="overlayBackground"
-          class="rounded bg-gray-900 px-1 block w-48 font-poe text-center"
+          class="el-input block w-48 text-center"
         />
         <ui-radio v-model="overlayBackground" value="rgba(255, 255, 255, 0)">{{
           t(":overlay_bg_none")
@@ -81,20 +82,17 @@
     <ui-checkbox class="mb-1" v-model="hideOverlayOnBlur">{{
       t(":hide_overlay_on_blur")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
+    <div class="el-hint mb-4 ml-[22px]">
       {{ t(":hide_overlay_on_blur_hint") }}
     </div>
     <div class="mb-4">
       <div class="flex-1 mb-1">
         {{ t(":window_title") }}
-        <span class="bg-gray-200 text-gray-900 rounded px-1">{{
+        <span class="el-chip el-chip-warning ml-1">{{
           t("Restart required")
         }}</span>
       </div>
-      <input
-        v-model="windowTitle"
-        class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
-      />
+      <input v-model="windowTitle" class="el-input block w-full mb-1" />
     </div>
   </div>
 </template>

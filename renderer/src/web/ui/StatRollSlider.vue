@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex justify-between bg-gray-700 rounded relative p-0.5 items-center h-5"
+    class="flex justify-between rounded-el-chip relative p-0.5 items-center h-5 bg-el-sunken border border-el-border"
     ref="rootEl"
     :class="$style[state.mode]"
     @mousedown="handleMousedown"
@@ -138,10 +138,10 @@ export default defineComponent({
   @apply w-0.5;
   background: linear-gradient(
     to bottom,
-    #000 10%,
+    #fff 10%,
     transparent 30%,
     transparent 70%,
-    #000 90%
+    #fff 90%
   );
   height: 100%;
   pointer-events: none;
@@ -162,7 +162,7 @@ export default defineComponent({
     background-image: linear-gradient(
       to right,
       transparent calc(-1 * var(--left) - 5%),
-      theme("colors.gray.400") 80%
+      rgba(226, 184, 102, 0.6) 80%
     );
   }
 
@@ -172,26 +172,28 @@ export default defineComponent({
     background-image: linear-gradient(
       to left,
       transparent calc(-1 * var(--right) - 5%),
-      theme("colors.gray.400") 80%
+      rgba(226, 184, 102, 0.6) 80%
     );
   }
 
   .range & {
     left: var(--left);
     right: var(--right);
-    background-color: theme("colors.gray.400");
+    background-color: rgba(226, 184, 102, 0.6);
   }
 }
 
 .bound {
   line-height: none;
   z-index: 1;
-  @apply text-gray-500;
+  color: var(--el-text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
 
   &.inclusive {
-    @apply text-black;
+    color: var(--el-accent-ink);
   }
 
   &:first-child {
@@ -204,9 +206,13 @@ export default defineComponent({
 
 .popup {
   position: absolute;
-  @apply bg-blue-600;
+  background: var(--el-accent);
+  color: var(--el-accent-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--el-shadow-sm);
   @apply px-1 mb-1;
-  @apply rounded;
+  border-radius: var(--el-radius-chip);
   bottom: 100%;
   min-width: 1.8rem;
   text-align: center;

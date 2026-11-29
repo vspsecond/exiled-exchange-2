@@ -1,25 +1,16 @@
 <template>
   <div class="flex gap-px">
     <template v-if="builtin">
-      <button
-        @click="open(false)"
-        class="bg-gray-700 text-gray-400 rounded-l px-2"
-      >
+      <button @click="open(false)" class="btn btn-sm rounded-r-none">
         {{ t(text) }}
       </button>
-      <button
-        @click="open(true)"
-        class="bg-gray-700 text-gray-400 rounded-r px-2"
-      >
-        <i class="fas fa-external-link-alt text-xs" />
+      <button @click="open(true)" class="btn btn-sm rounded-l-none">
+        <i class="fas fa-external-link-alt text-[10px] text-gray-400" />
       </button>
     </template>
-    <button
-      v-else
-      @click="open(true)"
-      class="bg-gray-700 text-gray-400 rounded px-2"
-    >
-      {{ t(text) }} <i class="fas fa-external-link-alt text-xs" />
+    <button v-else @click="open(true)" class="btn btn-sm">
+      {{ t(text) }}
+      <i class="fas fa-external-link-alt text-[10px] text-gray-400" />
     </button>
   </div>
 </template>

@@ -4,16 +4,20 @@
     @click="showRateLimitState = !showRateLimitState"
     v-bind="$attrs"
   >
+    <i class="fas fa-tachometer-alt text-xs"></i>
     Rate limiting
   </button>
   <div
     v-if="showRateLimitState"
-    class="font-sans p-4 bg-gray-800 text-gray-400 mb-8 border border-gray-900 absolute bottom-0"
-    style="border-width: 0.25rem"
+    class="el-panel p-3 text-gray-300 text-xs el-num absolute"
+    style="bottom: 2.5rem"
     v-bind="$attrs"
   >
     <div v-for="limit in limits" :key="limit.policy">
-      <div :class="{ 'text-red-400': limit.hasQueue }">
+      <div
+        class="font-semibold text-gray-200"
+        :class="{ 'text-warning': limit.hasQueue }"
+      >
         Policy: {{ limit.policy }}
       </div>
       <div>
@@ -96,16 +100,34 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .button {
-  @apply mx-6 px-4;
-  @apply bg-gray-900 text-gray-600;
-  @apply rounded-t;
-  @apply leading-6;
   position: absolute;
-  bottom: 0;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin: 0 12px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  box-shadow: var(--el-highlight), var(--el-shadow-sm);
+  color: var(--el-text-3);
+  font-size: 12px;
+  transition:
+    color var(--el-dur) var(--el-ease),
+    border-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    color: var(--el-text);
+    border-color: var(--el-border-strong);
+  }
 }
 
 .limited {
-  @apply bg-red-700 text-red-200;
+  color: var(--el-warning);
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(40, 30, 8, 0.92);
 
   /* Animate.css */
   :global {

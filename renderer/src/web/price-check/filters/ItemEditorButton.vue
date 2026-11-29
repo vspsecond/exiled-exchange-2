@@ -1,7 +1,11 @@
 <template>
   <div
-    class="hover:bg-gray-700 rounded flex items-center overflow-hidden px-1"
-    :class="[itemEditorOptions.value === refName ? 'border bg-gray-900' : '']"
+    class="hover:bg-white/5 rounded-el-control flex items-center overflow-hidden px-1 border border-transparent"
+    :class="[
+      itemEditorOptions.value === refName
+        ? 'bg-accent/10 !border-accent/50'
+        : '',
+    ]"
     @click="select()"
   >
     <div class="flex items-center justify-center shrink-0 w-8 h-8">

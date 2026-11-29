@@ -1,10 +1,10 @@
 <template>
-  <div class="flex flex-row justify-between border-b border-gray-700">
+  <div class="flex flex-row justify-between border-b border-el-border">
     <div class="py-2 flex flex-col">
       <div class="pb-1 flex items-baseline">
-        <i class="w-5 shrink-0 fas fa-exclamation-triangle text-orange-400"></i>
+        <i class="w-5 shrink-0 fas fa-exclamation-triangle text-warning"></i>
         <div
-          class="search-text mr-1 relative flex min-w-0"
+          class="search-text font-poe mr-1 relative flex min-w-0"
           style="line-height: 1rem"
         >
           <span class="truncate"><ItemModifierText :text="stat.text" /></span>
@@ -15,7 +15,7 @@
       </div>
       <div class="ml-5 text-xs leading-none">
         <span class="text-gray-600">{{ t(stat.type) }} &mdash; </span>
-        <span class="text-orange-400">{{ t("Not recognized modifier") }}</span>
+        <span class="text-warning">{{ t("Not recognized modifier") }}</span>
       </div>
     </div>
     <div class="text-xs max-w-48 m-1">

@@ -10,9 +10,9 @@
           <div
             class="rounded-full bg-opacity-50 border-2 border-transparent"
             :class="{
-              'hover:bg-gray-700 hover:border-gray-500 cursor-pointer':
+              'hover:bg-white/10 hover:border-accent/60 cursor-pointer':
                 selectedAugment && (augment === null || !augment.socketBound),
-              'border-red-900 cursor-not-allowed': augment?.socketBound,
+              'border-negative/40 cursor-not-allowed': augment?.socketBound,
             }"
           >
             <img
@@ -38,7 +38,7 @@
         />
       </div>
     </div>
-    <hr class="my-2 border-gray-700" />
+    <hr class="el-divider my-2" />
     <div>
       <!-- augment adding section -->
       <ui-tabs
@@ -116,11 +116,11 @@
         </template>
       </ui-tabs>
     </div>
-    <hr class="my-2 border-gray-700" />
+    <hr class="el-divider my-2" />
     <div class="flex flex-row justify-between">
-      <div class="flex flex-row gap-1">
-        <div>{{ t(":save_type") }}</div>
-        <select v-model="saveType" class="p-1 rounded bg-gray-700 w-28">
+      <div class="flex flex-row gap-2 items-center">
+        <div class="text-gray-400">{{ t(":save_type") }}</div>
+        <select v-model="saveType" class="el-input w-28">
           <option value="class">
             {{ item.category ?? "Unknown" }}
           </option>
@@ -140,7 +140,7 @@
       <div class="flex flex-row gap-1">
         <button
           @click="handleClear"
-          class="btn hover:bg-red-800 active:bg-gray-900"
+          class="btn hover:text-negative hover:border-negative/40"
         >
           {{ t(":clear") }}
         </button>
@@ -148,13 +148,13 @@
         <button
           v-if="saveButtonState === 'save'"
           @click="handleSave"
-          class="btn hover:bg-green-800 active:bg-gray-900"
+          class="btn btn-primary"
         >
           {{ t(":save") }}
         </button>
         <button
           v-else-if="saveButtonState === 'confirm'"
-          class="btn bg-green-500 active:bg-green-900"
+          class="btn btn-primary"
         >
           {{ t(":confirm") }}
         </button>
@@ -331,6 +331,6 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .golden {
-  color: #e4c29a;
+  color: var(--el-accent);
 }
 </style>

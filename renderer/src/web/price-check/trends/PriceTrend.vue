@@ -1,9 +1,10 @@
 <template>
-  <div v-if="priceData" class="flex items-center pb-4" style="min-height: 3rem">
+  <div v-if="priceData" :class="$style.summary">
     <div
       v-if="priceData.volume && volumeSetting !== 'none'"
       @click="openNinja"
-      class="flex flex-col items-center gap-y-1 rounded hover:bg-gray-700 px-1 cursor-pointer"
+      :class="$style.side"
+      class="el-num"
     >
       <!-- Currency per hour -->
       <div
@@ -14,7 +15,7 @@
         <div class="w-6 h-6 flex items-center justify-center shrink-0">
           <core-currency-img :currency="priceData.volume.currency" />
         </div>
-        <div class="text-xs text-gray-500">/hr</div>
+        <div class="text-xs text-gray-600">/hr</div>
       </div>
       <!-- Items per hour -->
       <div
@@ -25,47 +26,52 @@
         <div class="w-6 h-6 flex items-center justify-center shrink-0">
           <ui-item-img :icon="item.info.icon" overflow-hidden />
         </div>
-        <div class="text-xs text-gray-500">/hr</div>
+        <div class="text-xs text-gray-600">/hr</div>
       </div>
     </div>
     <item-quick-price
-      class="flex-1 text-base justify-center"
+      class="flex-1 justify-center el-num"
+      :class="$style.price"
       :price="priceData.price"
       :fraction="filters.stackSize != null"
       :item-img="item.info.icon"
       :item-base="item.info"
     >
       <template #item v-if="isValuableBasetype">
-        <span class="text-gray-400">{{ t(":base_item") }}</span>
+        <span class="text-gray-400 text-sm font-normal">{{
+          t(":base_item")
+        }}</span>
       </template>
     </item-quick-price>
     <div
       v-if="priceData.change || priceData.volume"
-      class="flex flex-col items-center"
+      class="flex flex-col items-end gap-y-1"
     >
       <div
         v-if="priceData.change"
         @click="openNinja"
         :class="$style['trend-btn']"
       >
-        <div class="text-center">
-          <div class="leading-tight">
+        <div class="flex flex-col items-end gap-y-0.5">
+          <span
+            class="el-chip el-num"
+            :class="{
+              'el-chip-positive': priceData.change.forecast === 'up',
+              'el-chip-negative': priceData.change.forecast === 'down',
+            }"
+          >
             <i
               v-if="priceData.change.forecast === 'down'"
-              class="fas fa-angle-double-down pr-1 text-red-600"
+              class="fas fa-arrow-down text-[10px]"
             ></i>
             <i
               v-if="priceData.change.forecast === 'up'"
-              class="fas fa-angle-double-up pr-1 text-green-500"
+              class="fas fa-arrow-up text-[10px]"
             ></i>
-            <span
-              v-if="priceData.change.forecast === 'const'"
-              class="pr-1 text-gray-600 font-sans leading-none"
-              >±</span
-            >
+            <span v-if="priceData.change.forecast === 'const'">±</span>
             <span>{{ priceData.change.text }}</span>
-          </div>
-          <div class="text-xs text-gray-500 leading-none">
+          </span>
+          <div class="text-xs text-gray-600 leading-none">
             {{ t(":graph_7d") }}
           </div>
         </div>
@@ -79,10 +85,26 @@
               },
               stroke: {
                 curve: 'smooth',
-                width: 1,
-                colors: ['#a0aec0' /* gray.500 */],
+                width: 1.5,
+                colors: [
+                  priceData.change.forecast === 'up'
+                    ? '#4ADE80' /* positive */
+                    : priceData.change.forecast === 'down'
+                      ? '#F87171' /* negative */
+                      : '#A4ABB6' /* text-2 */,
+                ],
               },
-              fill: { colors: ['#4a5568' /* gray.700 */], type: 'solid' },
+              fill: {
+                colors: [
+                  priceData.change.forecast === 'up'
+                    ? '#4ADE80'
+                    : priceData.change.forecast === 'down'
+                      ? '#F87171'
+                      : '#A4ABB6',
+                ],
+                type: 'solid',
+                opacity: 0.14,
+              },
               tooltip: { enabled: false },
               plotOptions: { area: { fillTo: 'end' } },
               yaxis: {
@@ -99,8 +121,8 @@
           />
         </div>
       </div>
-      <div v-if="priceData.volume" class="flex flex-row items-center">
-        <div class="text-xs text-gray-500">{{ t(":highest_volume") }}</div>
+      <div v-if="priceData.volume" class="flex flex-row items-center pr-1">
+        <div class="text-xs text-gray-600">{{ t(":highest_volume") }}</div>
 
         <div class="w-6 h-6 flex items-center justify-center shrink-0">
           <core-currency-img
@@ -110,13 +132,10 @@
       </div>
     </div>
   </div>
-  <div
-    v-else-if="!item.info.craftable"
-    class="flex items-center pb-4"
-    style="min-height: 3rem"
-  >
+  <div v-else-if="!item.info.craftable" :class="$style.summary">
     <item-quick-price
-      class="flex-1 text-base justify-center"
+      class="flex-1 justify-center el-num"
+      :class="$style.price"
       currency-text
       :item-img="item.info.icon"
       :item-base="item.info"
@@ -268,17 +287,52 @@ function deltaFromGraph(graphPoints: Array<number | null>) {
 </script>
 
 <style lang="postcss" module>
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 3.5rem;
+  margin-bottom: 12px;
+  padding: 6px 8px;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--el-text);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: var(--el-radius-control);
+  color: var(--el-text-2);
+  cursor: pointer;
+  transition: background-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    background: var(--el-bg-hover);
+  }
+}
+
 .trend-btn {
   display: flex;
   align-items: center;
-  @apply gap-x-2;
+  gap: 8px;
   cursor: pointer;
-  @apply rounded;
-  @apply -my-0.5 py-0.5;
-  @apply px-1;
+  border-radius: var(--el-radius-control);
+  padding: 2px 4px;
+  transition: background-color var(--el-dur) var(--el-ease);
 
   &:hover {
-    @apply bg-gray-700;
+    background: var(--el-bg-hover);
   }
 }
 </style>

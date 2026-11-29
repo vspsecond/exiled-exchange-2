@@ -2,65 +2,57 @@
   <div v-if="!error" class="layout-column min-h-0" style="height: auto">
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
     <div
-      class="mb-2 flex pl-2 justify-between items-baseline"
-      style="min-height: 1.375rem"
+      class="mb-2 flex justify-between items-center"
+      style="min-height: 1.75rem"
     >
-      <div class="flex items-center text-gray-500">
-        <span class="mr-1">{{ t(":matched") }}</span>
-        <span v-if="!result" class="text-gray-600">...</span>
-        <div v-else class="flex items-center">
+      <div class="flex items-center text-gray-400">
+        <span class="mr-1.5">{{ t(":matched") }}</span>
+        <span
+          v-if="!result"
+          class="el-spinner"
+          style="width: 12px; height: 12px"
+        />
+        <div v-else class="flex items-center el-seg">
           <button
-            class="btn flex items-center mr-1"
-            :style="{
-              background:
-                selectedCurr !== 'xchgExalted' ? 'transparent' : undefined,
-            }"
+            class="flex items-center gap-1 el-num"
+            :class="{ 'is-active': selectedCurr === 'xchgExalted' }"
             @click="selectedCurr = 'xchgExalted'"
           >
             <img src="/images/exa.png" class="trade-bulk-currency-icon" />
             <span>{{ result.xchgExalted.listed.value?.total ?? "?" }}</span>
           </button>
           <button
-            class="btn flex items-center mr-1"
-            :style="{
-              background:
-                selectedCurr !== 'xchgChaos' ? 'transparent' : undefined,
-            }"
+            class="flex items-center gap-1 el-num"
+            :class="{ 'is-active': selectedCurr === 'xchgChaos' }"
             @click="selectedCurr = 'xchgChaos'"
           >
             <img src="/images/chaos.png" class="trade-bulk-currency-icon" />
             <span>{{ result.xchgChaos.listed.value?.total ?? "?" }}</span>
           </button>
           <button
-            class="btn flex items-center mr-1"
-            :style="{
-              background:
-                selectedCurr !== 'xchgStable' ? 'transparent' : undefined,
-            }"
+            class="flex items-center gap-1 el-num"
+            :class="{ 'is-active': selectedCurr === 'xchgStable' }"
             @click="selectedCurr = 'xchgStable'"
           >
             <img src="/images/divine.png" class="trade-bulk-currency-icon" />
             <span>{{ result.xchgStable.listed.value?.total ?? "?" }}</span>
           </button>
-          <span class="ml-1"
-            ><online-filter :filters="filters" api="bulk"
-          /></span>
         </div>
+        <span v-if="result" class="ml-1"
+          ><online-filter :filters="filters" api="bulk"
+        /></span>
       </div>
       <trade-links v-if="result" :get-link="makeTradeLink" />
     </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
-      <table class="table-stripped w-full">
+      <table class="el-table w-full">
         <thead>
           <tr class="text-left">
             <th class="trade-table-heading">
               <div class="px-2">{{ t(":price") }}</div>
             </th>
             <th class="trade-table-heading">
-              <div
-                class="pl-1 pr-2 flex text-xs"
-                style="line-height: 1.3125rem"
-              >
+              <div class="pl-1 pr-2 flex">
                 <span class="w-8 inline-block text-right -ml-px mr-px">{{
                   selectedCurr === "xchgExalted"
                     ? "exalt"
@@ -96,7 +88,7 @@
               <td colspan="100" class="text-transparent">***</td>
             </tr>
             <tr v-else :key="result.id">
-              <td class="px-2">
+              <td class="px-2 font-semibold text-gray-100">
                 {{
                   Number((result.exchangeAmount / result.itemAmount).toFixed(4))
                 }}
@@ -112,7 +104,7 @@
               <td class="px-1 text-right">
                 <i
                   v-if="result.stock < result.itemAmount"
-                  class="fas fa-exclamation-triangle mr-1 text-gray-500"
+                  class="fas fa-exclamation-triangle mr-1 text-warning text-xs"
                 ></i
                 >{{ Math.floor(result.stock / result.itemAmount) }}
               </td>
@@ -122,23 +114,21 @@
                     class="account-status"
                     :class="result.accountStatus"
                   ></div>
-                  <div class="ml-1 font-sans text-xs">
+                  <div class="ml-1.5 text-xs text-gray-400">
                     {{ result.relativeDate }}
                   </div>
                 </div>
                 <span
                   v-if="!showSeller && result.isMine"
-                  class="rounded px-1 text-gray-800 bg-gray-400 ml-1"
+                  class="el-chip el-chip-accent ml-1"
                   >{{ t("You") }}</span
                 >
               </td>
               <td v-if="showSeller" class="px-2 whitespace-nowrap">
-                <span
-                  v-if="result.isMine"
-                  class="rounded px-1 text-gray-800 bg-gray-400"
-                  >{{ t("You") }}</span
-                >
-                <span v-else class="font-sans text-xs">{{
+                <span v-if="result.isMine" class="el-chip el-chip-accent">{{
+                  t("You")
+                }}</span>
+                <span v-else class="text-xs text-gray-300">{{
                   showSeller === "ign" ? result.ign : result.accountName
                 }}</span>
               </td>
@@ -152,7 +142,9 @@
     <template #name>{{ t(":error") }}</template>
     <p>Error: {{ error }}</p>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
+      <button class="btn btn-primary" @click="execSearch">
+        {{ t("Retry") }}
+      </button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>
@@ -277,11 +269,20 @@ export default defineComponent({
 
 <style lang="postcss">
 .trade-bulk-currency-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: -0.4375rem;
-  margin-right: 0.125rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem;
+  margin-right: 0;
   filter: grayscale(1);
+  opacity: 0.7;
+  transition:
+    filter var(--el-dur) var(--el-ease),
+    opacity var(--el-dur) var(--el-ease);
+}
+
+.is-active > .trade-bulk-currency-icon {
+  filter: none;
+  opacity: 1;
 }
 
 .trade-table-heading {

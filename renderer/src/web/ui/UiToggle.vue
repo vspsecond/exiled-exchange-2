@@ -1,11 +1,13 @@
 <template>
   <button
     @click="updateInput"
-    class="flex items-center"
-    style="height: 1.375rem"
+    :class="$style.toggle"
+    role="switch"
+    :aria-checked="modelValue"
   >
-    <i v-if="modelValue" class="fas fa-toggle-on pr-1 text-gray-300"></i>
-    <i v-else class="fas fa-toggle-off pr-1 text-gray-600"></i>
+    <span :class="[$style.track, { [$style.on]: modelValue }]">
+      <span :class="$style.knob" />
+    </span>
     <slot />
   </button>
 </template>
@@ -31,3 +33,53 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="postcss" module>
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.375rem;
+  text-align: left;
+
+  &:focus-visible .track {
+    box-shadow: var(--el-ring);
+  }
+}
+
+.track {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--el-border-strong);
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    border-color var(--el-dur) var(--el-ease);
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--el-text-2);
+  transition:
+    transform var(--el-dur) var(--el-ease),
+    background-color var(--el-dur) var(--el-ease);
+}
+
+.on {
+  background: var(--el-accent);
+  border-color: var(--el-accent);
+
+  .knob {
+    background: var(--el-accent-ink);
+    transform: translateX(12px);
+  }
+}
+</style>

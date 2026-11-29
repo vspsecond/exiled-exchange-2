@@ -20,7 +20,7 @@
     </template>
     <pre
       v-if="showLogs"
-      class="widget-default-style p-4 mx-auto mt-6 overflow-hidden"
+      class="widget-default-style p-4 mx-auto mt-6 overflow-hidden text-xs text-gray-300"
       style="
         max-width: 38rem;
         z-index: 999;
@@ -33,7 +33,7 @@
     <loading-animation />
     <div
       v-if="showEditingNotification"
-      class="widget-default-style p-6 bg-blue-600 mx-auto text-center text-base mt-6"
+      class="widget-default-style px-6 py-4 mx-auto text-center text-base mt-6"
       style="
         min-width: 30rem;
         z-index: 998;
@@ -44,7 +44,7 @@
       "
     >
       <i18n-t keypath="reopen_settings">
-        <span class="bg-blue-800 rounded px-1">{{ overlayKey }}</span>
+        <span class="el-kbd">{{ overlayKey }}</span>
       </i18n-t>
     </div>
     <!-- <template v-if="isDev">

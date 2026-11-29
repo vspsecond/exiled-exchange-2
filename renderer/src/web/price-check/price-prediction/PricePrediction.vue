@@ -2,7 +2,7 @@
   <div :style="{ 'min-height': loading || error ? '4.5rem' : undefined }">
     <div v-if="loading" class="py-2 flex justify-center pr-4">
       <div>
-        <i class="fas fa-dna fa-spin text-gray-600"></i>
+        <span class="el-spinner"></span>
       </div>
       <div class="pl-2 text-center">
         <div>Getting price prediction...</div>
@@ -22,7 +22,7 @@
           <div class="leading-tight">
             <i
               v-if="price.confidence < 78"
-              class="fas fa-exclamation-triangle pr-1 text-orange-400"
+              class="fas fa-exclamation-triangle pr-1 text-warning"
             ></i>
             <span>{{ price.confidence }}{{ "\u2009" }}%</span>
           </div>

@@ -93,15 +93,23 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .button {
-  @apply bg-gray-700;
-  @apply rounded;
-  @apply px-2;
-  @apply border border-transparent;
+  padding: 0 8px;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 12px;
   line-height: 1.15rem;
+  transition: border-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
 }
 
 .selected {
-  @apply border-gray-500;
+  color: var(--el-text);
+  border-color: var(--el-accent-line);
 }
 .type-fire {
   @apply text-fire;

@@ -2,7 +2,22 @@ module.exports = {
   content: ["./src/**/*.{ts,vue}"],
   theme: {
     extend: {
-      fontFamily: {},
+      fontFamily: {
+        // Exile Lens UI font (system font, nothing bundled). Game text keeps
+        // the PoE fonts via the `font-poe` / `font-poe-sc` classes.
+        sans: [
+          '"Segoe UI Variable Text"',
+          '"Segoe UI"',
+          "Inter",
+          "system-ui",
+          "sans-serif",
+        ],
+      },
+      borderRadius: {
+        "el-panel": "12px",
+        "el-control": "8px",
+        "el-chip": "6px",
+      },
     },
     colors: {
       transparent: "transparent",
@@ -22,17 +37,42 @@ module.exports = {
       rare: "#ffff77",
       unique: "#af6025",
 
+      // Exile Lens neutrals ("Dark glass"). The scale keeps Tailwind's
+      // light -> dark order so untouched markup still reads correctly.
       gray: {
-        100: "#f7fafc",
-        200: "#edf2f7",
-        300: "#e2e8f0",
-        400: "#cbd5e0",
-        500: "#a0aec0",
-        600: "#718096",
-        700: "#4a5568",
-        800: "#2d3748",
-        900: "#1a202c",
+        100: "#F3F4F6",
+        200: "#E8EAED", // --el-text
+        300: "#CDD2D9",
+        400: "#A4ABB6", // --el-text-2
+        500: "#878E99",
+        600: "#6B7280", // --el-text-3
+        700: "#262A32", // raised controls, hairlines
+        800: "#16191E", // panel (solid)
+        900: "#0E1014", // sunken
       },
+
+      // Exile Lens tokens (values live in src/assets/theme.css)
+      accent: {
+        DEFAULT: "#E2B866",
+        ink: "#1A1405",
+      },
+      positive: "#4ADE80",
+      negative: "#F87171",
+      warning: "#FBBF24",
+      el: {
+        "bg": "var(--el-bg)",
+        "raised": "var(--el-bg-raised)",
+        "sunken": "var(--el-bg-sunken)",
+        "border": "var(--el-border)",
+        "border-strong": "var(--el-border-strong)",
+        "text": "var(--el-text)",
+        "text-2": "var(--el-text-2)",
+        "text-3": "var(--el-text-3)",
+      },
+
+      // game text colours
+      currency: "#AA9E82",
+      gem: "#1BA29B",
       red: {
         100: "#fff5f5",
         200: "#fed7d7",

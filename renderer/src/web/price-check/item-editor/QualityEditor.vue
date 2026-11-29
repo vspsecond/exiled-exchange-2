@@ -2,18 +2,12 @@
   <div v-if="active" class="p-2">
     <div class="flex flex-row justify-between content-center">
       <div class="flex flex-row gap-x-2">
-        <div class="flex gap-px items-center mx-2">
+        <div class="el-seg items-center mx-2">
           <button
-            v-for="(value, index) in amountOptions"
+            v-for="value in amountOptions"
             :key="value"
             @click="selectedAmount = value"
-            class="px-2 py-1 text-gray-400 leading-none h-6"
-            :class="{
-              'bg-gray-900': selectedAmount === value,
-              'bg-gray-700': selectedAmount !== value,
-              'rounded-l': index === 0,
-              'rounded-r': index === amountOptions.length - 1,
-            }"
+            :class="{ 'is-active': selectedAmount === value }"
           >
             {{ value }}
           </button>
@@ -28,7 +22,7 @@
         />
       </div>
     </div>
-    <hr class="my-2 border-gray-700" />
+    <hr class="el-divider my-2" />
     <div>
       <div class="overflow-y-auto max-h-96">
         <item-editor-item

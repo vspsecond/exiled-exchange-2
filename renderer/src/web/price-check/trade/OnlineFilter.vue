@@ -6,11 +6,11 @@
   >
     <template #target>
       <button
-        class="rounded mr-1 px-2 truncate"
-        :class="showWarning() ? 'text-orange-500' : 'text-gray-500'"
+        class="btn btn-ghost btn-sm mr-1 truncate"
+        :class="showWarning() ? 'text-warning' : 'text-gray-400'"
       >
         <span
-          ><i class="fas fa-history"></i>
+          ><i class="fas fa-history text-xs mr-0.5"></i>
           {{
             t(
               filters.trade.listingType === "securable"
@@ -25,7 +25,7 @@
       </button>
     </template>
     <template #content>
-      <div class="flex gap-x-8 p-2 bg-gray-800 text-gray-400">
+      <div class="flex gap-x-8 p-2 text-gray-300">
         <div class="flex flex-col gap-y-1">
           <template v-if="api === 'trade'">
             <ui-radio v-model="filters.trade.listingType" value="available">{{

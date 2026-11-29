@@ -10,7 +10,7 @@
     <span class="pl-1">{{ t(text) }}</span>
     <i
       v-if="collapse"
-      class="pl-2 text-xs text-gray-400"
+      class="pl-2 text-xs text-gray-600"
       :class="filter.disabled ? 'fas fa-chevron-down' : 'fas fa-chevron-up'"
     />
   </button>
@@ -44,15 +44,30 @@ function toggle() {
 
 <style lang="postcss" module>
 .btn {
-  @apply bg-gray-900 rounded;
-  @apply border border-transparent;
-  @apply pl-1 pr-2;
-  line-height: 1.25rem;
   display: flex;
   align-items: center;
+  min-height: 26px;
+  padding-left: 4px;
+  padding-right: 8px;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  line-height: 1.25rem;
+  white-space: nowrap;
+  transition:
+    border-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease),
+    background-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
 
   &.active {
-    @apply border-gray-500;
+    color: var(--el-text);
+    background: var(--el-accent-soft);
+    border-color: var(--el-accent-line);
   }
 }
 </style>

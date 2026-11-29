@@ -1,15 +1,28 @@
 <template>
   <div :class="$style.titlebar">
-    <slot />
-    <button @click="emit('click')" class="truncate">{{ title }}</button>
     <button
-      @click.stop="emit('close')"
-      tabindex="-1"
-      :class="[$style.button, $style.close]"
-      title="Close"
+      @click="emit('click')"
+      :class="$style.brand"
+      :title="title || 'Exile Lens'"
     >
-      <i class="fas fa-window-close"></i>
+      <span class="el-lens" aria-hidden="true"></span>
+      <span :class="$style.name">Exile Lens</span>
+      <template v-if="title">
+        <span :class="$style.sep" aria-hidden="true"></span>
+        <span :class="$style.context">{{ title }}</span>
+      </template>
     </button>
+    <div :class="$style.actions">
+      <slot />
+      <button
+        @click.stop="emit('close')"
+        tabindex="-1"
+        class="el-icon-btn is-danger"
+        title="Close"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
   </div>
 </template>
 
@@ -25,29 +38,63 @@ const emit = defineEmits<{
 
 <style lang="postcss" module>
 .titlebar {
-  @apply bg-gray-900 text-gray-600;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 1.5rem;
-  line-height: 1.5rem;
+  gap: 8px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0 4px 0 12px;
+  background: var(--el-bg-raised);
+  border-bottom: 1px solid var(--el-border);
+  box-shadow: var(--el-highlight);
+  color: var(--el-text-2);
+  font-size: 13px;
+  user-select: none;
+}
 
-  button {
-    @apply px-2 pt-px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+  padding-right: 6px;
+  border-radius: var(--el-radius-control);
+  text-align: left;
+}
 
-    &:hover {
-      @apply text-gray-400;
-      background: linear-gradient(
-        to top,
-        theme("colors.gray.900"),
-        theme("colors.gray.700")
-      );
-    }
+.name {
+  color: var(--el-text-2);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
 
-    &.close:hover {
-      @apply text-red-200;
-      background: theme("colors.red.500");
-    }
-  }
+.sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--el-text-3);
+  flex-shrink: 0;
+}
+
+.context {
+  color: var(--el-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--el-dur) var(--el-ease);
+}
+
+.brand:hover .context {
+  color: var(--el-accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 </style>

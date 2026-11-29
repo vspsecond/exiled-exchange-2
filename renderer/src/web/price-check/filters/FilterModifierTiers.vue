@@ -80,19 +80,30 @@ export default defineComponent({
 .tier-2,
 .not-tier-1,
 .tier-3-plus {
-  @apply rounded px-1;
+  padding: 1px 5px;
+  border-radius: var(--el-radius-chip);
+  border: 1px solid transparent;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .tier-1 {
-  @apply bg-yellow-500 text-black;
+  background: var(--el-accent);
+  color: var(--el-accent-ink);
+  font-weight: 600;
 }
 .tier-2 {
-  @apply border -my-px border-yellow-500 text-yellow-500;
+  border-color: var(--el-accent-line);
+  color: var(--el-accent);
 }
 .tier-3-plus {
-  @apply bg-gray-700 text-black;
+  background: var(--el-bg-raised);
+  border-color: var(--el-border);
+  color: var(--el-text-2);
 }
 .not-tier-1 {
-  @apply bg-gray-700 text-black border -my-px border-black;
+  background: var(--el-bg-raised);
+  border-color: var(--el-border-strong);
+  color: var(--el-text-2);
 }
 </style>

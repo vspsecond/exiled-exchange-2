@@ -1,13 +1,13 @@
 <template>
   <div v-if="show" class="layout-column">
-    <div class="m-4 py-1 px-2 bg-gray-900 rounded">
+    <div class="m-3 mb-2 el-card px-3 py-2 text-gray-300">
       {{ t("item.identification", [baseType]) }}
     </div>
-    <div class="grid grid-cols-2 gap-2 overflow-auto pb-4 px-4">
+    <div class="grid grid-cols-2 gap-2 overflow-auto pb-3 px-3">
       <div v-for="item in identifiedVariants" :key="item.name" class="flex">
         <button
           @click="select(item)"
-          class="bg-gray-700 rounded flex gap-x-3 items-center p-2 w-full"
+          class="el-btn justify-start gap-x-3 p-2 w-full h-auto"
         >
           <img
             :src="
@@ -17,7 +17,11 @@
             "
             class="w-12"
           />
-          <div class="leading-tight text-left">{{ item.name }}</div>
+          <div
+            class="leading-tight text-left font-poe-sc text-unique text-sm whitespace-normal"
+          >
+            {{ item.name }}
+          </div>
         </button>
       </div>
     </div>

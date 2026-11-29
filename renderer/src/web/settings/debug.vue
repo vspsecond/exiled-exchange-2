@@ -1,11 +1,13 @@
 <template>
   <div class="layout-column">
-    <div class="p-2 shadow">
+    <div class="p-3 border-b border-el-border">
       <ui-checkbox v-model="logKeys">{{
         t("settings.debug_hotkeys")
       }}</ui-checkbox>
     </div>
-    <pre class="p-2 overflow-y-scroll flex-1">{{ logs }}</pre>
+    <pre class="p-3 overflow-y-scroll flex-1 text-xs text-gray-400">{{
+      logs
+    }}</pre>
   </div>
 </template>
 

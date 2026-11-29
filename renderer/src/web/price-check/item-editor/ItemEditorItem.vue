@@ -1,7 +1,7 @@
 <template>
   <div
-    class="hover:bg-gray-700 rounded flex items-center overflow-hidden px-1 cursor-pointer"
-    :class="[selected ? ' bg-gray-900 border' : '']"
+    class="hover:bg-white/5 rounded-el-control flex items-center overflow-hidden px-1 cursor-pointer border border-transparent"
+    :class="[selected ? 'bg-accent/10 !border-accent/50' : '']"
   >
     <div class="flex items-center justify-center shrink-0 w-8 h-8">
       <slot>
@@ -12,10 +12,12 @@
       </slot>
     </div>
     <div class="mb-1 pl-1">
-      <div class="text-left text-gray-500 whitespace-nowrap">
+      <div class="text-left text-currency font-poe whitespace-nowrap">
         {{ item.name }}
       </div>
-      <div class="text-left whitespace-pre-line text-wrap break-words">
+      <div
+        class="text-left text-xs text-magic font-poe whitespace-pre-line text-wrap break-words"
+      >
         {{ item.displayString }}
       </div>
     </div>

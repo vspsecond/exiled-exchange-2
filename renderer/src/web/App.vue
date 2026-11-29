@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="text-sm font-poe-sc">
+  <div id="app" class="text-sm font-sans">
     <OverlayWindow />
   </div>
 </template>
@@ -12,12 +12,33 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
 @import url("@fortawesome/fontawesome-free/css/all.min.css");
 @import url("animate.css/animate.css");
 @import url("../assets/font.css");
+@import url("../assets/theme.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.table-stripped tbody tr:nth-child(odd) {
-  background: #353f52;
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--el-font);
+    color: var(--el-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  ::selection {
+    background: rgba(226, 184, 102, 0.35);
+    color: #fff;
+  }
 }
 
 #app {
@@ -27,6 +48,7 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
   /* align-items: center; */
   overflow: hidden;
   justify-content: space-between;
+  color: var(--el-text);
 
   :focus {
     outline: 0;
@@ -39,33 +61,32 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
   height: 100%;
 }
 
+/* thin, rounded scrollbars */
 ::-webkit-scrollbar {
-  width: 0.875rem;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  -webkit-box-shadow: inset 0 0 0.375rem rgba(0, 0, 0, 0.3);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  -webkit-box-shadow: inset 0 0 0.375rem rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
-}
-
-.btn {
-  @apply bg-gray-700;
-  @apply px-2 py-1;
-  @apply text-gray-400;
-  @apply leading-none;
-  @apply rounded;
-}
-
-.btn-icon {
-  @apply text-xs text-gray-600;
 }
 
 @keyframes ring {

@@ -1,5 +1,5 @@
 <template>
-  <div :class="$style['filter']">
+  <div :class="[$style['filter'], { [$style['selected']]: !isDisabled }]">
     <div v-if="showSourceInfo" :class="$style['mods']">
       <div class="pl-5 py-1" v-for="(source, idx) of filter.sources" :key="idx">
         <source-info :source="source" :filter="filter" />
@@ -13,14 +13,14 @@
           type="button"
         >
           <i
-            class="w-5"
+            class="w-5 shrink-0"
             :class="{
-              'far fa-square text-gray-500': isDisabled,
-              'fas fa-check-square': !isDisabled,
+              'far fa-square text-gray-600': isDisabled,
+              'fas fa-check-square text-accent': !isDisabled,
             }"
           ></i>
           <div
-            class="search-text flex-1 mr-1 relative flex min-w-0"
+            class="search-text font-poe flex-1 mr-1 relative flex min-w-0"
             style="line-height: 1rem"
           >
             <span class="truncate"
@@ -400,60 +400,86 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .filter {
-  @apply py-2;
-  @apply border-b border-gray-700;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--el-border);
   display: flex;
   position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background-color var(--el-dur) var(--el-ease);
+  }
+
+  &.selected::before {
+    background: var(--el-accent-line);
+  }
 }
 
 .rollInput {
-  @apply bg-gray-900;
-  @apply text-gray-300;
-  @apply text-center;
-  @apply w-12;
-  @apply px-1;
-  @apply border border-transparent;
+  width: 3rem;
+  height: 24px;
+  padding: 0 4px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--el-dur) var(--el-ease),
+    box-shadow var(--el-dur) var(--el-ease);
 
   &:first-child {
-    @apply rounded-l;
+    border-radius: var(--el-radius-control) 0 0 var(--el-radius-control);
   }
   &:last-child {
-    @apply rounded-r;
+    border-radius: 0 var(--el-radius-control) var(--el-radius-control) 0;
   }
 
   &::placeholder {
-    @apply text-gray-700;
-    font-size: 0.8125rem;
+    color: var(--el-text-3);
+    font-size: 0.75rem;
+    text-transform: lowercase;
   }
 
-  /* &:not(:placeholder-shown) { @apply border-gray-600; } */
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
 
   &:focus {
-    @apply border-gray-500;
+    position: relative;
+    border-color: var(--el-border-strong);
+    box-shadow: var(--el-ring);
     cursor: none;
   }
 }
 
 .qualityLabel {
-  @apply text-gray-500;
-  @apply border border-gray-700;
-  @apply rounded;
-  @apply px-2;
-  @apply text-center;
+  color: var(--el-text-2);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-chip);
+  padding: 0 6px;
+  font-size: 12px;
+  text-align: center;
 }
 
 .mods {
-  @apply border-b-4 border-gray-500;
-  background: linear-gradient(
-    to bottom,
-    theme("colors.gray.800"),
-    theme("colors.gray.900")
-  );
-  @apply -mx-4 px-4;
+  background: var(--el-bg-raised-solid);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-shadow);
+  margin-top: 4px;
+  padding: 4px 8px;
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  left: -4px;
+  right: -4px;
   pointer-events: none;
   z-index: 10;
 }
@@ -463,10 +489,11 @@ export default defineComponent({
 }
 
 .tag {
-  @apply px-1;
-  @apply rounded;
-  @apply text-xs;
-  line-height: 1;
+  padding: 1px 5px;
+  border-radius: var(--el-radius-chip);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 .tag-variant {
   @apply bg-yellow-700 text-yellow-100;
@@ -489,8 +516,8 @@ export default defineComponent({
 .tag-explicit-incursion {
   display: flex;
   align-items: center;
-  @apply -mx-1 pl-0.5 gap-x-0.5 text-gray-600;
-  text-shadow: 0 0 4px theme("colors.gray.900");
+  @apply -mx-1 pl-0.5 gap-x-0.5;
+  color: var(--el-text-3);
 
   &::before {
     background-size: contain;
@@ -527,7 +554,8 @@ export default defineComponent({
 }
 
 .tag-corrupted {
-  @apply bg-red-700 text-red-100;
+  background: rgba(248, 113, 113, 0.16);
+  color: var(--el-negative);
 }
 .tag-fractured {
   @apply bg-yellow-400 text-black;
@@ -535,22 +563,26 @@ export default defineComponent({
 .tag-crafted,
 .tag-synthesised,
 .tag-rune {
-  @apply bg-blue-600 text-blue-100;
+  background: rgba(99, 179, 237, 0.16);
+  @apply text-blue-300;
 }
 .tag-skill,
 .tag-implicit,
 .tag-explicit {
-  @apply -mx-1 text-gray-600;
-  text-shadow: 0 0 4px theme("colors.gray.900");
+  @apply -mx-1;
+  color: var(--el-text-3);
 }
 .tag-scourge {
   @apply bg-orange-600 text-white;
 }
 .tag-enchant {
-  @apply bg-purple-600 text-purple-100;
+  background: rgba(183, 148, 244, 0.16);
+  @apply text-purple-300;
 }
 .tag-pseudo {
-  @apply bg-gray-700 text-black;
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
 }
 
 .tag-added-rune {
@@ -565,7 +597,7 @@ export default defineComponent({
   );
 }
 .tag-sanctum {
-  @apply border;
+  border: 1px solid var(--el-border-strong);
 }
 .tag-desecrated {
   @apply bg-green-900 text-green-100;
@@ -589,7 +621,9 @@ export default defineComponent({
   }
 
   .search-text:hover & {
-    @apply bg-gray-700;
+    background: var(--el-bg-raised-solid);
+    border-radius: 4px;
+    box-shadow: 0 0 0 4px var(--el-bg-raised-solid);
   }
 }
 

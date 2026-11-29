@@ -6,41 +6,45 @@
     move-handles="corners"
     v-slot="{ isEditing }"
   >
-    <div class="widget-default-style">
-      <div class="p-1 flex gap-1 items-center text-base">
+    <div class="widget-default-style overflow-hidden" :class="$style.menu">
+      <div :class="$style.bar">
+        <div :class="$style.brand">
+          <span class="el-lens" aria-hidden="true"></span>
+          <span>Exile Lens</span>
+        </div>
         <template v-for="widget in widgets" :key="widget.wmId">
           <button
             @click="toggle(widget)"
-            :class="
-              widget.wmWants === 'show' ? 'border-gray-500' : 'border-gray-800'
-            "
-            class="bg-gray-800 rounded text-gray-100 p-2 leading-none whitespace-nowrap border"
+            :class="[
+              $style.item,
+              {
+                [$style.active]: widget.wmWants === 'show',
+                [$style.iconOnly]: !widget.title,
+              },
+            ]"
+            :title="widget.title"
           >
-            <i
-              v-if="widget.icon"
-              class="fas align-bottom"
-              :class="widget.icon"
-            />
+            <i v-if="widget.icon" class="fas" :class="widget.icon" />
             <template v-if="widget.title">{{ widget.title }}</template>
           </button>
         </template>
         <ui-popover v-if="instantiableWidgets.length">
           <template #target>
-            <button class="rounded text-gray-600 px-2 py-1 leading-none">
+            <button class="el-icon-btn">
               <i class="fas fa-ellipsis-h"></i>
             </button>
           </template>
           <template #content>
-            <div class="flex flex-col justify-center text-base">
+            <div class="flex flex-col justify-center min-w-32">
               <div
-                class="text-gray-600 text-sm px-1 select-none whitespace-nowrap"
+                class="el-label px-2 pt-1 pb-1 select-none whitespace-nowrap"
               >
                 {{ t(":add") }}
               </div>
               <button
                 v-for="spec in instantiableWidgets"
                 :key="spec.type"
-                class="text-left hover:bg-gray-400 rounded px-1 whitespace-nowrap"
+                class="text-left hover:bg-white/10 rounded-el-chip px-2 py-1 whitespace-nowrap"
                 @click="createOfType(spec.type)"
               >
                 {{ t(spec.trNameKey ?? spec.type) }}
@@ -49,14 +53,15 @@
           </template>
         </ui-popover>
       </div>
-      <div v-if="isEditing" class="text-gray-100 px-2 pb-1 whitespace-nowrap">
+      <div v-if="isEditing" class="text-gray-200 px-3 pb-2 whitespace-nowrap">
         <ui-toggle v-model="config.alwaysShow">{{
           t(":always_show")
         }}</ui-toggle>
       </div>
-      <div v-else class="px-1 pb-1">
+      <div v-else class="px-2 pb-2">
         <textarea
-          class="px-2 py-1.5 bg-gray-700 rounded resize-none block"
+          class="el-input resize-none w-full"
+          :class="$style.paste"
           rows="1"
           spellcheck="false"
           :placeholder="t(':price_check')"
@@ -176,3 +181,65 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="postcss" module>
+.menu {
+  min-width: 13rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  padding-right: 8px;
+  color: var(--el-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  white-space: nowrap;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--el-text);
+  }
+
+  &.iconOnly {
+    width: 28px;
+    padding: 0;
+  }
+
+  &.active {
+    background: var(--el-accent-soft);
+    color: var(--el-accent);
+  }
+}
+
+.paste {
+  height: 30px;
+  line-height: 22px;
+  font-size: 13px;
+}
+</style>

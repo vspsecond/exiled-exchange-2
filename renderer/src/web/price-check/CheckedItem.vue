@@ -1,5 +1,5 @@
 <template>
-  <div v-if="noUniqueSelection" class="p-4 layout-column min-h-0">
+  <div v-if="noUniqueSelection" class="p-3 layout-column min-h-0">
     <filter-name :filters="itemFilters" :item="item" />
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
@@ -28,7 +28,12 @@
     />
     <div v-if="!doSearch" class="flex justify-between items-center">
       <div class="flex w-40" @mouseenter="handleSearchMouseenter">
-        <button class="btn" @click="doSearch = true" style="min-width: 5rem">
+        <button
+          class="btn btn-primary"
+          @click="doSearch = true"
+          style="min-width: 6rem"
+        >
+          <i class="fas fa-search text-xs" />
           {{ t("Search") }}
         </button>
       </div>

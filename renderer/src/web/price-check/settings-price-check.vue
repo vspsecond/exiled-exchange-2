@@ -1,10 +1,11 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="el-settings-page">
+    <h2 class="el-section-title mb-4">{{ t("price_check.name") }}</h2>
     <div class="mb-2" v-if="!leagues.error.value">
       <div class="flex-1 mb-1">
         {{ t("league") }}
         <button
-          class="btn"
+          class="btn btn-sm ml-2"
           @click="leagues.load"
           :disabled="leagues.isLoading.value"
         >
@@ -12,7 +13,7 @@
         </button>
       </div>
       <div v-if="leagues.isLoading.value" class="mb-4">
-        <i class="fas fa-info-circle text-gray-600"></i>
+        <span class="el-spinner align-middle mr-1" />
         {{ t("app.leagues_loading") }}
       </div>
       <template v-else-if="leagues.list.value.length">
@@ -26,11 +27,13 @@
           >
         </div>
         <div class="flex gap-x-2 mb-4">
-          <div class="text-gray-500">{{ t("settings.private_league") }}</div>
+          <div class="text-gray-400 self-center">
+            {{ t("settings.private_league") }}
+          </div>
           <input
             v-model="customLeagueId"
             placeholder="My League (PL12345)"
-            class="rounded bg-gray-900 px-1 mb-1 flex-1"
+            class="el-input mb-1 flex-1"
           />
         </div>
       </template>
@@ -45,10 +48,7 @@
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t("settings.account_name") }}</div>
       <div class="mb-4">
-        <input
-          v-model="accountName"
-          class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
-        />
+        <input v-model="accountName" class="el-input block w-full mb-1" />
       </div>
     </div>
     <div class="mb-2">
@@ -64,16 +64,16 @@
           t("settings.last_char_name")
         }}</ui-radio>
       </div>
-      <div class="mb-4 italic text-gray-500">{{ t(":highlight_hint") }}</div>
+      <div class="mb-4 el-hint">{{ t(":highlight_hint") }}</div>
     </div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":fill_rolls") }}</div>
-      <div class="mb-4 flex">
-        <div class="flex mr-6">
+      <div class="mb-4 flex items-center">
+        <div class="flex mr-6 items-center">
           <span class="mr-1">+-</span>
           <input
             v-model.number="searchStatRange"
-            class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
+            class="el-input block w-16 text-center"
           />
           <span class="ml-1">%</span>
         </div>
@@ -111,7 +111,7 @@
       <ui-checkbox class="mb-1" v-model="rememberListingType">{{
         t(":remember_listing")
       }}</ui-checkbox>
-      <div class="mb-4 italic text-gray-500">
+      <div class="mb-4 el-hint ml-[22px]">
         {{ t(":remember_listing_note") }}
       </div>
     </div>
@@ -138,9 +138,7 @@
     </div>
     <ui-checkbox class="mb-4" v-model="requestPricePrediction"
       >{{ t(":show_prediction") }}
-      <span class="bg-gray-700 px-1 rounded"
-        >www.poeprices.info</span
-      ></ui-checkbox
+      <span class="el-chip">www.poeprices.info</span></ui-checkbox
     >
     <ui-checkbox class="mb-4" v-model="showCursor">{{
       t(":cursor_pos")
@@ -168,16 +166,25 @@
       t(":always_show_tier")
     }}</ui-checkbox>
 
-    <div class="mb-4" :class="{ 'p-2 bg-orange-600 rounded': builtinBrowser }">
+    <div
+      class="mb-4"
+      :class="{
+        'p-2 rounded-el-control border border-warning/40 bg-warning/10':
+          builtinBrowser,
+      }"
+    >
       <ui-checkbox v-model="builtinBrowser">{{
         t(":enable_browser")
       }}</ui-checkbox>
-      <div v-if="builtinBrowser" class="mt-1">
+      <div v-if="builtinBrowser" class="mt-1 text-warning">
         {{ t(":builtin_browser_warning") }}
       </div>
     </div>
-    <div class="border-2 rounded border-gray-700 mb-2">
-      <div class="bg-gray-700 p-2 mb-2">{{ t(":warn_expensive") }}</div>
+    <div class="el-card mb-3">
+      <div class="el-card-header mb-2">
+        <i class="fas fa-exclamation-triangle text-warning mr-1"></i>
+        {{ t(":warn_expensive") }}
+      </div>
       <ui-checkbox
         class="mb-4 mx-2"
         :values="['app', 'api']"
@@ -192,24 +199,20 @@
             v-model="smartInitialSearch"
             class="mr-6"
           >
-            <span class="bg-gray-900 text-gray-500 rounded px-2">{{
-              hotkeyQuick
-            }}</span>
+            <span class="el-kbd">{{ hotkeyQuick }}</span>
           </ui-toggle>
           <ui-toggle v-if="hotkeyLocked" v-model="lockedInitialSearch">
-            <span class="bg-gray-900 text-gray-500 rounded px-2">{{
-              hotkeyLocked
-            }}</span>
+            <span class="el-kbd">{{ hotkeyLocked }}</span>
           </ui-toggle>
         </div>
       </div>
       <div class="mb-2 mx-2">
         <div class="flex-1 mb-1">{{ t(":extra_delay") }}</div>
         <div class="flex">
-          <div class="flex mr-6">
+          <div class="flex mr-6 items-center">
             <input
               v-model.number="apiLatencySeconds"
-              class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
+              class="el-input block w-16 text-center"
             />
             <span class="ml-2">{{ t("seconds") }}</span>
           </div>
@@ -217,16 +220,19 @@
       </div>
     </div>
 
-    <div class="border-2 rounded border-gray-700 mb-2">
-      <div class="bg-gray-700 p-2 mb-2">{{ t(":warn_advanced") }}</div>
+    <div class="el-card mb-3">
+      <div class="el-card-header mb-2">
+        <i class="fas fa-exclamation-triangle text-warning mr-1"></i>
+        {{ t(":warn_advanced") }}
+      </div>
 
       <div class="mb-2 mx-2">
         <div class="flex-1 mb-1">{{ t(":initial_delay") }}</div>
         <div class="flex">
-          <div class="flex mr-6">
+          <div class="flex mr-6 items-center">
             <input
               v-model.number="initialDelay"
-              class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
+              class="el-input block w-16 text-center"
             />
             <span class="ml-2">{{ t("milliseconds") }}</span>
           </div>

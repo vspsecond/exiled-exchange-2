@@ -1,10 +1,16 @@
 <template>
   <div v-if="!error" class="layout-column min-h-0" style="height: auto">
-    <div class="mb-2 flex pl-2">
-      <div class="flex items-baseline text-gray-500 mr-2">
+    <div class="mb-2 flex items-center">
+      <div class="flex items-center text-gray-400 mr-2">
         <span class="mr-1">{{ t(":matched") }}</span>
-        <span v-if="!list" class="text-gray-600">...</span>
-        <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+        <span
+          v-if="!list"
+          class="el-spinner"
+          style="width: 12px; height: 12px"
+        />
+        <span v-else class="text-gray-200 font-semibold el-num"
+          >{{ list.total }}{{ list.inexact ? "+" : "" }}</span
+        >
       </div>
       <online-filter
         v-if="list"
@@ -17,7 +23,7 @@
     </div>
 
     <div class="layout-column overflow-y-auto overflow-x-hidden">
-      <table class="table-stripped w-full">
+      <table class="el-table w-full">
         <thead>
           <tr class="text-left">
             <th class="trade-table-heading">
@@ -74,17 +80,15 @@
         </tbody>
       </table>
       <!-- LIKELY PRICE FIXED -->
-      <div
-        v-if="isLikelyPriceFixed"
-        class="p-2 border-2 border-gray-600 rounded mt-2"
-      >
-        <div class="flex text-gray-400 leading-none">
-          <div class="mt-1">
+      <div v-if="isLikelyPriceFixed" class="el-card p-2 mt-2">
+        <div class="flex items-center text-gray-400 leading-tight">
+          <i class="fas fa-exclamation-triangle text-warning mr-2" />
+          <div>
             {{ t(":likely_price_fixed") }}
           </div>
           <div class="flex-1" />
           <div class="pl-2">
-            <button class="btn" @click="execFilterExaltDivine">
+            <button class="btn btn-sm" @click="execFilterExaltDivine">
               {{ t(":filter_exalt_divine") }}
               <i class="fas fa-history text-xs" />
             </button>
@@ -116,11 +120,13 @@
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
     <p>Error: {{ error }}</p>
-    <div v-if="error && errorFix" class="border p-1 rounded">
+    <div v-if="error && errorFix" class="el-card px-2 py-1 text-gray-300">
       {{ errorFix }}
     </div>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
+      <button class="btn btn-primary" @click="execSearch">
+        {{ t("Retry") }}
+      </button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>
@@ -295,13 +301,23 @@ export default defineComponent({
 
 <style lang="postcss">
 .trade-table-heading {
-  @apply sticky top-0;
-  @apply bg-gray-800;
-  @apply p-0 m-0;
-  @apply whitespace-nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  background: var(--el-bg-solid);
+  color: var(--el-text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 
   & > div {
-    @apply border-b border-gray-700;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--el-border);
   }
 }
 
@@ -309,29 +325,30 @@ export default defineComponent({
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 100%;
+  flex-shrink: 0;
 
   &.instantBuyout {
-    /* */
+    box-shadow: inset 0 0 0 1.5px var(--el-positive);
   }
 
   &.online {
-    @apply bg-pink-400;
+    background: var(--el-positive);
   }
 
   &.offline {
-    @apply bg-red-600;
+    background: var(--el-negative);
   }
 
   &.afk {
-    @apply bg-orange-500;
+    background: var(--el-warning);
   }
 
   &.rank-2 {
-    @apply bg-blue-600;
+    @apply bg-blue-400;
   }
 
   &.rank-3 {
-    @apply bg-yellow-600;
+    @apply bg-yellow-500;
   }
 }
 </style>

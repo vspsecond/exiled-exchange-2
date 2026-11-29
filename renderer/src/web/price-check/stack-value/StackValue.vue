@@ -1,20 +1,19 @@
 <template>
-  <div
-    v-if="show"
-    class="p-2 border-dashed border border-gray-600 rounded mt-2"
-  >
-    <div class="flex text-gray-400 leading-none">
+  <div v-if="show" class="el-card px-3 py-2 mt-2">
+    <div class="flex text-gray-400 leading-tight el-num">
       <div class="w-1/2">
         {{ t("trade_result.you_have") }} <span class="font-sans">×</span>
         {{ value.have.amount }}
         <i class="fas fa-arrow-right text-gray-600 px-1 text-xs"></i>
-        {{ value.have.price }}
+        <span class="text-gray-100 font-semibold">{{ value.have.price }}</span>
       </div>
       <div class="w-1/2 pl-2" v-if="value.oneStack">
         {{ t("trade_result.stack") }} <span class="font-sans">×</span>
         {{ value.oneStack.amount }}
         <i class="fas fa-arrow-right text-gray-600 px-1 text-xs"></i>
-        {{ value.oneStack.price }}
+        <span class="text-gray-100 font-semibold">{{
+          value.oneStack.price
+        }}</span>
       </div>
     </div>
   </div>

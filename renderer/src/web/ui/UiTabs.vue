@@ -1,17 +1,11 @@
 <template>
   <div>
-    <div class="flex mb-1 gap-px">
+    <div class="el-seg mb-2">
       <button
-        v-for="(tab, index) in tabs"
+        v-for="tab in tabs"
         :key="tab"
         @click="updateTab(tab)"
-        class="px-2 py-1 text-gray-400 leading-none"
-        :class="{
-          'bg-gray-900': modelValue === tab,
-          'bg-gray-700': modelValue !== tab,
-          'rounded-l': index === 0,
-          'rounded-r': index === tabs.length - 1,
-        }"
+        :class="{ 'is-active': modelValue === tab }"
       >
         {{ tab }}
       </button>

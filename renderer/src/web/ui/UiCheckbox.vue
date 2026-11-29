@@ -1,7 +1,13 @@
 <template>
-  <button @click="updateInput" :class="$style['checkbox']">
-    <i v-if="modelValue !== values[0]" class="far fa-square"></i>
-    <i v-else class="fas fa-check-square"></i>
+  <button
+    @click="updateInput"
+    :class="$style['checkbox']"
+    role="checkbox"
+    :aria-checked="modelValue === values[0]"
+  >
+    <span :class="[$style.box, { [$style.checked]: modelValue === values[0] }]">
+      <i v-if="modelValue === values[0]" class="fas fa-check"></i>
+    </span>
     <slot />
   </button>
 </template>
@@ -33,8 +39,36 @@ export default defineComponent({
 <style lang="postcss" module>
 .checkbox {
   display: flex;
-  @apply gap-x-1;
+  gap: 8px;
   align-items: baseline;
   text-align: left;
+
+  &:focus-visible .box {
+    box-shadow: var(--el-ring);
+  }
+}
+
+.box {
+  position: relative;
+  top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--el-bg-sunken);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 9px;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    border-color var(--el-dur) var(--el-ease);
+}
+
+.checked {
+  background: var(--el-accent);
+  border-color: var(--el-accent);
+  color: var(--el-accent-ink);
 }
 </style>

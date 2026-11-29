@@ -51,12 +51,15 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .bar {
-  @apply bg-gray-800 rounded w-64 h-1;
+  @apply w-64 h-1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   position: relative;
   overflow: hidden;
 
   &::after {
-    @apply bg-gray-400 rounded;
+    background: var(--el-accent);
+    border-radius: 999px;
     height: 100%;
     width: 100%;
     position: absolute;

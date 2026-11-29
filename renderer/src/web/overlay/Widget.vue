@@ -355,35 +355,49 @@ export default defineComponent({
 }
 
 .actionsPanel {
-  @apply py-1;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
-  @apply rounded;
+  gap: 1px;
+  padding: 4px;
+  border-radius: var(--el-radius-menu);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  box-shadow: var(--el-highlight), var(--el-shadow-sm);
+  color: var(--el-text-2);
+  font-size: 12px;
 }
 
 .action {
-  @apply px-1;
+  padding: 3px 8px;
+  border-radius: var(--el-radius-chip);
   text-align: left;
   white-space: nowrap;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--el-text);
   }
 
   &.active {
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--el-accent-soft);
+    color: var(--el-accent);
   }
 
   &.removable {
     background: linear-gradient(
       to left,
       transparent 50%,
-      theme("colors.red.600") 50%
+      rgba(248, 113, 113, 0.45) 50%
     );
     background-size: 250% 100%;
     background-position: right bottom;
+
+    &:hover {
+      color: var(--el-negative);
+    }
   }
 
   &.removing {
@@ -399,27 +413,16 @@ export default defineComponent({
   /* left: max(0%, min(calc(x% - (1rem/2)), calc(100% - 1rem))); */
   width: 1rem;
   height: 1rem;
-  border: 0.25rem solid rgba(0, 0, 0, 0.6);
-  background: rgba(0, 0, 0, 0.2);
+  border-radius: 999px;
+  border: 0.1875rem solid rgba(226, 184, 102, 0.6);
+  background: rgba(0, 0, 0, 0.45);
   cursor: move;
   user-select: none;
 
   &.active {
     position: fixed;
-    border-color: #fff;
-    box-shadow:
-      0 1px 3px 0 rgb(0, 0, 0),
-      0 1px 2px 0 rgb(0, 0, 0);
+    border-color: var(--el-accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   }
-}
-</style>
-
-<style lang="postcss">
-.widget-default-style {
-  @apply rounded;
-  @apply bg-gray-900;
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.75),
-    0 1px 2px 0 rgba(0, 0, 0, 0.75);
 }
 </style>

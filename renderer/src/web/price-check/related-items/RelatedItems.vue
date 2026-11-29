@@ -7,18 +7,18 @@
       <div
         v-for="item in result.related"
         :key="item.name"
-        :class="{ 'bg-gray-700': item.highlight }"
-        class="rounded px-1"
+        :class="{ 'bg-el-raised ring-1 ring-accent/40': item.highlight }"
+        class="rounded-el-control px-1.5 py-0.5"
       >
         <item-quick-price
           currency-text
           fraction
-          class="text-base"
+          class="text-base font-semibold el-num"
           :price="item.price"
           :item-img="item.icon"
         />
         <div
-          class="text-left text-gray-600 mb-1 whitespace-nowrap overflow-hidden"
+          class="text-left text-gray-400 text-xs font-poe mb-1 whitespace-nowrap overflow-hidden"
         >
           {{ item.name }}
         </div>
@@ -32,12 +32,12 @@
         <item-quick-price
           currency-text
           fraction
-          class="text-base"
+          class="text-base font-semibold el-num"
           :price="item.price"
           :item-img="item.icon"
         />
         <div
-          class="text-left text-gray-600 mb-1 whitespace-nowrap overflow-hidden"
+          class="text-left text-gray-400 text-xs font-poe mb-1 whitespace-nowrap overflow-hidden"
         >
           {{ item.name }}
         </div>
@@ -149,21 +149,21 @@ export default defineComponent({
 <style lang="postcss" module>
 .wrapper {
   display: flex;
-  @apply bg-gray-800 text-gray-400 mt-6;
-  @apply border border-gray-900;
-  border-width: 0.25rem;
+  margin-top: 8px;
   max-width: min(100%, 24rem);
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text-2);
 }
 
 .inventory {
-  @apply rounded-l-lg;
-  box-shadow: inset -0.5rem 0 0.5rem -0.5rem rgb(0 0 0 / 70%);
+  border-radius: var(--el-radius-panel) 0 0 var(--el-radius-panel);
   border-right: none;
 }
 
 .stash {
-  @apply rounded-r-lg;
-  box-shadow: inset 0.5rem 0 0.5rem -0.5rem rgb(0 0 0 / 70%);
+  border-radius: 0 var(--el-radius-panel) var(--el-radius-panel) 0;
   border-left: none;
 }
 </style>

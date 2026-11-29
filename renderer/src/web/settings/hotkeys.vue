@@ -1,7 +1,9 @@
 <template>
-  <div class="max-w-md p-2">
-    <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
-      <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
+  <div class="el-settings-page">
+    <h2 class="el-section-title mb-4">{{ t("settings.hotkeys") }}</h2>
+    <div class="mb-4 el-card px-3 py-2 text-gray-400 flex items-center gap-2">
+      <i class="fas fa-info-circle text-accent"></i>
+      {{ t("settings.clear_hotkey") }}
     </div>
     <div class="flex flex-col gap-4 mb-8">
       <HotkeysGeneric :hotkeys="hotkeys" />
@@ -9,7 +11,7 @@
     <div class="mb-8 flex">
       <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
       <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true" class="font-poe"
+        <ui-radio v-model="stashScroll" :value="true"
           >Ctrl + MouseWheel</ui-radio
         >
         <ui-radio v-model="stashScroll" :value="false">{{

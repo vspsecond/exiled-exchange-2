@@ -7,6 +7,7 @@
   >
     <td class="px-2 whitespace-nowrap">
       <span
+        class="font-semibold text-gray-100"
         :class="{
           'line-through': false,
         }"
@@ -20,11 +21,12 @@
             : ""
         }}</span
       >
-      <span
-        v-if="result.listedTimes > 2"
-        class="rounded px-1 text-gray-800 bg-gray-400 -mr-2"
+      <span v-if="result.listedTimes > 2" class="el-chip ml-1 -mr-2"
         ><span class="font-sans">×</span> {{ result.listedTimes }}</span
-      ><i v-else-if="!result.hasNote" class="fas fa-question" />
+      ><i
+        v-else-if="!result.hasNote"
+        class="fas fa-question text-xs text-gray-600 ml-1"
+      />
     </td>
     <td v-if="item.stackSize" class="px-2 text-right">
       {{ result.stackSize }}
@@ -44,7 +46,7 @@
     </td>
     <td
       v-if="(quality && !quality.disabled) || isGem"
-      class="px-2 whitespace-nowrap text-blue-400 text-right"
+      class="px-2 whitespace-nowrap text-magic text-right"
     >
       {{ result.quality }}
     </td>
@@ -56,43 +58,39 @@
             result.isInstantBuyout ? 'instantBuyout' : result.accountStatus
           "
         ></div>
-        <div class="ml-1 font-sans text-xs">
+        <div class="ml-1.5 text-xs text-gray-400">
           {{ result.relativeDate }}
         </div>
       </div>
       <span
         v-if="!showSeller && result.isMine"
-        class="rounded px-1 text-gray-800 bg-gray-400 ml-1"
+        class="el-chip el-chip-accent ml-1"
         >{{ t("You") }}</span
       >
       <span
         v-if="!showSeller && result.inDemand"
-        class="rounded px-1 bg-yellow-500 text-black ml-1"
+        class="el-chip el-chip-warning ml-1"
         >{{ t("in demand") }}</span
       >
       <span
         v-if="!showSeller && result.gone"
-        class="rounded border px-1 border-red-500 text-red-500 ml-1"
+        class="el-chip el-chip-negative ml-1"
         >{{ t("Gone") }}</span
       >
     </td>
     <td v-if="showSeller" class="px-2 whitespace-nowrap">
-      <span
-        v-if="result.isMine"
-        class="rounded px-1 text-gray-800 bg-gray-400"
-        >{{ t("You") }}</span
-      >
-      <span v-else class="font-sans text-xs">{{
+      <span v-if="result.isMine" class="el-chip el-chip-accent">{{
+        t("You")
+      }}</span>
+      <span v-else class="text-xs text-gray-300">{{
         showSeller === "ign" ? result.ign : result.accountName
       }}</span>
-      <span
-        v-if="result.inDemand"
-        class="rounded px-1 bg-yellow-500 text-black ml-1"
-        >{{ t("in demand") }}</span
-      >
+      <span v-if="result.inDemand" class="el-chip el-chip-warning ml-1">{{
+        t("in demand")
+      }}</span>
       <span
         v-if="!showSeller && result.gone"
-        class="rounded border-2 px-1 border-red-500 text-red-500 ml-1"
+        class="el-chip el-chip-negative ml-1"
         >{{ t("Gone") }}</span
       >
     </td>

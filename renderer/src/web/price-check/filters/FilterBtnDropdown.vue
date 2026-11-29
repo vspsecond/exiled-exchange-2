@@ -69,20 +69,45 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .btn {
-  @apply bg-gray-900 rounded;
-  @apply border border-transparent;
-  @apply pr-1;
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  padding-right: 4px;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
   line-height: 1.25rem;
+  white-space: nowrap;
+  transition:
+    border-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease),
+    background-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
 
   &.active {
-    @apply border-gray-500;
+    color: var(--el-text);
+    background: var(--el-accent-soft);
+    border-color: var(--el-accent-line);
   }
 }
 
 .dropdown {
-  @apply bg-gray-900;
-  @apply text-gray-300;
-  @apply rounded;
-  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500;
+  margin-left: 4px;
+  background: transparent;
+  color: var(--el-text);
+  border-radius: 4px;
+
+  &:focus {
+    outline: none;
+    box-shadow: var(--el-ring);
+  }
+
+  & option {
+    background: var(--el-bg-raised-solid);
+  }
 }
 </style>

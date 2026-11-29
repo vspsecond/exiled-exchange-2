@@ -1,13 +1,12 @@
 <template>
   <div
     v-if="extractionProfits"
-    class="p-2 border-2 rounded mt-2 flex items-center gap-1"
+    class="el-card px-3 py-2 mt-2 flex items-center gap-1 el-num"
     :class="{
-      'border-red-500 border': extractionProfits,
-      'border-gray-600 border-dashed': !extractionProfits,
+      'border-negative/40': extractionProfits,
     }"
   >
-    <div class="text-2xl">Σ</div>
+    <div class="text-xl text-gray-400">Σ</div>
     <item-quick-price
       :price="augmentPrice"
       :item-img="'/images/augments/rune.png'"

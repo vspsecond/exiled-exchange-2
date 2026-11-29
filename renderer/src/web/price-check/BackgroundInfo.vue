@@ -1,13 +1,18 @@
 <template>
-  <div v-if="leagues.isLoading.value" class="pt-2 px-4">
-    <i class="fas fa-info-circle text-gray-600"></i>
+  <div
+    v-if="leagues.isLoading.value"
+    class="pt-3 px-4 flex items-center gap-2 text-gray-400"
+  >
+    <span class="el-spinner"></span>
     {{ t("app.leagues_loading") }}
   </div>
-  <ui-error-box class="mx-4 mt-4" v-else-if="leagues.error.value">
+  <ui-error-box class="mx-3 mt-3" v-else-if="leagues.error.value">
     <template #name>{{ t("app.leagues_failed") }}</template>
     <p>{{ t("app.leagues_failed_help") }}</p>
     <template #actions>
-      <button class="btn" @click="leagues.load">{{ t("Retry") }}</button>
+      <button class="btn btn-primary" @click="leagues.load">
+        {{ t("Retry") }}
+      </button>
       <button class="btn" @click="openCaptcha">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>

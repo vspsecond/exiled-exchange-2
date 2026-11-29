@@ -90,15 +90,17 @@ const stats = computed(() => {
 
 <style lang="postcss" module>
 .modinfo {
-  @apply text-gray-500;
+  color: var(--el-text-3);
+  font-size: 12px;
   font-style: italic;
 }
 
 .contribution {
   margin-left: auto;
   @apply w-12;
-  @apply rounded;
-  @apply border border-gray-700;
+  border-radius: var(--el-radius-chip);
+  border: 1px solid var(--el-border);
+  font-variant-numeric: tabular-nums;
   text-align: center;
   flex-shrink: 0;
 }

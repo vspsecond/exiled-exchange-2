@@ -1,6 +1,6 @@
 <template>
-  <div class="flex">
-    <label class="flex-1"
+  <div class="flex items-center gap-2">
+    <label class="flex-1 text-gray-300"
       >{{ t(schema.translationKey) }}
       <span v-if="schema.required" :class="$style.required">*</span></label
     >
@@ -68,33 +68,46 @@ const { t } = useI18n();
 .required {
   font-size: theme("fontSize.lg");
   line-height: 1;
-  color: theme("colors.red.500");
+  color: var(--el-negative);
 }
 
 .splitKey {
   display: flex;
-  gap: theme("spacing.1");
-  color: theme("colors.gray.100");
+  align-items: center;
+  gap: 4px;
+  color: var(--el-text);
 
   &.unset {
-    color: theme("colors.red.400");
+    color: var(--el-negative);
   }
 
   & > button {
-    border-radius: theme("borderRadius.DEFAULT");
-    padding: 0 theme("spacing.1");
-    background: theme("colors.gray.900");
-    border: theme("borderWidth.DEFAULT") solid transparent;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--el-radius-control);
+    background: var(--el-bg-sunken);
+    border: 1px solid var(--el-border);
+    color: var(--el-text-2);
     line-height: 1;
+    transition:
+      border-color var(--el-dur) var(--el-ease),
+      color var(--el-dur) var(--el-ease);
+
+    &:hover {
+      border-color: var(--el-border-strong);
+    }
 
     &.active {
-      border-color: currentColor;
+      background: var(--el-accent-soft);
+      border-color: var(--el-accent-line);
+      color: var(--el-accent);
     }
   }
 
   & > span {
     flex: 1;
     text-align: center;
+    color: var(--el-text-3);
   }
 }
 </style>

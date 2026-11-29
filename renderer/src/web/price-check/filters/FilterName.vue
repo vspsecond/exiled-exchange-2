@@ -1,23 +1,19 @@
 <template>
   <div class="filter-name">
     <button
-      class="px-2 rounded border overflow-hidden text-ellipsis"
-      :class="{
-        'border-gray-500': showAsActive,
-        'border-gray-900': !showAsActive,
-      }"
+      class="filter-name-label"
+      :class="[nameClass, { 'is-active': showAsActive }]"
       @click="toggleAccuracy"
     >
       {{ label }}
     </button>
     <button
       v-if="filters.corrupted"
-      class="px-2"
+      class="el-chip shrink-0"
+      :class="{ 'el-chip-negative': corrupted }"
       @click="corrupted = !corrupted"
     >
-      <span v-if="corrupted" class="text-red-500">{{
-        t("item.corrupted")
-      }}</span>
+      <span v-if="corrupted">{{ t("item.corrupted") }}</span>
       <span v-else class="text-gray-600">{{ t("item.not_corrupted") }}</span>
     </button>
   </div>
@@ -26,7 +22,7 @@
 <script lang="ts">
 import { defineComponent, PropType, computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, type ParsedItem } from "@/parser";
 import type { ItemFilters } from "./interfaces";
 import { CATEGORY_TO_TRADE_ID } from "../trade/pathofexile-trade";
 
@@ -68,6 +64,34 @@ export default defineComponent({
       return "??? Report if you see this text";
     });
 
+    // presentation only: game text colour for the item name
+    const nameClass = computed(() => {
+      const { filters, item } = props;
+      const activeSearch =
+        filters.searchRelaxed && !filters.searchRelaxed.disabled
+          ? filters.searchRelaxed
+          : filters.searchExact;
+      if (!activeSearch.name && !activeSearch.baseType) return "";
+
+      switch (item.rarity) {
+        case ItemRarity.Unique:
+          return "font-poe-sc text-unique";
+        case ItemRarity.Rare:
+          return "font-poe-sc text-rare";
+        case ItemRarity.Magic:
+          return "font-poe-sc text-magic";
+        case ItemRarity.Normal:
+          return "font-poe-sc text-normal";
+      }
+      if (
+        item.category === ItemCategory.Gem ||
+        item.category === ItemCategory.UncutGem
+      ) {
+        return "font-poe-sc text-gem";
+      }
+      return "font-poe-sc text-currency";
+    });
+
     const showAsActive = computed(() => {
       const { filters } = props;
       return filters.searchRelaxed?.disabled;
@@ -92,6 +116,7 @@ export default defineComponent({
     return {
       t,
       label,
+      nameClass,
       showAsActive,
       toggleAccuracy,
       corrupted,
@@ -102,10 +127,36 @@ export default defineComponent({
 
 <style lang="postcss">
 .filter-name {
-  @apply bg-gray-900 mb-2 rounded;
-  line-height: 1.25rem;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
   white-space: nowrap;
+}
+
+.filter-name-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 8px;
+  margin-left: -8px;
+  border-radius: var(--el-radius-control);
+  border: 1px solid transparent;
+  color: var(--el-text);
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    border-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    background: var(--el-bg-hover);
+  }
+
+  &.is-active {
+    border-color: var(--el-accent-line);
+  }
 }
 </style>

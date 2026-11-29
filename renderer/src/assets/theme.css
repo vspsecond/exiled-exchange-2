@@ -1,0 +1,481 @@
+/*
+ * Exile Lens - "Dark glass" design tokens and shared component classes.
+ * Single source of truth for colours, radii, shadows and motion; the
+ * Tailwind theme (tailwind.config.js) points at these variables.
+ * Plain CSS only (no @apply), imported by App.vue before Tailwind's
+ * utilities so utility classes can still override these defaults.
+ */
+
+:root {
+  --el-bg: rgba(12, 14, 18, 0.86);
+  --el-bg-solid: #111318;
+  --el-bg-raised: rgba(28, 31, 38, 0.92);
+  --el-bg-raised-solid: #1c1f26;
+  --el-bg-hover: rgba(255, 255, 255, 0.06);
+  --el-bg-sunken: rgba(0, 0, 0, 0.28);
+  --el-border: rgba(255, 255, 255, 0.08);
+  --el-border-strong: rgba(255, 255, 255, 0.16);
+  --el-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --el-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --el-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+
+  --el-text: #e8eaed;
+  --el-text-2: #a4abb6;
+  --el-text-3: #6b7280;
+
+  --el-accent: #e2b866;
+  --el-accent-hover: #ecc77f;
+  --el-accent-ink: #1a1405;
+  --el-accent-soft: rgba(226, 184, 102, 0.14);
+  --el-accent-line: rgba(226, 184, 102, 0.55);
+  --el-positive: #4ade80;
+  --el-negative: #f87171;
+  --el-warning: #fbbf24;
+
+  --el-radius-panel: 12px;
+  --el-radius-menu: 10px;
+  --el-radius-control: 8px;
+  --el-radius-chip: 6px;
+
+  --el-ring: 0 0 0 2px rgba(226, 184, 102, 0.6);
+  --el-font: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --el-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --el-dur: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --el-dur: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Panels ---------- */
+
+.el-panel,
+.widget-default-style {
+  background: var(--el-bg);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-panel);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text);
+}
+
+.el-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-control);
+}
+
+.el-card-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.el-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text);
+  line-height: 20px;
+}
+
+.el-label {
+  color: var(--el-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.el-hint {
+  color: var(--el-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.el-divider {
+  border: 0;
+  border-top: 1px solid var(--el-border);
+}
+
+/* ---------- Lens mark (CSS only gold ring glyph) ---------- */
+
+.el-lens {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--el-accent);
+  box-shadow: 0 0 6px rgba(226, 184, 102, 0.35);
+}
+
+.el-lens::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 236, 196, 0.9) 0 18%,
+    rgba(226, 184, 102, 0.28) 19% 100%
+  );
+}
+
+.el-lens.el-lens-lg {
+  width: 44px;
+  height: 44px;
+  border-width: 4px;
+  box-shadow: 0 0 18px rgba(226, 184, 102, 0.35);
+}
+
+.el-lens.el-lens-lg::after {
+  inset: 5px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn,
+.el-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    border-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease);
+}
+
+.btn:hover,
+.el-btn:hover {
+  background: #2a2e37;
+  border-color: var(--el-border-strong);
+}
+
+.btn:disabled,
+.el-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--el-accent);
+  border-color: var(--el-accent);
+  color: var(--el-accent-ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--el-accent-hover);
+  border-color: var(--el-accent-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--el-text-2);
+}
+
+.btn-ghost:hover {
+  background: var(--el-bg-hover);
+  border-color: transparent;
+  color: var(--el-text);
+}
+
+.btn-sm {
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.btn-lg {
+  min-height: 32px;
+  padding: 0 14px;
+}
+
+.btn-icon {
+  font-size: 12px;
+  color: var(--el-text-3);
+}
+
+.el-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease);
+}
+
+.el-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--el-text);
+}
+
+.el-icon-btn.is-active {
+  color: var(--el-accent);
+}
+
+.el-icon-btn.is-danger:hover {
+  background: rgba(248, 113, 113, 0.16);
+  color: var(--el-negative);
+}
+
+/* visible focus ring for keyboard users */
+.btn:focus-visible,
+.el-btn:focus-visible,
+.el-icon-btn:focus-visible,
+.el-seg > button:focus-visible,
+.el-nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--el-ring);
+}
+
+/* ---------- Inputs ---------- */
+
+.el-input {
+  display: block;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  transition:
+    border-color var(--el-dur) var(--el-ease),
+    box-shadow var(--el-dur) var(--el-ease);
+}
+
+.el-input:hover {
+  border-color: var(--el-border-strong);
+}
+
+.el-input:focus,
+.el-input:focus-visible {
+  outline: none;
+  border-color: var(--el-border-strong);
+  box-shadow: var(--el-ring);
+}
+
+.el-input::placeholder {
+  color: var(--el-text-3);
+}
+
+select.el-input {
+  padding-right: 4px;
+}
+
+select.el-input option {
+  background: var(--el-bg-raised-solid);
+  color: var(--el-text);
+}
+
+/* ---------- Chips / tags / keys ---------- */
+
+.el-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.el-chip-positive {
+  color: var(--el-positive);
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.22);
+}
+
+.el-chip-negative {
+  color: var(--el-negative);
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.22);
+}
+
+.el-chip-warning {
+  color: var(--el-warning);
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.22);
+}
+
+.el-chip-accent {
+  color: var(--el-accent);
+  background: var(--el-accent-soft);
+  border-color: rgba(226, 184, 102, 0.3);
+}
+
+.el-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  min-height: 20px;
+  border-radius: var(--el-radius-chip);
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border-strong);
+  border-bottom-width: 2px;
+  color: var(--el-text);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.el-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Segmented control / tabs ---------- */
+
+.el-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+}
+
+.el-seg > button {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--el-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    background-color var(--el-dur) var(--el-ease),
+    color var(--el-dur) var(--el-ease);
+}
+
+.el-seg > button:hover {
+  color: var(--el-text);
+}
+
+.el-seg > button.is-active {
+  background: var(--el-bg-raised);
+  color: var(--el-accent);
+  box-shadow:
+    var(--el-highlight),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Tables (trade listings, bulk) ---------- */
+
+.el-table,
+.table-stripped {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.el-table tbody tr,
+.table-stripped tbody tr {
+  height: 28px;
+  transition: background-color var(--el-dur) var(--el-ease);
+}
+
+.el-table tbody td,
+.table-stripped tbody td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.el-table tbody td[colspan],
+.table-stripped tbody td[colspan] {
+  border-bottom-color: transparent;
+}
+
+.el-table tbody tr:hover,
+.table-stripped tbody tr:hover {
+  background: var(--el-bg-raised);
+}
+
+/* ---------- Popovers / tooltips (tippy) ---------- */
+
+.tippy-box[data-theme~="light"] {
+  background: var(--el-bg-raised-solid);
+  color: var(--el-text);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  font-size: inherit;
+}
+
+.tippy-box[data-theme~="light"] > .tippy-arrow::before {
+  color: var(--el-bg-raised-solid);
+}
+
+.tippy-box[data-theme~="light"] > .tippy-backdrop {
+  background-color: var(--el-bg-raised-solid);
+}
+
+.tippy-box[data-theme~="light"] > .tippy-svg-arrow {
+  fill: var(--el-bg-raised-solid);
+}
+
+/* ---------- Status ---------- */
+
+.el-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(226, 184, 102, 0.2);
+  border-top-color: var(--el-accent);
+  animation: el-spin 0.8s linear infinite;
+}
+
+@keyframes el-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.el-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+  color: var(--el-text-2);
+}
+
+/* ---------- Settings pages ---------- */
+
+.el-settings-page {
+  max-width: 34rem;
+  padding: 16px 12px;
+}

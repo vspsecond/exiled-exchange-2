@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex justify-between">
-      <div class="flex flex-wrap items-center pb-3 gap-2">
+      <div class="flex flex-wrap items-center pb-3 gap-1.5">
         <filter-btn-numeric
           v-if="filters.socketNumber"
           :filter="filters.socketNumber"
@@ -166,13 +166,13 @@
       </div>
       <div
         v-if="showItemEditor !== 'none'"
-        class="flex items-center bg-gray-900 rounded border border-gray-500 justify-center shrink-0 w-8 h-8"
+        class="flex items-center justify-center shrink-0 w-8 h-8 rounded-el-control border border-el-border bg-el-sunken hover:border-el-border-strong"
       >
         <popover :delay="[0, 500]" placement="right">
           <template #target>
             <i
               v-if="canHaveCatalyst && !currentCatalyst"
-              class="fas fa-question-circle text-gray-400 text-xl" />
+              class="fas fa-question-circle text-gray-400 text-lg" />
             <img
               v-else-if="currentCatalyst"
               :src="currentCatalyst.icon"
@@ -197,20 +197,19 @@
       class="mb-4"
       :class="presets.length > 1 ? 'mt-1' : 'mt-4'"
     >
-      <div class="flex" v-if="presets.length > 1">
-        <div class="w-5 border-b border-gray-700" />
-        <div
-          class="flex divide-x border-gray-700 border-t border-l border-r rounded-t overflow-hidden"
-        >
+      <div
+        class="flex pb-2 border-b border-el-border"
+        v-if="presets.length > 1"
+      >
+        <div class="el-seg">
           <button
             v-for="preset in presets"
-            :class="[$style.presetBtn, { [$style.active]: preset.active }]"
+            :class="{ 'is-active': preset.active }"
             @click="selectPreset(preset.id)"
           >
             {{ t(preset.id) }}
           </button>
         </div>
-        <div class="flex-1 border-b border-gray-700" />
       </div>
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
@@ -223,7 +222,7 @@
         />
         <div
           v-if="!filteredStats.length && !showUnknownMods"
-          class="border-b border-gray-700 py-2"
+          class="border-b border-el-border py-3 text-center text-gray-400"
         >
           {{ t("filters.empty") }}
         </div>
@@ -236,10 +235,10 @@
           />
         </template>
         <template v-if="showMissingFracturedWarning">
-          <div class="py-2 border-b border-gray-700 flex flex-col">
+          <div class="py-2 border-b border-el-border flex flex-col">
             <div class="pb-1 flex items-baseline">
               <i
-                class="w-5 shrink-0 fas fa-exclamation-triangle text-orange-400"
+                class="w-5 shrink-0 fas fa-exclamation-triangle text-warning"
               ></i>
               <div
                 class="search-text mr-1 relative flex min-w-0"
@@ -263,25 +262,23 @@
         </template>
         <input type="submit" class="hidden" />
       </form>
-      <div class="flex gap-x-4">
+      <div class="flex gap-x-4 items-center pt-2">
         <button
           @click="statsVisibility.disabled = !statsVisibility.disabled"
-          class="bg-gray-700 px-2 py-1 text-gray-400 leading-none rounded-b w-40"
+          class="btn btn-ghost btn-sm -ml-2"
         >
+          <i class="fas fa-chevron-up text-xs text-gray-600"></i>
           {{ t("filters.collapse") }}
-          <i class="fas fa-chevron-up pl-1 text-xs text-gray-600"></i>
         </button>
         <ui-toggle
           v-if="filteredStats.length !== stats.length"
           v-model="showHidden"
-          class="text-gray-400 pt-2"
+          class="text-gray-400"
           >{{ t(hiddenLabel) }}</ui-toggle
         >
-        <ui-toggle
-          v-model="showFilterSources"
-          class="ml-auto text-gray-400 pt-2"
-          >{{ t("filters.mods_toggle") }}</ui-toggle
-        >
+        <ui-toggle v-model="showFilterSources" class="ml-auto text-gray-400">{{
+          t("filters.mods_toggle")
+        }}</ui-toggle>
       </div>
     </div>
   </div>
@@ -495,23 +492,3 @@ export default defineComponent({
   },
 });
 </script>
-
-<style lang="postcss" module>
-.presetBtn {
-  @apply border-gray-700 bg-gray-800;
-  @apply px-2;
-  min-width: 3rem;
-
-  &:hover {
-    @apply bg-gray-700;
-  }
-
-  &.active {
-    background: linear-gradient(
-      to bottom,
-      theme("colors.gray.900"),
-      theme("colors.gray.800")
-    );
-  }
-}
-</style>

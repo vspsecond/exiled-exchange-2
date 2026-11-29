@@ -14,8 +14,8 @@
     ></div>
     <div
       id="price-window"
-      class="layout-column shrink-0 text-gray-200 pointer-events-auto"
-      style="width: 28.75rem"
+      class="layout-column shrink-0 text-gray-200 pointer-events-auto el-panel overflow-hidden"
+      :class="$style.window"
     >
       <AppTitleBar
         @close="closePriceCheck"
@@ -28,8 +28,9 @@
           boundary="#price-window"
         >
           <template #target>
-            <button>
-              <i class="fas fa-exchange-alt" /> {{ stableOrbCost }}
+            <button :class="$style.rate" title="Divine Orb">
+              <i class="fas fa-exchange-alt text-gray-600" />
+              <span class="el-num">{{ stableOrbCost }}</span>
             </button>
           </template>
           <template #content>
@@ -42,18 +43,20 @@
               }"
               item-img="/images/divine.png"
             />
-            <div v-for="i in 9" :key="i">
-              <div class="pl-1">
-                {{ i / 10 }} div ⇒ {{ Math.round((stableOrbCost * i) / 10) }}
-                {{ xchgRateCurrency.abbrev }}
+            <div class="el-num px-1 pb-1 text-gray-400">
+              <div v-for="i in 9" :key="i" class="flex justify-between gap-4">
+                <span>{{ i / 10 }} div</span>
+                <span class="text-gray-200"
+                  >{{ Math.round((stableOrbCost * i) / 10) }}
+                  {{ xchgRateCurrency.abbrev }}</span
+                >
               </div>
             </div>
           </template>
         </ui-popover>
-        <i v-else-if="xchgRateLoading()" class="fas fa-dna fa-spin px-2" />
-        <div v-else class="w-8" />
+        <span v-else-if="xchgRateLoading()" class="el-spinner mx-2" />
       </AppTitleBar>
-      <div class="grow layout-column min-h-0 bg-gray-800">
+      <div class="grow layout-column min-h-0">
         <background-info />
         <check-position-circle
           v-if="showCheckPos"
@@ -76,9 +79,7 @@
               }}
             </p>
           </ui-error-box>
-          <pre class="bg-gray-900 rounded m-4 overflow-x-hidden p-2">{{
-            item.error.rawText
-          }}</pre>
+          <pre :class="$style.raw">{{ item.error.rawText }}</pre>
         </template>
         <template v-else-if="item?.isOk()">
           <unidentified-resolver
@@ -91,11 +92,12 @@
             :advanced-check="advancedCheck"
           />
         </template>
-        <div v-if="isBrowserShown" class="bg-gray-900 px-6 py-2 truncate">
+        <div
+          v-if="isBrowserShown"
+          class="border-t border-el-border px-4 py-2 truncate text-gray-400"
+        >
           <i18n-t keypath="app.toggle_browser_hint" tag="div">
-            <span class="bg-gray-400 text-gray-900 rounded px-1">{{
-              overlayKey
-            }}</span>
+            <span class="el-kbd">{{ overlayKey }}</span>
           </i18n-t>
         </div>
       </div>
@@ -353,9 +355,7 @@ export default defineComponent({
     );
 
     const leagues = useLeagues();
-    const title = computed(
-      () => leagues.selectedId.value || "PoE2 Trade Lite",
-    );
+    const title = computed(() => leagues.selectedId.value || "");
     const stableOrbCost = computed(() =>
       xchgRate.value ? Math.round(xchgRate.value) : null,
     );
@@ -457,3 +457,41 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="postcss" module>
+.window {
+  width: 28.75rem;
+  height: calc(100% - 16px) !important;
+  margin: 8px;
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text);
+  font-size: 12px;
+  transition: border-color var(--el-dur) var(--el-ease);
+
+  &:hover {
+    border-color: var(--el-border-strong);
+  }
+}
+
+.raw {
+  margin: 0 16px 16px;
+  padding: 8px 12px;
+  overflow-x: hidden;
+  border-radius: var(--el-radius-control);
+  background: var(--el-bg-sunken);
+  border: 1px solid var(--el-border);
+  color: var(--el-text-2);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+</style>
