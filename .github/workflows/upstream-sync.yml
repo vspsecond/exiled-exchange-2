@@ -1,0 +1,15 @@
+# Fork-only: daily merge of upstream master into lite. The job lives in
+# exile-lens (.github/workflows/fork-sync.yml).
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    uses: vspsecond/exile-lens/.github/workflows/fork-sync.yml@main
+    with:
+      upstream-url: https://github.com/kvan7/Exiled-Exchange-2.git
+    secrets: inherit

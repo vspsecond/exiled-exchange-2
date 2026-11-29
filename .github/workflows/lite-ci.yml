@@ -1,0 +1,17 @@
+# Fork-only: CI for the lite branch. The job lives in exile-lens
+# (.github/workflows/fork-ci.yml) so both forks share one definition.
+name: Lite CI
+
+on:
+  push:
+    branches: [lite]
+  pull_request:
+    branches: [lite]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    uses: vspsecond/exile-lens/.github/workflows/fork-ci.yml@main
+    with:
+      upstream-url: https://github.com/kvan7/Exiled-Exchange-2.git
+    secrets: inherit
