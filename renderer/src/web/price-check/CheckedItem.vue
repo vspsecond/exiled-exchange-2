@@ -56,7 +56,7 @@ import {
   ComponentPublicInstance,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
+import { ItemRarity, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
 import TradeBulk from "./trade/TradeBulk.vue";
 import TradeLinks from "./trade/TradeLinks.vue";
@@ -67,10 +67,7 @@ import { createPresets } from "./filters/create-presets";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
-import {
-  CATEGORY_TO_TRADE_ID,
-  createTradeRequest,
-} from "./trade/pathofexile-trade";
+import { createTradeRequest } from "./trade/pathofexile-trade";
 import { AppConfig } from "@/web/Config";
 import { FilterPreset } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
@@ -163,15 +160,9 @@ export default defineComponent({
         ) {
           doSearch.value = false;
         } else {
-          doSearch.value = Boolean(
-            item.rarity === ItemRarity.Unique ||
-              item.category === ItemCategory.HeistBlueprint ||
-              item.category === ItemCategory.SanctumRelic ||
-              item.category === ItemCategory.Charm ||
-              !CATEGORY_TO_TRADE_ID.has(item.category!) ||
-              item.isUnidentified ||
-              item.isVeiled,
-          );
+          // Exile Lens: always search right away with the preselected filters
+          // (upstream searched only uniques and a few special items).
+          doSearch.value = true;
         }
 
         tradeAPI.value = apiToSatisfySearch(
