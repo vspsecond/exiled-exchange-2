@@ -9,7 +9,10 @@ The full rules for all three repos are in exile-lens `docs/CONVENTIONS.md`
 
 - Git identity: only vspsecond, `362398084+vspsecond@users.noreply.github.com`
   (the `.githooks/pre-commit` hook and CI enforce it).
-- Branch `lite` only; never push `master` or anything to `upstream`.
+- Work on `feat/`, `fix/` or `chore/<slug>` branches and merge into `lite` by
+  PR (squash; the pre-commit hook refuses direct commits on `lite`, merges are
+  fine). Never push `master` or anything to `upstream`. Versions and releases
+  live in exile-lens: `merge-and-release` skill.
 - `core.autocrlf=false`: keep each file's existing line endings, do not add
   a `.gitattributes`.
 - Keep the diff to upstream small. Exile Lens behaviour is guarded by
