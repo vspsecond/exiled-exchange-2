@@ -7,9 +7,9 @@
  */
 
 :root {
-  --el-bg: rgba(12, 14, 18, 0.86);
+  --el-bg: rgba(12, 14, 18, 0.97);
   --el-bg-solid: #111318;
-  --el-bg-raised: rgba(28, 31, 38, 0.92);
+  --el-bg-raised: rgba(28, 31, 38, 0.99);
   --el-bg-raised-solid: #1c1f26;
   --el-bg-hover: rgba(255, 255, 255, 0.06);
   --el-bg-sunken: rgba(0, 0, 0, 0.28);
