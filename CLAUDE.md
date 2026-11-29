@@ -22,3 +22,6 @@ The full rules for all three repos are in exile-lens `docs/CONVENTIONS.md`
   labelled `upstream-sync`, resolve them with the `upstream-sync` skill.
 - `TODO(remove-ee2-api)`: the `api.exiledexchange2.dev` price API stays until poe.ninja serves a combined PoE 2 endpoint.
 - Prettier style (double quotes, semicolons) in `renderer/src`.
+- Requests: anything new or changed → `make-change` skill; changes from the
+  original app (new league, fixes, a feature it has) → `update-from-upstream`.
+  Map of all repos and files: `../exile-lens/docs/REPO-MAP.md`.
