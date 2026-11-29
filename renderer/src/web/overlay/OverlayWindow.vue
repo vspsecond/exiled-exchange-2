@@ -114,6 +114,39 @@ export default defineComponent({
         saveConfig();
       });
     });
+
+    // Exile Lens: keys typed into the focused overlay (Electron handled these
+    // in the main process with before-input-event).
+    if (Host.isExileLens) {
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          // `code` can be empty for synthetic input; Escape still has `key`
+          let code = e.code || e.key;
+          if (code.startsWith("Key")) code = code.slice("Key".length);
+          else if (code.startsWith("Digit")) code = code.slice("Digit".length);
+          if (e.shiftKey && e.altKey) code = `Shift + Alt + ${code}`;
+          else if (e.ctrlKey && e.shiftKey) code = `Ctrl + Shift + ${code}`;
+          else if (e.ctrlKey && e.altKey) code = `Ctrl + Alt + ${code}`;
+          else if (e.altKey) code = `Alt + ${code}`;
+          else if (e.ctrlKey) code = `Ctrl + ${code}`;
+          else if (e.shiftKey) code = `Shift + ${code}`;
+
+          if (
+            code === "Escape" ||
+            code === "Ctrl + W" ||
+            code === AppConfig().overlayKey
+          ) {
+            e.preventDefault();
+            Host.sendEvent({
+              name: "OVERLAY->MAIN::focus-game",
+              payload: undefined,
+            });
+          }
+        },
+        true,
+      );
+    }
     window.addEventListener("focus", () => {
       Host.sendEvent({
         name: "CLIENT->MAIN::used-recently",
