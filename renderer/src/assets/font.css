@@ -1,32 +1,11 @@
-@font-face {
-  font-family: "FontinSmallCaps";
-  src: url("./font/Fontin-SmallCaps-Hinted.ttf") format("truetype");
-}
-@font-face {
-  font-family: "Fontin";
-  src: url("./font/Fontin-Regular-Hinted.ttf") format("truetype");
-}
-@font-face {
-  font-family: "Fontin";
-  font-style: italic;
-  src: url("./font/Fontin-Italic-Hinted.ttf") format("truetype");
-}
-@font-face {
-  font-family: "Fontin";
-  font-weight: bold;
-  src: url("./font/Fontin-Bold-Hinted.ttf") format("truetype");
-}
-@font-face {
-  font-family: "FrizQuadrataC";
-  unicode-range: U+400-4FF; /* Cyrillic */
-  src: url("./font/FrizQuadrataITC-Hinted.ttf") format("truetype");
-}
-
+/* Exile Lens: Fontin and FrizQuadrata ITC may not be redistributed, so the
+   PoE-style text uses Exo 2 (SIL OFL 1.1, defined below; covers Cyrillic). */
 .font-poe {
-  font-family: Fontin, FrizQuadrataC;
+  font-family: Exo2;
 }
 .font-poe-sc {
-  font-family: FontinSmallCaps, FrizQuadrataC;
+  font-family: Exo2;
+  font-weight: 600;
 }
 
 @font-face {
