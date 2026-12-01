@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks for the lite branch. The same script runs locally, in Lite CI and in
-# the upstream sync (see exile-lens/docs/CONVENTIONS.md).
+# Checks for the lite branch: lint and build (plus tests where the fork has
+# them). The same script runs locally and in CI.
 set -euo pipefail
 command -v npm >/dev/null || export PATH="/c/Program Files/nodejs:$PATH"
 cd "$(dirname "$0")/../renderer"

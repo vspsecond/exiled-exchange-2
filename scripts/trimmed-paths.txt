@@ -1,8 +1,8 @@
-# What lite does not take from upstream master. After every upstream merge,
-# exile-lens/scripts/merge-upstream.sh deletes the `remove` paths again (so
-# upstream changes to them never conflict or come back) and restores lite's
-# version of the `keep` files. The upstream-sync PR leaves them out of its
-# conflict list. To bring something back from upstream, delete its line first.
+# What lite does not take from upstream master. After every upstream merge
+# the `remove` paths are deleted again (so upstream changes to them never
+# conflict or come back) and lite's version of the `keep` files is restored.
+# The upstream-sync PR leaves them out of its conflict list. To bring
+# something back from upstream, delete its line first.
 #
 # Exile Lens uses only renderer/ and ipc/; the rest of upstream (Electron
 # main/, docs site, CI, data builders) stays in upstream/master for reference.
