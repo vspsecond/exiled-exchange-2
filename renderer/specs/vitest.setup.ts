@@ -128,7 +128,6 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     commands: [],
     gameConfig: null,
     windowTitle: "Test Window",
-    logKeys: false,
     accountName: "TestAccount",
     stashScroll: false,
     language: "en", // Default language

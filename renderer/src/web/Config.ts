@@ -126,7 +126,6 @@ export interface Config {
   }>;
   gameConfig: string | null;
   windowTitle: string;
-  logKeys: boolean;
   accountName: string;
   stashScroll: boolean;
   language: "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
@@ -181,7 +180,6 @@ export const defaultConfig = (): Config => ({
   ],
   gameConfig: null,
   windowTitle: "Path of Exile 2",
-  logKeys: false,
   accountName: "",
   stashScroll: true,
   language: "en",
@@ -286,7 +284,6 @@ function getConfigForHost(): HostConfig {
     gameConfig: config.gameConfig,
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
-    logKeys: config.logKeys,
     windowTitle: config.windowTitle,
     language: config.language,
     initialDelay: priceCheck.initialDelay,
