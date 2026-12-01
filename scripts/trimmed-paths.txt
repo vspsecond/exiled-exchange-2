@@ -1,0 +1,54 @@
+# What lite does not take from upstream master. After every upstream merge,
+# exile-lens/scripts/merge-upstream.sh deletes the `remove` paths again (so
+# upstream changes to them never conflict or come back) and restores lite's
+# version of the `keep` files. The upstream-sync PR leaves them out of its
+# conflict list. To bring something back from upstream, delete its line first.
+#
+# Exile Lens uses only renderer/ and ipc/; the rest of upstream (Electron
+# main/, docs site, CI, data builders) stays in upstream/master for reference.
+
+keep README.md
+
+remove .github/FUNDING.yml
+remove .github/ISSUE_TEMPLATE
+remove .github/workflows/main.yml
+remove .github/workflows/pages.yml
+remove .github/workflows/test.yml
+remove .pre-commit-config.yaml
+remove AI_POLICY.md
+remove DEVELOPING.md
+remove crowdin.yml
+remove dataParser
+remove docs
+remove exiled-exchange-2.code-workspace
+remove main
+remove renderer/public/data/patrons.json
+remove renderer/public/images/Patreon.svg
+remove renderer/public/images/dc_reddit.png
+remove renderer/public/images/dc_tft.gif
+remove renderer/public/images/discord.png
+remove renderer/public/images/peepoLove2x.webp
+remove renderer/specs/web/client-log.test.ts
+remove renderer/specs/web/item-check.test.ts
+remove renderer/specs/web/library
+remove renderer/src/assets/font/Fontin-Bold-Hinted.ttf
+remove renderer/src/assets/font/Fontin-Italic-Hinted.ttf
+remove renderer/src/assets/font/Fontin-Regular-Hinted.ttf
+remove renderer/src/assets/font/Fontin-SmallCaps-Hinted.ttf
+remove renderer/src/assets/font/FrizQuadrataITC-Hinted.ttf
+remove renderer/src/web/client-log
+remove renderer/src/web/help
+remove renderer/src/web/item-check
+remove renderer/src/web/item-search
+remove renderer/src/web/leveling
+remove renderer/src/web/library
+remove renderer/src/web/map-check
+remove renderer/src/web/notepad
+remove renderer/src/web/overlay/WidgetDelveGrid.vue
+remove renderer/src/web/overlay/WidgetImageStrip.vue
+remove renderer/src/web/price-check/trade/artificial-slowdown.ts
+remove renderer/src/web/settings/help.vue
+remove renderer/src/web/stash-search
+remove renderer/src/web/stopwatch
+remove testUpdate.sh
+remove versionCheck.py

@@ -1,4 +1,4 @@
-# Fork-only: daily merge of upstream master into lite. The job lives in
+# Fork-only: daily mirror of upstream master into the upstream-sync branch. The job lives in
 # exile-lens (.github/workflows/fork-sync.yml).
 name: Upstream sync
 
