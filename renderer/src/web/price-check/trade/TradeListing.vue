@@ -12,12 +12,7 @@
           >{{ list.total }}{{ list.inexact ? "+" : "" }}</span
         >
       </div>
-      <online-filter
-        v-if="list"
-        :by-time="true"
-        :filters="filters"
-        api="trade"
-      />
+      <online-filter v-if="list" :filters="filters" api="trade" />
       <div class="flex-1"></div>
       <trade-links v-if="list" :get-link="makeTradeLink" />
     </div>
@@ -51,7 +46,7 @@
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
-              <div class="pr-2 pl-4">
+              <div class="pl-4 pr-2">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
                   t(":listed")
                 }}</span>

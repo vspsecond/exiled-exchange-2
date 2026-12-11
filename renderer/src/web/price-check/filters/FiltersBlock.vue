@@ -45,14 +45,12 @@
         />
         <filter-btn-logical
           v-if="filters.rarity?.value === 'magic'"
-          readonly
-          :filter="{ disabled: false }"
+          :filter="filters.rarity"
           text="Magic"
         />
         <filter-btn-logical
           v-if="filters.rarity?.value === 'normal'"
-          readonly
-          :filter="{ disabled: false }"
+          :filter="filters.rarity"
           text="Normal"
         />
         <filter-btn-logical
@@ -176,14 +174,14 @@
             <img
               v-else-if="currentCatalyst"
               :src="currentCatalyst.icon"
-              class="max-w-full max-h-full overflow-hidden" /><img
+              class="max-h-full max-w-full overflow-hidden" /><img
               v-else
               :src="
                 item.augmentSockets?.augments.some((a) => a)
                   ? '/images/augments/rune.png'
                   : '/images/augments/empty-socket.png'
               "
-              class="max-w-full max-h-full overflow-hidden"
+              class="max-h-full max-w-full overflow-hidden"
           /></template>
           <template #content>
             <item-editor-v2 :item="item" />
@@ -241,7 +239,7 @@
                 class="w-5 shrink-0 fas fa-exclamation-triangle text-warning"
               ></i>
               <div
-                class="search-text mr-1 relative flex min-w-0"
+                class="search-text relative mr-1 flex min-w-0"
                 style="line-height: 1rem"
               >
                 {{ t("Unable to determine fractured stat") }}
@@ -254,7 +252,7 @@
               <a
                 target="_blank"
                 href="https://www.pathofexile.com/forum/view-thread/3891367"
-                class="text-orange-400 underline hidden"
+                class="hidden text-orange-400 underline"
                 >Bug Report</a
               >
             </div>

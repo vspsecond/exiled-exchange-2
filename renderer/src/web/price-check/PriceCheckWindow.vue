@@ -1,7 +1,7 @@
 <template>
   <div
     style="top: 0; left: 0; height: 100%; width: 100%; position: absolute"
-    class="flex grow h-full pointer-events-none"
+    class="pointer-events-none flex h-full grow"
     :class="{
       'flex-row': clickPosition === 'stash',
       'flex-row-reverse': clickPosition === 'inventory',
@@ -109,7 +109,7 @@
       width="100%"
       height="100%"
     />
-    <div v-else class="layout-column flex-1 min-w-0">
+    <div v-else class="layout-column min-w-0 flex-1">
       <div
         class="flex"
         :class="{
@@ -199,15 +199,15 @@ export default defineComponent({
         searchStatRange: 10,
         showCursor: true,
         requestPricePrediction: false,
-        rememberCurrency: false,
         // New Settings EE2
         defaultAllSelected: false,
         itemHoverTooltip: "keybind",
         alwaysShowTier: false,
         coreCurrency: "exalted",
         currencyVolume: "both",
-        rememberListingType: false,
         initialDelay: 48,
+        defaultCurrency: null,
+        listingType: "securable",
         savedAugments: {},
       };
     },

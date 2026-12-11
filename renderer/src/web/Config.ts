@@ -108,6 +108,8 @@ export function poeWebApi() {
       return "br.pathofexile.com";
     case "fr":
       return "fr.pathofexile.com";
+    case "th":
+      return "th.pathofexile.com";
   }
 }
 
@@ -128,7 +130,8 @@ export interface Config {
   windowTitle: string;
   accountName: string;
   stashScroll: boolean;
-  language: "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
+  language:
+    "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr" | "th";
   preferredTradeSite: "default" | "www";
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
@@ -138,7 +141,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 35,
+  configVersion: 36,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -238,6 +241,16 @@ function upgradeConfig(_config: Config): Config {
     if (b.wmType === "settings") return 1;
     return 0;
   });
+
+  const priceCheck = config.widgets.find(
+    (w) => w.wmType === "price-check",
+  ) as widget.PriceCheckWidget;
+  if (priceCheck.listingType === undefined) {
+    priceCheck.listingType = "securable";
+  }
+  if (priceCheck.defaultCurrency === undefined) {
+    priceCheck.defaultCurrency = null;
+  }
   /* eslint-enable */
 
   return config as unknown as Config;

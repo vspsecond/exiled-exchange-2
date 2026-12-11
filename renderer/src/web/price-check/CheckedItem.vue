@@ -26,7 +26,7 @@
       :filters="itemFilters"
       :item="item"
     />
-    <div v-if="!doSearch" class="flex justify-between items-center">
+    <div v-if="!doSearch" class="flex items-center justify-between">
       <div class="flex w-40" @mouseenter="handleSearchMouseenter">
         <button
           class="btn btn-primary"
@@ -126,11 +126,7 @@ export default defineComponent({
       (item, prevItem) => {
         performance.mark("checked-item-item-changed");
         const prevCurrency =
-          presets.value != null ? itemFilters.value.trade.currency : undefined;
-        const prevListingType =
-          presets.value != null
-            ? itemFilters.value.trade.listingType
-            : undefined;
+          presets.value != null ? itemFilters.value.trade.currency : null;
 
         presets.value = createPresets(item, {
           league: leagues.selectedId.value!,
@@ -142,15 +138,12 @@ export default defineComponent({
               AppConfig().realm === "pc-ggg") ||
             AppConfig().preferredTradeSite === "www",
           currency:
-            widget.value.rememberCurrency ||
-            (prevItem &&
-              item.info.namespace === prevItem.info.namespace &&
-              item.info.refName === prevItem.info.refName)
+            prevItem &&
+            item.info.namespace === prevItem.info.namespace &&
+            item.info.refName === prevItem.info.refName
               ? prevCurrency
-              : undefined,
-          listingType: widget.value.rememberListingType
-            ? prevListingType
-            : undefined,
+              : widget.value.defaultCurrency,
+          listingType: widget.value.listingType,
           defaultAllSelected: widget.value.defaultAllSelected,
         });
 

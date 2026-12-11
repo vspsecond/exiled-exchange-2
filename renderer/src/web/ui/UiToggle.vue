@@ -45,6 +45,11 @@ export default defineComponent({
   &:focus-visible .track {
     box-shadow: var(--el-ring);
   }
+
+  &:disabled {
+    color: var(--el-text-3);
+    cursor: default;
+  }
 }
 
 .track {
@@ -81,5 +86,9 @@ export default defineComponent({
     background: var(--el-accent-ink);
     transform: translateX(12px);
   }
+}
+
+.toggle:disabled .track {
+  opacity: 0.45;
 }
 </style>

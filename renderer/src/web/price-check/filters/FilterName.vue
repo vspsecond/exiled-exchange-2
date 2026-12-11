@@ -10,11 +10,16 @@
     <button
       v-if="filters.corrupted"
       class="el-chip shrink-0"
-      :class="{ 'el-chip-negative': corrupted }"
-      @click="corrupted = !corrupted"
+      :class="{ 'el-chip-negative': filters.corrupted.value }"
+      @click="toggleCorrupted"
     >
-      <span v-if="corrupted">{{ t("item.corrupted") }}</span>
-      <span v-else class="text-gray-600">{{ t("item.not_corrupted") }}</span>
+      <span v-if="!filters.corrupted.value" class="text-gray-600">{{
+        t("item.not_corrupted")
+      }}</span>
+      <span v-else-if="filters.corrupted.twice">{{
+        t("item.twice_corrupted")
+      }}</span>
+      <span v-else>{{ t("item.corrupted") }}</span>
     </button>
   </div>
 </template>
@@ -104,14 +109,12 @@ export default defineComponent({
       }
     }
 
-    const corrupted = computed<boolean>({
-      get() {
-        return props.filters.corrupted!.value;
-      },
-      set(value) {
-        props.filters.corrupted!.value = value;
-      },
-    });
+    function toggleCorrupted() {
+      const { filters } = props;
+      if (filters.corrupted) {
+        filters.corrupted.value = !filters.corrupted.value;
+      }
+    }
 
     return {
       t,
@@ -119,7 +122,7 @@ export default defineComponent({
       nameClass,
       showAsActive,
       toggleAccuracy,
-      corrupted,
+      toggleCorrupted,
     };
   },
 });

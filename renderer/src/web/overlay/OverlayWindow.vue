@@ -1,7 +1,7 @@
 <template>
   <div
     id="overlay-window"
-    class="overflow-hidden relative w-full h-full"
+    class="relative h-full w-full overflow-hidden"
     :style="{ '--game-panel': poePanelWidth.toFixed(4) + 'px' }"
   >
     <!-- <div style="border: 4px solid red; top: 0; left: 0; height: 100%; width: 100%; position: absolute;"></div> -->

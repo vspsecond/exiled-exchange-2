@@ -13,6 +13,7 @@
         <option value="es">Español</option>
         <option value="pt">Português (Brasil)</option>
         <option value="fr">Français</option>
+        <option value="th">ภาษา</option>
       </select>
     </div>
     <div class="mb-4" v-if="language !== 'en'">
@@ -23,7 +24,7 @@
       </select>
     </div>
     <div class="mb-4" v-if="language === 'cmn-Hant'">
-      <div class="flex-1 mb-1">{{ t("realm") }}</div>
+      <div class="mb-1 flex-1">{{ t("realm") }}</div>
       <div class="flex gap-x-4">
         <ui-radio v-model="realm" value="pc-ggg">{{
           t("realm_intl")
@@ -47,7 +48,7 @@
       t(":restore_clipboard")
     }}</ui-checkbox>
     <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":poe_cfg_file") }}</div>
+      <div class="mb-1 flex-1">{{ t(":poe_cfg_file") }}</div>
       <input
         v-model.trim="gameConfig"
         class="el-input block w-full"
@@ -57,7 +58,7 @@
     <hr class="el-divider mb-4" />
     <div class="mb-2">
       <div class="mb-1">{{ t(":overlay_bg") }}</div>
-      <div class="flex gap-4 items-baseline">
+      <div class="flex items-baseline gap-4">
         <input
           v-model="overlayBackground"
           class="el-input block w-48 text-center"
@@ -86,7 +87,7 @@
       {{ t(":hide_overlay_on_blur_hint") }}
     </div>
     <div class="mb-4">
-      <div class="flex-1 mb-1">
+      <div class="mb-1 flex-1">
         {{ t(":window_title") }}
         <span class="el-chip el-chip-warning ml-1">{{
           t("Restart required")
@@ -158,6 +159,8 @@ export default defineComponent({
             return "br.pathofexile.com";
           case "fr":
             return "fr.pathofexile.com";
+          case "th":
+            return "th.pathofexile.com";
         }
       }),
       preferredTradeSite: computed<typeof props.config.preferredTradeSite>({

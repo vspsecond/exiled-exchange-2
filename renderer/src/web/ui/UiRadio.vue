@@ -60,6 +60,11 @@ export default defineComponent({
   &:focus-visible .dot {
     box-shadow: var(--el-ring);
   }
+
+  &:disabled {
+    color: var(--el-text-3);
+    cursor: default;
+  }
 }
 
 .dot {
@@ -98,5 +103,9 @@ export default defineComponent({
 .bgChecked {
   background: var(--el-accent-soft);
   border-color: var(--el-accent-line);
+}
+
+.radio:disabled .dot {
+  opacity: 0.45;
 }
 </style>

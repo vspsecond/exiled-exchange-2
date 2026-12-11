@@ -59,9 +59,8 @@
                     : selectedCurr === "xchgChaos"
                       ? "chaos"
                       : "div"
-                }}</span
-                ><span>{{ "\u2009" }}/{{ "\u2009" }}</span
-                ><span class="w-8 inline-block">{{ t(":bulk") }}</span>
+                }}</span><span>{{ "\u2009" }}/{{ "\u2009" }}</span
+                ><span class="inline-block w-8">{{ t(":bulk") }}</span>
               </div>
             </th>
             <th class="trade-table-heading">
@@ -71,7 +70,7 @@
               <div class="px-1">{{ t(":fulfill") }}</div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
-              <div class="pr-2 pl-4">
+              <div class="pl-4 pr-2">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
                   t(":listed")
                 }}</span>
@@ -93,12 +92,11 @@
                   Number((result.exchangeAmount / result.itemAmount).toFixed(4))
                 }}
               </td>
-              <td class="pl-1 whitespace-nowrap">
-                <span class="w-8 inline-block text-right">{{
+              <td class="whitespace-nowrap pl-1">
+                <span class="inline-block w-8 text-right">{{
                   result.exchangeAmount
-                }}</span
-                ><span>{{ "\u2009" }}/{{ "\u2009" }}</span
-                ><span class="w-8 inline-block">{{ result.itemAmount }}</span>
+                }}</span><span>{{ "\u2009" }}/{{ "\u2009" }}</span
+                ><span class="inline-block w-8">{{ result.itemAmount }}</span>
               </td>
               <td class="px-1 text-right">{{ result.stock }}</td>
               <td class="px-1 text-right">
@@ -108,7 +106,7 @@
                 ></i
                 >{{ Math.floor(result.stock / result.itemAmount) }}
               </td>
-              <td class="pr-2 pl-4 whitespace-nowrap">
+              <td class="whitespace-nowrap pl-4 pr-2">
                 <div class="inline-flex items-center">
                   <div
                     class="account-status"

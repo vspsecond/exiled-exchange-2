@@ -2,7 +2,7 @@
   <div class="el-settings-page">
     <h2 class="el-section-title mb-4">{{ t("price_check.name") }}</h2>
     <div class="mb-2" v-if="!leagues.error.value">
-      <div class="flex-1 mb-1">
+      <div class="mb-1 flex-1">
         {{ t("league") }}
         <button
           class="btn btn-sm ml-2"
@@ -17,7 +17,7 @@
         {{ t("app.leagues_loading") }}
       </div>
       <template v-else-if="leagues.list.value.length">
-        <div class="mb-2 flex flex-col gap-1 items-start whitespace-nowrap">
+        <div class="mb-2 flex flex-col items-start gap-1 whitespace-nowrap">
           <ui-radio
             v-for="league of leagues.list.value"
             :key="league.id"
@@ -46,13 +46,13 @@
       </template>
     </ui-error-box>
     <div class="mb-2">
-      <div class="flex-1 mb-1">{{ t("settings.account_name") }}</div>
+      <div class="mb-1 flex-1">{{ t("settings.account_name") }}</div>
       <div class="mb-4">
         <input v-model="accountName" class="el-input block w-full mb-1" />
       </div>
     </div>
     <div class="mb-2">
-      <div class="flex-1 mb-1">{{ t(":show_seller") }}</div>
+      <div class="mb-1 flex-1">{{ t(":show_seller") }}</div>
       <div class="mb-1 flex">
         <ui-radio v-model="showSeller" :value="false" class="mr-4">{{
           t("No")
@@ -83,7 +83,7 @@
       </div>
     </div>
     <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":core_currency") }}</div>
+      <div class="mb-1 flex-1">{{ t(":core_currency") }}</div>
       <div class="mb-1 flex">
         <ui-radio
           v-for="currency of availableCoreCurrencies"
@@ -96,23 +96,11 @@
             <ui-item-img
               :icon="currency.icon"
               overflow-hidden
-              class="w-8 h-8"
+              class="h-8 w-8"
             />
             <div>{{ t(currency.text) }}</div>
           </div>
         </ui-radio>
-      </div>
-    </div>
-    <ui-checkbox class="mb-4" v-model="rememberCurrency">{{
-      t(":remember_currency")
-    }}</ui-checkbox>
-
-    <div class="mb-2">
-      <ui-checkbox class="mb-1" v-model="rememberListingType">{{
-        t(":remember_listing")
-      }}</ui-checkbox>
-      <div class="mb-4 el-hint ml-[22px]">
-        {{ t(":remember_listing_note") }}
       </div>
     </div>
 
@@ -120,7 +108,7 @@
       t(":select_stock")
     }}</ui-checkbox>
     <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":show_volume") }}</div>
+      <div class="mb-1 flex-1">{{ t(":show_volume") }}</div>
       <div class="mb-1 flex">
         <ui-radio v-model="currencyVolume" value="none" class="mr-4">{{
           t("None")
@@ -145,7 +133,7 @@
     }}</ui-checkbox>
 
     <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":use_tooltip_hover") }}</div>
+      <div class="mb-1 flex-1">{{ t(":use_tooltip_hover") }}</div>
       <div class="mb-1 flex">
         <ui-radio v-model="tooltipHover" value="off" class="mr-4">{{
           t(":use_tooltip_off")
@@ -165,6 +153,16 @@
     <ui-checkbox class="mb-4" v-model="alwaysShowTier">{{
       t(":always_show_tier")
     }}</ui-checkbox>
+
+    <div class="el-card mb-4">
+      <div class="el-card-header">{{ t(":default_settings") }}</div>
+      <online-filter-core
+        class="p-2 text-gray-300"
+        api="trade"
+        context="settings"
+        :filters="onlineFilter"
+      />
+    </div>
 
     <div
       class="mb-4"
@@ -186,13 +184,13 @@
         {{ t(":warn_expensive") }}
       </div>
       <ui-checkbox
-        class="mb-4 mx-2"
+        class="mx-2 mb-4"
         :values="['app', 'api']"
         v-model="collapseListings"
         >{{ t(":accurate_collapsed") }}</ui-checkbox
       >
-      <div class="mb-2 mx-2">
-        <div class="flex-1 mb-1">{{ t(":auto_search") }}</div>
+      <div class="mx-2 mb-2">
+        <div class="mb-1 flex-1">{{ t(":auto_search") }}</div>
         <div class="mb-4 flex">
           <ui-toggle
             v-if="hotkeyQuick"
@@ -206,8 +204,8 @@
           </ui-toggle>
         </div>
       </div>
-      <div class="mb-2 mx-2">
-        <div class="flex-1 mb-1">{{ t(":extra_delay") }}</div>
+      <div class="mx-2 mb-2">
+        <div class="mb-1 flex-1">{{ t(":extra_delay") }}</div>
         <div class="flex">
           <div class="flex mr-6 items-center">
             <input
@@ -220,12 +218,7 @@
       </div>
     </div>
 
-    <div class="el-card mb-3">
-      <div class="el-card-header mb-2">
-        <i class="fas fa-exclamation-triangle text-warning mr-1"></i>
-        {{ t(":warn_advanced") }}
-      </div>
-
+    <ui-collapsable :title="t(':warn_advanced')" :start-open="false">
       <div class="mb-2 mx-2">
         <div class="flex-1 mb-1">{{ t(":initial_delay") }}</div>
         <div class="flex">
@@ -238,7 +231,34 @@
           </div>
         </div>
       </div>
-    </div>
+
+      <!-- keep this at bottom -->
+      <div class="mx-2 mb-2">
+        <div class="el-label mb-1 pb-1 border-b border-el-border">
+          {{ t(":saved_augments") }}
+        </div>
+
+        <div
+          v-for="group in savedAugments"
+          class="grid grid-cols-10 items-center rounded-el-control odd:bg-el-sunken"
+          :key="group[0]"
+        >
+          <template v-if="group[1].length">
+            <i
+              class="far fa-times-circle mr-1 cursor-pointer text-right text-gray-500 hover:text-negative"
+              @click="removeAugmentByName(group[0])"
+            />
+            <div class="col-span-3 w-32">{{ group[0] }}</div>
+            <ui-item-img
+              v-for="aug in group[1]"
+              :icon="aug ? aug.icon : '/images/augments/empty-socket.png'"
+              :title="aug ? aug.augment : 'empty'"
+              class="h-8 w-8"
+            />
+          </template>
+        </div>
+      </div>
+    </ui-collapsable>
   </div>
 </template>
 
@@ -255,14 +275,26 @@ import { useLeagues } from "../background/Leagues";
 import { getAugmentNameByRef } from "./filters/fill-augments.js";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
+import OnlineFilterCore from "./trade/OnlineFilterCore.vue";
+import { ItemFilters } from "./filters/interfaces.js";
+import UiCollapsable from "../ui/UiCollapsable.vue";
+import { AUGMENT_DATA_BY_AUGMENT } from "@/assets/data/index.js";
 
 export default defineComponent({
   name: "price_check.name",
-  components: { UiRadio, UiCheckbox, UiToggle, UiErrorBox, UiItemImg },
+  components: {
+    UiRadio,
+    UiCheckbox,
+    UiToggle,
+    UiErrorBox,
+    UiItemImg,
+    OnlineFilterCore,
+    UiCollapsable,
+  },
   props: configProp(),
   setup(props) {
-    const configWidget = computed(
-      () => findWidget<PriceCheckWidget>("price-check", props.config)!,
+    const configWidget = computed(() =>
+      findWidget<PriceCheckWidget>("price-check", props.config)!,
     );
 
     const leagues = useLeagues();
@@ -315,14 +347,6 @@ export default defineComponent({
       lockedInitialSearch: configModelValue(
         () => configWidget.value,
         "lockedInitialSearch",
-      ),
-      rememberCurrency: configModelValue(
-        () => configWidget.value,
-        "rememberCurrency",
-      ),
-      rememberListingType: configModelValue(
-        () => configWidget.value,
-        "rememberListingType",
       ),
       coreCurrency: configModelValue(() => configWidget.value, "coreCurrency"),
       currencyVolume: configModelValue(
@@ -379,6 +403,47 @@ export default defineComponent({
         },
       }),
       getAugmentNameByRef,
+      onlineFilter: {
+        get league() {
+          return props.config.leagueId!;
+        },
+        get offline() {
+          return false;
+        },
+        get listed() {
+          return null;
+        },
+        get onlineInLeague() {
+          return false;
+        },
+        get currency() {
+          return configWidget.value.defaultCurrency;
+        },
+        set currency(value) {
+          configWidget.value.defaultCurrency = value;
+        },
+        get listingType() {
+          return configWidget.value.listingType;
+        },
+        set listingType(value) {
+          configWidget.value.listingType = value;
+        },
+        collapseListings: "api",
+      } satisfies ItemFilters["trade"],
+      savedAugments: computed(() =>
+        Object.entries(configWidget.value.savedAugments).map(
+          ([keys, arr]) =>
+            [
+              keys,
+              arr.map((aug) =>
+                aug ? AUGMENT_DATA_BY_AUGMENT[aug]?.at(0) : null,
+              ),
+            ] as const,
+        ),
+      ),
+      removeAugmentByName(name: string) {
+        configWidget.value.savedAugments[name] = [];
+      },
     };
   },
 });
