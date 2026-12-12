@@ -98,8 +98,8 @@ export function useBulkApi() {
               have === "divine"
                 ? result.value?.xchgExalted?.listed.value
                 : result.value?.xchgStable?.listed.value;
-            // fix best guess we did while making optimistic search
-            otherHave!.total -= _result.value.total;
+            // fix best guess we did while making optimistic search; the other tab is not loaded when the first search did not include its currency
+            if (otherHave) otherHave.total -= _result.value.total;
           } catch (err) {
             error.value = (err as Error).message;
           }
