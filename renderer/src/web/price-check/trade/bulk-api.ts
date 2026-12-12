@@ -18,12 +18,11 @@ export function useBulkApi() {
   const result = shallowRef<BulkSearchExtended | null>(null);
 
   async function search(item: ParsedItem, filters: ItemFilters) {
+    searchId += 1;
+    const _searchId = searchId;
     try {
-      searchId += 1;
       error.value = null;
       result.value = null;
-
-      const _searchId = searchId;
 
       // override, because at league start many players set wrong price, and this breaks optimistic search
       let have;
@@ -63,7 +62,7 @@ export function useBulkApi() {
         };
       }
     } catch (err) {
-      error.value = (err as Error).message;
+      if (_searchId === searchId) error.value = (err as Error).message;
     }
   }
 
@@ -80,6 +79,7 @@ export function useBulkApi() {
     );
     const items = shallowRef<PricingResult[]>(_result.value?.listed ?? []);
     let requested: boolean = _result.value != null;
+    const _searchId = searchId;
 
     const listedLazy = computed(() => {
       if (!requested) {
@@ -101,7 +101,7 @@ export function useBulkApi() {
             // fix best guess we did while making optimistic search; the other tab is not loaded when the first search did not include its currency
             if (otherHave) otherHave.total -= _result.value.total;
           } catch (err) {
-            error.value = (err as Error).message;
+            if (_searchId === searchId) error.value = (err as Error).message;
           }
         })();
       }
