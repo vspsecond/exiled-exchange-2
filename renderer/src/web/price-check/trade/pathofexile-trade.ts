@@ -1251,20 +1251,27 @@ export function createTradeRequest(
 
   if (filters.veiled && !filters.veiled.disabled) {
     propSet(query.filters, "misc_filters.filters.veiled.option", String(true));
-    const veiledCount = filters.veiled.value;
-    if (veiledCount > 0) {
+    const { value, prefixes, suffixes } = filters.veiled;
+    const counts: Array<[string, number]> = [["", value]];
+    // an edited total no longer says which side the modifiers are on
+    if (value === prefixes + suffixes) {
+      counts.push(["Prefix ", prefixes], ["Suffix ", suffixes]);
+    }
+    for (const [side, count] of counts) {
+      if (count <= 0) continue;
+      const tradeId = `pseudo.pseudo_number_of_unrevealed_${side.trim().toLowerCase()}${side && "_"}mods`;
       qAnd.filters.push(
-        tradeIdToQuery("pseudo.pseudo_number_of_unrevealed_mods", {
-          tradeId: ["pseudo.pseudo_number_of_unrevealed_mods"],
-          statRef: "# Unrevealed Modifiers",
-          text: "Unrevealed Modifiers",
+        tradeIdToQuery(tradeId, {
+          tradeId: [tradeId],
+          statRef: `# Unrevealed ${side}Modifiers`,
+          text: `Unrevealed ${side}Modifiers`,
           tag: FilterTag.Pseudo,
           sources: [],
           roll: {
-            value: veiledCount,
-            min: veiledCount,
+            value: count,
+            min: count,
             max: undefined,
-            default: { min: veiledCount, max: veiledCount },
+            default: { min: count, max: count },
             dp: false,
             isNegated: false,
           },

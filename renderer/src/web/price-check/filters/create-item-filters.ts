@@ -460,12 +460,16 @@ export function createFilters(
   }
 
   if (item.isVeiled) {
+    const veiled = item.newMods.filter(
+      (m) => m.info.type === ModifierType.Veiled,
+    );
     filters.veiled = {
       statRefs: item.statsByType
         .filter((calc) => calc.type === ModifierType.Veiled)
         .map((calc) => calc.stat.ref),
-      value: item.newMods.filter((m) => m.info.type === ModifierType.Veiled)
-        .length,
+      value: veiled.length,
+      prefixes: veiled.filter((m) => m.info.generation === "prefix").length,
+      suffixes: veiled.filter((m) => m.info.generation === "suffix").length,
       disabled: item.rarity !== ItemRarity.Unique,
     };
 

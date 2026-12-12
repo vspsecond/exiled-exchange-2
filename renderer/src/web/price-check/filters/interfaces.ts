@@ -80,6 +80,8 @@ export interface ItemFilters {
   veiled?: {
     statRefs: string[];
     value: number;
+    prefixes: number;
+    suffixes: number;
     disabled: boolean;
   };
   awardedAscendancyPoints?: FilterNumeric;
