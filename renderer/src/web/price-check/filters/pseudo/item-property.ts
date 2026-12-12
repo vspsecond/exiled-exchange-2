@@ -481,7 +481,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Monster Pack Size: #",
           tradeId: "item.map_pack_size",
-          roll: packSize.roll,
+          roll: { ...packSize.roll, min: 0 },
           sources: packSize.sources,
           disabled: true,
         },
@@ -502,7 +502,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Magic Monsters: #",
           tradeId: "item.map_magic_monsters",
-          roll: magicMonsters.roll,
+          roll: { ...magicMonsters.roll, min: 0 },
           sources: magicMonsters.sources,
           disabled: true,
         },
@@ -523,7 +523,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Rare Monsters: #",
           tradeId: "item.map_rare_monsters",
-          roll: rareMonsters.roll,
+          roll: { ...rareMonsters.roll, min: 0 },
           sources: rareMonsters.sources,
           disabled: true,
         },
@@ -543,7 +543,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Waystone Drop Chance: #%",
           tradeId: "item.map_drop_chance",
-          roll: dropChance.roll,
+          roll: { ...dropChance.roll, min: 0 },
           sources: dropChance.sources,
           disabled: true,
         },
@@ -563,7 +563,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Map Item Rarity: #%",
           tradeId: "item.map_item_rarity",
-          roll: itemRarity.roll,
+          roll: { ...itemRarity.roll, min: 0 },
           sources: itemRarity.sources,
           disabled: true,
         },
@@ -580,7 +580,7 @@ function mapProps(ctx: FiltersCreationContext) {
         {
           ref: "Gold Found: #%",
           tradeId: "item.map_gold",
-          roll: gold.roll,
+          roll: { ...gold.roll, min: 0 },
           sources: gold.sources,
           disabled: true,
         },
@@ -601,7 +601,7 @@ function mapProps(ctx: FiltersCreationContext) {
           ref: "Monster Rarity: #%",
           // yes rare monsters replaced trade id
           tradeId: "item.map_rare_monsters",
-          roll: itemRarity.roll,
+          roll: { ...itemRarity.roll, min: 0 },
           sources: itemRarity.sources,
           disabled: true,
         },
@@ -622,7 +622,7 @@ function mapProps(ctx: FiltersCreationContext) {
           ref: "Monster Effectiveness: #%",
           // yes magic monsters
           tradeId: "item.map_magic_monsters",
-          roll: itemRarity.roll,
+          roll: { ...itemRarity.roll, min: 0 },
           sources: itemRarity.sources,
           disabled: true,
         },
