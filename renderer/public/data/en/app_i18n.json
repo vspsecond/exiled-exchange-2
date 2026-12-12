@@ -363,7 +363,8 @@
     "asking_price": "Typical asking price: {0}",
     "asking_title": "The middle price of the first {0} sellers, each counted once at their lowest price. Offline sellers and your own listings are left out.",
     "outlier": "low",
-    "outlier_title": "Under half the typical asking price: likely price fixing"
+    "outlier_title": "Under half the typical asking price: likely price fixing",
+    "median_title": "Median of the listings shown ({0}). The cheapest listings can be price fixing."
   },
   "settings": {
     "title": "Settings",
