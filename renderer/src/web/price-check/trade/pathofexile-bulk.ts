@@ -68,13 +68,14 @@ const cache = new Cache();
 async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
+  signal?: AbortSignal,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
     preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE);
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE, signal);
 
     const response = await Host.proxy(
       `${getTradeEndpoint()}/api/trade2/exchange/${leagueId}`,
@@ -172,11 +173,12 @@ export async function execBulkSearch(
   item: ParsedItem,
   filters: ItemFilters,
   have: string[],
-  opts: { accountName: string },
+  opts: { accountName: string; signal?: AbortSignal },
 ): Promise<Array<BulkSearch | null>> {
   const query = await requestTradeResultList(
     createTradeRequest(filters, item, have),
     filters.trade.league,
+    opts.signal,
   );
 
   const offer = 0;

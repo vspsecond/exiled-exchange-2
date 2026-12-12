@@ -1282,6 +1282,7 @@ const cache = new Cache();
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
+  signal?: AbortSignal,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
@@ -1291,7 +1292,7 @@ export async function requestTradeResultList(
       { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
     ]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH, signal);
 
     const response = await Host.proxy(
       `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
@@ -1322,7 +1323,7 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string },
+  opts: { accountName: string; signal?: AbortSignal },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency } = usePoeninja();
   // Solves cached results showing random incorrect values
@@ -1331,7 +1332,7 @@ export async function requestResults(
   let data = cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
+    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal);
 
     const response = await Host.proxy(
       `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,

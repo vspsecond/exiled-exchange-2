@@ -11,18 +11,23 @@ export class RateLimiter {
     public window: number,
   ) {}
 
-  wait(borrow = true) {
-    return this._wait(borrow);
+  // an aborted wait throws the signal's reason and borrows nothing
+  wait(borrow = true, signal?: AbortSignal) {
+    return this._wait(borrow, signal);
   }
 
-  private async _wait(borrow: boolean): Promise<void> {
+  private async _wait(borrow: boolean, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     if (this._destroyed) throw new Error("RateLimiter is no longer active");
 
     if (this.isFullyUtilized) {
       this.queue.value++;
-      await this.stack[0].promise;
-      this.queue.value--;
-      return this._wait(borrow);
+      try {
+        await abortable(this.stack[0].promise, signal);
+      } finally {
+        this.queue.value--;
+      }
+      return this._wait(borrow, signal);
     } else {
       if (borrow) {
         this.push();
@@ -48,28 +53,32 @@ export class RateLimiter {
     for (const handle of this.stack) handle.holdUntil(until);
   }
 
-  static async waitMulti(limiters: Iterable<RateLimiter>): Promise<void> {
+  static async waitMulti(
+    limiters: Iterable<RateLimiter>,
+    signal?: AbortSignal,
+  ): Promise<void> {
     const _limiters = Array.from(limiters);
 
     try {
-      await Promise.all(_limiters.map((rl) => rl.wait(false)));
+      await Promise.all(_limiters.map((rl) => rl.wait(false, signal)));
     } catch (e) {
       if (
         e instanceof Error &&
         e.message === "RateLimiter is no longer active"
       ) {
-        return this.waitMulti(limiters);
+        return this.waitMulti(limiters, signal);
       } else {
         throw e;
       }
     }
 
+    signal?.throwIfAborted();
     if (_limiters.every((rl) => !rl.isFullyUtilized)) {
       _limiters.forEach((rl) => {
         rl.wait();
       });
     } else {
-      return this.waitMulti(limiters);
+      return this.waitMulti(limiters, signal);
     }
   }
 
@@ -149,6 +158,18 @@ export class RateLimiter {
   toString() {
     return `RateLimiter<max=${this.max}:window=${this.window}>: (stack=${this.stack.length},queue=${this.queue.value})`;
   }
+}
+
+function abortable(promise: Promise<void>, signal?: AbortSignal) {
+  if (!signal) return promise;
+  let onAbort!: () => void;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  return Promise.race([promise, aborted]).finally(() =>
+    signal.removeEventListener("abort", onAbort),
+  );
 }
 
 class ResourceHandle {

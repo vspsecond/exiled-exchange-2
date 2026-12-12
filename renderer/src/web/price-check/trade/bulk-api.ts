@@ -16,6 +16,7 @@ export function useBulkApi() {
   >;
 
   let searchId = 0;
+  let controller = new AbortController();
   const error = shallowRef<string | null>(null);
   const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
   const siteError = shallowRef<TradeSiteError | null>(null);
@@ -24,6 +25,10 @@ export function useBulkApi() {
   async function search(item: ParsedItem, filters: ItemFilters) {
     searchId += 1;
     const _searchId = searchId;
+    // a replaced search that is still waiting in the limiter sends nothing
+    controller.abort();
+    controller = new AbortController();
+    const { signal } = controller;
     try {
       error.value = null;
       rateLimitWait.value = null;
@@ -49,6 +54,7 @@ export function useBulkApi() {
 
       const optimisticSearch = await execBulkSearch(item, filters, have, {
         accountName: AppConfig().accountName,
+        signal,
       });
       if (_searchId === searchId) {
         result.value = {

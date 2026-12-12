@@ -18,6 +18,7 @@ const MIN_GROUPED = 10;
 
 export function useTradeApi() {
   let searchId = 0;
+  let controller = new AbortController();
   const error = shallowRef<string | null>(null);
   const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
   const siteError = shallowRef<TradeSiteError | null>(null);
@@ -59,6 +60,10 @@ export function useTradeApi() {
   ) {
     searchId += 1;
     const _searchId = searchId;
+    // a replaced search that is still waiting in the limiter sends nothing
+    controller.abort();
+    controller = new AbortController();
+    const { signal } = controller;
     try {
       error.value = null;
       rateLimitWait.value = null;
@@ -71,6 +76,7 @@ export function useTradeApi() {
       const _searchResult = await requestTradeResultList(
         request,
         filters.trade.league,
+        signal,
       );
       if (_searchId !== searchId) {
         return;
@@ -84,7 +90,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(0, 10),
-                { accountName: AppConfig().accountName },
+                { accountName: AppConfig().accountName, signal },
               ).then((results) => {
                 _fetchResults.push(...results);
               })
@@ -94,7 +100,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(10, 20),
-                { accountName: AppConfig().accountName },
+                { accountName: AppConfig().accountName, signal },
               ).then(async (results) => {
                 await r1.then(() => {
                   _fetchResults.push(...results);
@@ -120,7 +126,7 @@ export function useTradeApi() {
           await requestResults(
             _searchResult.id,
             _searchResult.result.slice(fetched, fetched + 10),
-            { accountName: AppConfig().accountName },
+            { accountName: AppConfig().accountName, signal },
           ).then((results) => {
             _fetchResults.push(...results);
           });
