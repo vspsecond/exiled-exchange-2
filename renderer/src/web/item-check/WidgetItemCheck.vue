@@ -39,17 +39,10 @@ export default {
         maps: {
           profile: 1,
           showNewStats: false,
+          // PoE 2 has no reflect or two-boss map mods: listing them made
+          // every new map check say that stat wording is outdated
           selectedStats: [
             { matcher: "#% maximum Player Resistances", decision: "w--" },
-            {
-              matcher: "Monsters reflect #% of Physical Damage",
-              decision: "d--",
-            },
-            {
-              matcher: "Monsters reflect #% of Elemental Damage",
-              decision: "d--",
-            },
-            { matcher: "Area contains two Unique Bosses", decision: "g--" },
           ],
         },
       };
