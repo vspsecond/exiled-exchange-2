@@ -56,19 +56,26 @@ export const RATE_LIMIT_RULES = {
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
 
+const loggedBadLimits = new Set<string>();
+
 export function adjustRateLimits(
   clientLimits: Set<RateLimiter>,
   headers: Headers,
 ): void {
-  if (!headers.has("x-rate-limit-rules")) return;
+  if (headers.has("x-rate-limit-rules")) {
+    const rules = headers.get("x-rate-limit-rules")!.split(",");
 
-  const rules = headers.get("x-rate-limit-rules")!.split(",");
+    _adjustRateLimits(
+      clientLimits,
+      rules.map((rule) => headers.get(`x-rate-limit-${rule}`)!).join(","),
+      rules.map((rule) => headers.get(`x-rate-limit-${rule}-state`)!).join(","),
+    );
+  }
 
-  _adjustRateLimits(
-    clientLimits,
-    rules.map((rule) => headers.get(`x-rate-limit-${rule}`)!).join(","),
-    rules.map((rule) => headers.get(`x-rate-limit-${rule}-state`)!).join(","),
-  );
+  // a 429 tells how long the whole policy is refused
+  for (const limit of clientLimits) {
+    limit.restrict(Number(headers.get("retry-after")));
+  }
 }
 
 function _adjustRateLimits(
@@ -81,18 +88,37 @@ function _adjustRateLimits(
   const DESYNC_FIX =
     AppConfig<PriceCheckWidget>("price-check")!.apiLatencySeconds;
 
+  // hits:period:active restriction in seconds
   const limitRuleState = stateStr
     .split(",")
-    .map((rule) => rule.split(":"))
-    .map((rule) => Number(rule[0]));
+    .map((rule) => rule.split(":").map(Number));
   const limitRule = limitStr
     .split(",")
     .map((rule) => rule.split(":"))
     .map((rule, idx) => ({
       max: Number(rule[0]),
       window: Number(rule[1]) + DESYNC_FIX,
-      state: limitRuleState[idx],
-    }));
+      // the state header can be missing or shorter than the limit header
+      state: limitRuleState[idx]?.[0],
+      restriction: limitRuleState[idx]?.[2],
+    }))
+    // a missing or malformed limit header cannot make a working limiter
+    .filter(
+      (limit) =>
+        Number.isSafeInteger(limit.max) &&
+        limit.max > 0 &&
+        Number.isFinite(limit.window) &&
+        limit.window > 0,
+    );
+  if (
+    limitRule.length < limitStr.split(",").length &&
+    !loggedBadLimits.has(limitStr)
+  ) {
+    loggedBadLimits.add(limitStr);
+    console.warn(`Skipping a missing or malformed rate limit in "${limitStr}"`);
+  }
+  // keep the limiters in use rather than send requests without any
+  if (!limitRule.length) return;
 
   // destroy
   for (const limit of clientLimits) {
@@ -120,7 +146,9 @@ function _adjustRateLimits(
         console.error(
           `Rate limit state on Server is greater by ${Math.abs(delta)}. Bursting to prevent rate limiting.`,
         );
-      for (let i = 0; i < Math.min(delta, limit.available); ++i) {
+      // each wait() borrows a slot at once and lowers limit.available
+      const missing = Math.min(delta, limit.available);
+      for (let i = 0; i < missing; ++i) {
         limit.wait();
       }
     } else if (delta < 0) {
@@ -129,6 +157,7 @@ function _adjustRateLimits(
           `Rate limit state on Client is greater by ${Math.abs(delta)}`,
         );
     }
+    limit.restrict(serverLimit.restriction);
   }
 
   // add new
@@ -144,6 +173,7 @@ function _adjustRateLimits(
     for (let i = 0; i < serverLimit.state; ++i) {
       rl.wait();
     }
+    rl.restrict(serverLimit.restriction);
   }
 }
 

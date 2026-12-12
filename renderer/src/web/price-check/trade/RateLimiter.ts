@@ -40,6 +40,14 @@ export class RateLimiter {
     this.stack.push(handle);
   }
 
+  // the server refuses this bucket until the restriction ends
+  restrict(seconds: number) {
+    if (!(seconds > 0)) return;
+    const until = Date.now() + seconds * 1000;
+    while (this.stack.length < this.max) this.push();
+    for (const handle of this.stack) handle.holdUntil(until);
+  }
+
   static async waitMulti(limiters: Iterable<RateLimiter>): Promise<void> {
     const _limiters = Array.from(limiters);
 
@@ -78,15 +86,18 @@ export class RateLimiter {
     let simulation: Array<{ max: number; window: number; stack: number[] }>;
     {
       const now = Date.now();
-      simulation = Array.from(limiters).map((l) => ({
-        max: l.max,
-        window: l.window,
-        stack: ignoreState
-          ? []
-          : l.stack
-              .map((entry) => entry.releasedAt - now)
-              .sort((a, b) => a - b),
-      }));
+      simulation = Array.from(limiters)
+        // a limiter that can never free a slot would make the loop below endless
+        .filter((l) => l.max > 0 && Number.isFinite(l.window))
+        .map((l) => ({
+          max: l.max,
+          window: l.window,
+          stack: ignoreState
+            ? []
+            : l.stack
+                .map((entry) => entry.releasedAt - now)
+                .sort((a, b) => a - b),
+        }));
     }
 
     let total = 0;
@@ -142,7 +153,7 @@ export class RateLimiter {
 
 class ResourceHandle {
   public borrowedAt: number;
-  public releasedAt: number;
+  public releasedAt!: number;
   public promise: Promise<void>;
 
   private _tmid!: ReturnType<typeof setTimeout>;
@@ -152,17 +163,25 @@ class ResourceHandle {
 
   constructor(millis: number, cb: () => void) {
     this.borrowedAt = Date.now();
-    this.releasedAt = this.borrowedAt + millis;
     this._cb = cb;
     this.promise = new Promise((resolve, reject) => {
       this._resolve = resolve;
       this._reject = reject;
-
-      this._tmid = setTimeout(() => {
-        this._cb();
-        this._resolve();
-      }, millis);
     });
+    this.releaseAt(this.borrowedAt + millis);
+  }
+
+  public holdUntil(time: number) {
+    if (time > this.releasedAt) this.releaseAt(time);
+  }
+
+  private releaseAt(time: number) {
+    clearTimeout(this._tmid);
+    this.releasedAt = time;
+    this._tmid = setTimeout(() => {
+      this._cb();
+      this._resolve();
+    }, time - Date.now());
   }
 
   public cancel(reason?: unknown) {
