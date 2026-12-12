@@ -359,7 +359,11 @@
     "wait_title": "Search limit reached",
     "wait_reason": "The trade site limits how many searches can be made.",
     "wait_countdown": "You can search again in {0} s",
-    "wait_ready": "You can search again now."
+    "wait_ready": "You can search again now.",
+    "asking_price": "Typical asking price: {0}",
+    "asking_title": "The middle price of the first {0} sellers, each counted once at their lowest price. Offline sellers and your own listings are left out.",
+    "outlier": "low",
+    "outlier_title": "Under half the typical asking price: likely price fixing"
   },
   "settings": {
     "title": "Settings",

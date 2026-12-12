@@ -7,10 +7,8 @@
   >
     <td class="px-2 whitespace-nowrap">
       <span
-        class="font-semibold text-gray-100"
-        :class="{
-          'line-through': false,
-        }"
+        class="font-semibold"
+        :class="outlier ? 'text-gray-500' : 'text-gray-100'"
         >{{ result.priceAmount }} {{ result.priceCurrency
         }}{{
           result.normalizedPriceCurrency &&
@@ -21,7 +19,12 @@
             : ""
         }}</span
       >
-      <span v-if="result.listedTimes > 2" class="el-chip ml-1 -mr-2"
+      <span
+        v-if="outlier"
+        class="mx-1 font-sans text-xs text-warning"
+        :title="t(':outlier_title')"
+        >{{ t(":outlier") }}</span
+      ><span v-if="result.listedTimes > 2" class="el-chip ml-1 -mr-2"
         ><span class="font-sans">×</span> {{ result.listedTimes }}</span
       ><i
         v-else-if="!result.hasNote"
@@ -149,6 +152,10 @@ export default defineComponent({
     quality: {
       type: Object as PropType<FilterNumeric>,
       default: undefined,
+    },
+    outlier: {
+      type: Boolean,
+      default: false,
     },
   },
 

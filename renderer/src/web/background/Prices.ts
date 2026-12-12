@@ -9,6 +9,7 @@ import {
   ITEM_BY_REF,
   ITEM_DROP as BUNDLED_ITEM_DROP,
 } from "@/assets/data";
+import type { DivineRates } from "@/web/price-check/trade/listing-summary";
 
 export type NinjaSchema = NinjaSchemaV1;
 type NinjaSchemaV1 = {
@@ -150,6 +151,10 @@ export const usePoeninja = createGlobalState(() => {
   const xchgRateCurrency = shallowRef<"chaos" | "exalted" | undefined>(
     undefined,
   );
+  /**
+   * How many of each currency one divine buys
+   */
+  const ratesOfDivine = shallowRef<DivineRates>({});
 
   const isLoading = shallowRef(false);
   let PRICES_DB: PriceDatabase = [];
@@ -219,6 +224,10 @@ export const usePoeninja = createGlobalState(() => {
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
       const preferred = selectedCoreCurrency.value;
+      ratesOfDivine.value = {
+        exalted: divineRates?.exalted,
+        chaos: divineRates?.chaos,
+      };
 
       if (divineRates && Object.values(divineRates).some((v) => v >= 10)) {
         if (
@@ -447,6 +456,7 @@ export const usePoeninja = createGlobalState(() => {
 
   watch(leagues.selectedId, () => {
     xchgRate.value = undefined;
+    ratesOfDivine.value = {};
     PRICES_DB = [];
     load(true);
   });
@@ -462,6 +472,7 @@ export const usePoeninja = createGlobalState(() => {
   return {
     xchgRate: readonly(xchgRate),
     xchgRateCurrency: readonly(selectedCoreCurrency),
+    divineRates: readonly(ratesOfDivine),
     findPriceByQuery,
     autoCurrency,
     queuePricesFetch,

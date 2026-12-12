@@ -354,7 +354,11 @@
     "wait_title": "Limite de recherches atteinte",
     "wait_reason": "Le site de commerce limite le nombre de recherches possibles.",
     "wait_countdown": "Vous pourrez chercher à nouveau dans {0} s",
-    "wait_ready": "Vous pouvez chercher à nouveau."
+    "wait_ready": "Vous pouvez chercher à nouveau.",
+    "asking_price": "Prix demandé habituel : {0}",
+    "asking_title": "Prix médian des {0} premiers vendeurs, chacun compté une fois à son prix le plus bas. Les vendeurs hors ligne et vos propres annonces sont exclus.",
+    "outlier": "bas",
+    "outlier_title": "Moins de la moitié du prix demandé habituel : probablement de la manipulation de prix"
   },
   "settings": {
     "title": "Paramètres",

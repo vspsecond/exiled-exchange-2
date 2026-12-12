@@ -346,7 +346,11 @@
     "wait_title": "Límite de búsquedas alcanzado",
     "wait_reason": "El sitio de comercio limita cuántas búsquedas se pueden hacer.",
     "wait_countdown": "Podrá buscar de nuevo en {0} s",
-    "wait_ready": "Ya puede buscar de nuevo."
+    "wait_ready": "Ya puede buscar de nuevo.",
+    "asking_price": "Precio habitual de venta: {0}",
+    "asking_title": "El precio mediano de los primeros {0} vendedores, cada uno contado una vez con su precio más bajo. Los vendedores desconectados y tus propios anuncios no cuentan.",
+    "outlier": "bajo",
+    "outlier_title": "Menos de la mitad del precio habitual de venta: probable manipulación de precios"
   },
   "settings": {
     "title": "Configuración",

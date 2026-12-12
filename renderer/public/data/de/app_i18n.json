@@ -349,7 +349,11 @@
     "wait_title": "Suchlimit erreicht",
     "wait_reason": "Die Handelsseite begrenzt, wie viele Suchen möglich sind.",
     "wait_countdown": "Du kannst in {0} s erneut suchen",
-    "wait_ready": "Du kannst jetzt erneut suchen."
+    "wait_ready": "Du kannst jetzt erneut suchen.",
+    "asking_price": "Üblicher Angebotspreis: {0}",
+    "asking_title": "Medianpreis der ersten {0} Verkäufer, jeder einmal mit seinem niedrigsten Preis gezählt. Offline-Verkäufer und deine eigenen Angebote zählen nicht.",
+    "outlier": "niedrig",
+    "outlier_title": "Unter der Hälfte des üblichen Angebotspreises: wahrscheinlich Preismanipulation"
   },
   "settings": {
     "title": "Einstellungen",

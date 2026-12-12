@@ -342,7 +342,11 @@
     "wait_title": "已達搜尋上限",
     "wait_reason": "交易網站限制可搜尋的次數。",
     "wait_countdown": "{0} 秒後可再次搜尋",
-    "wait_ready": "現在可再次搜尋。"
+    "wait_ready": "現在可再次搜尋。",
+    "asking_price": "一般開價：{0}",
+    "asking_title": "前 {0} 位賣家的中間價格，每位賣家只以最低價計算一次。離線賣家和你自己的商品不計入。",
+    "outlier": "偏低",
+    "outlier_title": "低於一般開價的一半：可能是操縱價格"
   },
   "settings": {
     "title": "設置",
