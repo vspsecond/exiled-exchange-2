@@ -43,16 +43,19 @@
           :filter="{ disabled: false }"
           :text="filters.mapBlighted.value"
         />
-        <filter-btn-logical
-          v-if="filters.rarity?.value === 'magic'"
-          :filter="filters.rarity"
-          text="Magic"
-        />
-        <filter-btn-logical
-          v-if="filters.rarity?.value === 'normal'"
-          :filter="filters.rarity"
-          text="Normal"
-        />
+        <template v-if="filters.rarity">
+          <filter-btn-logical
+            v-for="choice of RARITY_CHOICES"
+            :key="choice"
+            readonly
+            :filter="filters.rarity"
+            :active="
+              !filters.rarity.disabled && filters.rarity.value === choice
+            "
+            :text="RARITY_TEXT[choice]"
+            @click="chooseRarity(filters.rarity, choice)"
+          />
+        </template>
         <filter-btn-logical
           v-if="filters.discriminator?.value"
           readonly
@@ -311,6 +314,10 @@ import Popover from "@/web/ui/Popover.vue";
 import { getItemEditorType } from "../item-editor/item-editor.js";
 import { ItemEditorType } from "@/parser/meta.js";
 import { CATALYST_TYPES } from "@/assets/data/index.js";
+import { RARITY_CHOICES, chooseRarity } from "./create-item-filters";
+
+// keys of the app_i18n files, which spell these like the game
+const RARITY_TEXT = { normal: "Normal", magic: "Magic", rare: "Rare" };
 
 export default defineComponent({
   name: "FiltersBlock",
@@ -413,6 +420,9 @@ export default defineComponent({
 
     return {
       t,
+      RARITY_CHOICES,
+      RARITY_TEXT,
+      chooseRarity,
       statsVisibility,
       showHidden,
       showFilterSources,

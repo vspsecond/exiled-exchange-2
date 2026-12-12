@@ -13,6 +13,18 @@ import {
 } from "@/parser/meta";
 import { maxUsefulItemLevel } from "./common";
 
+export const RARITY_CHOICES = ["normal", "magic", "rare"] as const;
+
+/** Searches only `choice`; choosing the one that is active searches any non-unique. */
+export function chooseRarity(
+  rarity: NonNullable<ItemFilters["rarity"]>,
+  choice: (typeof RARITY_CHOICES)[number],
+) {
+  const active = !rarity.disabled && rarity.value === choice;
+  rarity.value = active ? "nonunique" : choice;
+  rarity.disabled = false;
+}
+
 export const SPECIAL_SUPPORT_GEM = [
   "Empower Support",
   "Enlighten Support",
