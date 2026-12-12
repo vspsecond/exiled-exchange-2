@@ -351,7 +351,9 @@
     "asking_title": "El precio mediano de los primeros {0} vendedores, cada uno contado una vez con su precio más bajo. Los vendedores desconectados y tus propios anuncios no cuentan.",
     "outlier": "bajo",
     "outlier_title": "Menos de la mitad del precio habitual de venta: probable manipulación de precios",
-    "median_title": "Mediana de los anuncios mostrados ({0}). Los anuncios más baratos pueden ser manipulación de precios."
+    "median_title": "Mediana de los anuncios mostrados ({0}). Los anuncios más baratos pueden ser manipulación de precios.",
+    "copied": "Copiado",
+    "copy_link_hint": "Clic derecho para copiar el enlace"
   },
   "settings": {
     "title": "Configuración",

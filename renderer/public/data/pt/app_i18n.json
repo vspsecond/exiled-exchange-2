@@ -340,7 +340,9 @@
     "asking_title": "O preço mediano dos primeiros {0} vendedores, cada um contado uma vez com o preço mais baixo. Vendedores offline e seus próprios anúncios ficam de fora.",
     "outlier": "baixo",
     "outlier_title": "Menos da metade do preço pedido habitual: provável manipulação de preços",
-    "median_title": "Mediana dos anúncios exibidos ({0}). Os anúncios mais baratos podem ser manipulação de preços."
+    "median_title": "Mediana dos anúncios exibidos ({0}). Os anúncios mais baratos podem ser manipulação de preços.",
+    "copied": "Copiado",
+    "copy_link_hint": "Clique com o botão direito para copiar o link"
   },
   "settings": {
     "title": "Configurações",

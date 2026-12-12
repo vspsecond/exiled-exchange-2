@@ -359,7 +359,9 @@
     "asking_title": "Prix médian des {0} premiers vendeurs, chacun compté une fois à son prix le plus bas. Les vendeurs hors ligne et vos propres annonces sont exclus.",
     "outlier": "bas",
     "outlier_title": "Moins de la moitié du prix demandé habituel : probablement de la manipulation de prix",
-    "median_title": "Médiane des annonces affichées ({0}). Les annonces les moins chères peuvent être de la manipulation de prix."
+    "median_title": "Médiane des annonces affichées ({0}). Les annonces les moins chères peuvent être de la manipulation de prix.",
+    "copied": "Copié",
+    "copy_link_hint": "Clic droit pour copier le lien"
   },
   "settings": {
     "title": "Paramètres",
