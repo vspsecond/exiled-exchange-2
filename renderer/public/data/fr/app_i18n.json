@@ -298,7 +298,9 @@
     "enable_keys": "Touches",
     "name": "Recherche dans le coffre",
     "search_text": "rechercher du texte ou regex",
-    "friendly_name": "nom personnalisé"
+    "friendly_name": "nom personnalisé",
+    "move_up": "Monter",
+    "move_down": "Descendre"
   },
   "image_strip": {
     "name": "Bande d'images"

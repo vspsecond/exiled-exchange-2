@@ -272,7 +272,9 @@
     "enable_keys": "ปุ่มลัด",
     "name": "ค้นหาในคลัง",
     "search_text": "ข้อความค้นหาหรือ regex",
-    "friendly_name": "friendly name"
+    "friendly_name": "friendly name",
+    "move_up": "เลื่อนขึ้น",
+    "move_down": "เลื่อนลง"
   },
   "Warlord": "Warlord",
   "widget": {

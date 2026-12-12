@@ -291,7 +291,9 @@
     "enable_keys": "Claves",
     "name": "Búsqueda en el Alijo",
     "search_text": "buscar texto o expresión regular",
-    "friendly_name": "nombre amigable"
+    "friendly_name": "nombre amigable",
+    "move_up": "Subir",
+    "move_down": "Bajar"
   },
   "image_strip": {
     "name": "Franja de imagen"

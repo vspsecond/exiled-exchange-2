@@ -32,6 +32,10 @@ export interface ShortcutAction {
         send: boolean;
       }
     | {
+        type: "stash-search";
+        text: string;
+      }
+    | {
         type: "test-only";
       };
 }
@@ -157,7 +161,14 @@ type IpcItemText = Event<
 
 // Hotkeyable actions are defined in `ShortcutAction`.
 // Actions below are triggered by user interaction with the UI.
-type IpcUserAction = Event<"CLIENT->MAIN::user-action", { action: "quit" }>;
+type IpcUserAction = Event<
+  "CLIENT->MAIN::user-action",
+  | { action: "quit" }
+  | {
+      action: "stash-search";
+      text: string;
+    }
+>;
 
 // Exile Lens only: show a page in the built-in trade browser window.
 type IpcOpenBrowser = Event<"CLIENT->MAIN::open-browser", { url: string }>;

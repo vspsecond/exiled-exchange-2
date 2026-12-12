@@ -265,7 +265,9 @@
     "enable_keys": "キー",
     "name": "スタッシュ検索",
     "search_text": "検索文字列もしくは正規表現",
-    "friendly_name": "名称"
+    "friendly_name": "名称",
+    "move_up": "上へ",
+    "move_down": "下へ"
   },
   "image_strip": {
     "name": "画像貼り付け"

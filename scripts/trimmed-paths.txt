@@ -48,7 +48,6 @@ remove renderer/src/web/overlay/WidgetDelveGrid.vue
 remove renderer/src/web/overlay/WidgetImageStrip.vue
 remove renderer/src/web/price-check/trade/artificial-slowdown.ts
 remove renderer/src/web/settings/help.vue
-remove renderer/src/web/stash-search
 remove renderer/src/web/stopwatch
 remove testUpdate.sh
 remove versionCheck.py

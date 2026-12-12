@@ -294,7 +294,9 @@
     "name": "보관함 검색",
     "search_text": "단어 혹은 Regex를 검색하세요",
     "friendly_name": "약칭",
-    "enable_keys": "단축키"
+    "enable_keys": "단축키",
+    "move_up": "위로",
+    "move_down": "아래로"
   },
   "image_strip": {
     "name": "이미지"

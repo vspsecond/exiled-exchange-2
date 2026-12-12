@@ -283,7 +283,9 @@
     "enable_keys": "Teclas",
     "name": "Busca no Baú",
     "search_text": "buscar texto ou expressão regular",
-    "friendly_name": "nome amigável"
+    "friendly_name": "nome amigável",
+    "move_up": "Mover para cima",
+    "move_down": "Mover para baixo"
   },
   "image_strip": {
     "name": "Faixa de imagem"

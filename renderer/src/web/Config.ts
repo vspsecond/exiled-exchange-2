@@ -3,6 +3,7 @@ import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
 import { HostConfig, ShortcutAction } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
+import type { StashSearchWidget } from "./stash-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 
 const _config = shallowRef<Config | null>(null);
@@ -251,6 +252,12 @@ function upgradeConfig(_config: Config): Config {
   if (priceCheck.defaultCurrency === undefined) {
     priceCheck.defaultCurrency = null;
   }
+
+  for (const widget of config.widgets) {
+    if (widget.wmType === "stash-search") {
+      (widget as StashSearchWidget).enableHotkeys ??= true;
+    }
+  }
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -288,6 +295,21 @@ function getConfigForHost(): HostConfig {
           send: command.send,
         },
       });
+    }
+  }
+  for (const widget of config.widgets) {
+    if (widget.wmType === "stash-search") {
+      const stashSearch = widget as StashSearchWidget;
+      if (!stashSearch.enableHotkeys) continue;
+
+      for (const entry of stashSearch.entries) {
+        if (entry.hotkey) {
+          actions.push({
+            shortcut: entry.hotkey,
+            action: { type: "stash-search", text: entry.text },
+          });
+        }
+      }
     }
   }
 

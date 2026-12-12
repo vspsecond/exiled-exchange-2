@@ -293,7 +293,9 @@
     "enable_keys": "Tasten aktivieren",
     "name": "Lager-Suche",
     "search_text": "Text oder Regex suchen",
-    "friendly_name": "Anzeigename"
+    "friendly_name": "Anzeigename",
+    "move_up": "Nach oben",
+    "move_down": "Nach unten"
   },
   "image_strip": {
     "name": "Bildleiste"

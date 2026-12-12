@@ -293,7 +293,9 @@
     "enable_keys": "按鍵",
     "name": "倉庫搜尋",
     "search_text": "搜尋文字或正則表達式",
-    "friendly_name": "友好名稱"
+    "friendly_name": "友好名稱",
+    "move_up": "上移",
+    "move_down": "下移"
   },
   "image_strip": {
     "name": "圖像條"

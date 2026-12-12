@@ -307,7 +307,9 @@
     "enable_keys": "Keys",
     "name": "Stash search",
     "search_text": "search text or regex",
-    "friendly_name": "friendly name"
+    "friendly_name": "friendly name",
+    "move_up": "Move up",
+    "move_down": "Move down"
   },
   "image_strip": {
     "name": "Image strip"
