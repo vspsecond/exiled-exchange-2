@@ -4,8 +4,7 @@ import { AppConfig, poeWebApi } from "@/web/Config";
 import { Host } from "./IPC";
 
 // pc-ggg, pc-garena
-// const PERMANENT_SC = ['Standard', '標準模式']
-// const PERMANENT_HC = ["Hardcore", "專家模式"];
+const PERMANENT = ["Standard", "Hardcore", "標準模式", "專家模式"];
 
 interface TradeLeague {
   id: string;
@@ -63,13 +62,12 @@ export const useLeagues = createGlobalState(() => {
         (league) => league.id === selectedId.value,
       );
       if (!leagueIsAlive && !isPrivateLeague(selectedId.value ?? "")) {
-        if (tradeLeagues.value.length > 2) {
-          const TMP_CHALLENGE = 2;
-          selectedId.value = tradeLeagues.value[TMP_CHALLENGE].id;
-        } else {
-          const STANDARD = 0;
-          selectedId.value = tradeLeagues.value[STANDARD].id;
-        }
+        // The trade site has listed the challenge league third, and since
+        // 1.0 first: find it by what it is not.
+        const challenge = tradeLeagues.value.find(
+          ({ id }) => !PERMANENT.includes(id) && !id.startsWith("HC "),
+        );
+        selectedId.value = (challenge ?? tradeLeagues.value[0]).id;
       }
     } catch (e) {
       error.value = (e as Error).message;
