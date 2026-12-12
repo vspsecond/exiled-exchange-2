@@ -193,6 +193,8 @@ import TradeLinks from "./TradeLinks.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
 import { medianUnitPrice } from "./bulk-unit-price";
+import { usePoeninja } from "@/web/background/Prices";
+import { getDetailsId } from "../trends/getDetailsId";
 
 const CURRENCY_ICONS = {
   xchgExalted: "/images/exa.png",
@@ -221,6 +223,7 @@ export default defineComponent({
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     const { error, rateLimitWait, siteError, result, search } = useBulkApi();
+    const { findPriceByQuery } = usePoeninja();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -240,7 +243,32 @@ export default defineComponent({
       return arr;
     });
 
+    type CurrencyTab = "xchgExalted" | "xchgChaos" | "xchgStable";
+
+    // Exile Lens: open the tab the poe.ninja price reads best in, as the
+    // rest of the app shows prices: a divine or more in divines, less in the
+    // core currency. Without a price, or when that tab has no listings, the
+    // listing count decides. Idea from the Amescha fork (fb8e376d).
+    function tabByNinjaPrice(): CurrencyTab | undefined {
+      const query = getDetailsId(props.item);
+      const inDivines = query ? findPriceByQuery(query)?.primaryValue : null;
+      if (!inDivines || !(inDivines > 0)) return undefined;
+      const tab: CurrencyTab =
+        inDivines >= 1
+          ? "xchgStable"
+          : useExalts.value
+            ? "xchgExalted"
+            : "xchgChaos";
+      return result.value?.[tab].listed.value?.total ? tab : undefined;
+    }
+
     watch(result, () => {
+      const byPrice = tabByNinjaPrice();
+      if (byPrice) {
+        selectedCurr.value = byPrice;
+        return;
+      }
+
       // TODO: If we start having more than just ex & c, this is not scalable
       const stableTotal = result.value?.xchgStable.listed.value?.total;
       const exaltedTotal = result.value?.xchgExalted.listed.value?.total;
