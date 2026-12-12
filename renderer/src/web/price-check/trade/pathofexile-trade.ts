@@ -1682,7 +1682,7 @@ function parseModBlock(
   }
   return (translated as FetchResultMod[]).map((s) => {
     return {
-      text: parseAffixStrings(s.description),
+      text: parseAffixStrings(s.description ?? ""),
       color,
       tier: getTierV2(s.mods),
     };
@@ -1831,7 +1831,7 @@ function buildNameBlock(
       }
 
       block.push({
-        text: text ?? `${parseAffixStrings(name)} `,
+        text: text ?? `${parseAffixStrings(name ?? "")} `,
         // if we have a value, there should only be one probably...
         value: values.length ? values[0][0] : "",
         color: values.length ? values[0][1] : TradeNumberColors.White,
@@ -1887,7 +1887,7 @@ function buildItemProps(
     // do i actually care about this?
     block.push({
       // no colon for req
-      text: `${parseAffixStrings(requirements[0].name)} `,
+      text: `${parseAffixStrings(requirements[0].name ?? "")} `,
       value,
       color: TradeNumberColors.White,
     });
@@ -1902,9 +1902,11 @@ function buildGrantSkillBlock(
   const block: DisplayItemLine[] = [];
   for (const skill of skills) {
     block.push({
-      text: `${parseAffixStrings(skill.name)}: `,
-      value: parseAffixStrings(skill.values[0][0]),
-      color: skill.values[0][1],
+      text: `${parseAffixStrings(skill.name ?? "")}: `,
+      value: skill.values.length
+        ? parseAffixStrings(skill.values[0][0] ?? "")
+        : "",
+      color: skill.values.length ? skill.values[0][1] : TradeNumberColors.White,
     });
   }
 

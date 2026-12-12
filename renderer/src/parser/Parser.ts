@@ -1996,10 +1996,14 @@ export function removeLinesEnding(
   );
 }
 
-export function parseAffixStrings(text: string): string {
-  return text.replace(/\[([^\]|]+)\|?([^\]]*)\]/g, (_, part1, part2) => {
-    return part2 || part1;
-  });
+export function parseAffixStrings(text: string | null | undefined): string {
+  if (text == null) return "";
+  return String(text).replace(
+    /\[([^\]|]+)\|?([^\]]*)\]/g,
+    (_, part1, part2) => {
+      return part2 || part1;
+    },
+  );
 }
 export function getMaxSockets(item: ParsedItem) {
   switch (item.info.refName) {
