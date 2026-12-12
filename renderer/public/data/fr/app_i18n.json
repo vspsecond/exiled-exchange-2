@@ -344,7 +344,17 @@
     "fix_complex_query": "Désactivez « Utiliser les mods pseudo » dans les paramètres ou connectez‑vous via le navigateur intégré",
     "likely_price_fixed": "Principalement une devise non standard : ",
     "filter_exalt_divine": "Filtrer par Exaltée/Divine",
-    "highest_volume": "Plus grand volume :"
+    "highest_volume": "Plus grand volume :",
+    "site_page": "Le site de commerce a envoyé une page web au lieu de données. Il est peut-être hors service, en maintenance ou affiche une vérification.",
+    "site_page_next": "Appuyez sur \"Browser\", terminez la vérification affichée, puis appuyez sur \"Retry\".",
+    "site_status": "Le site de commerce a répondu avec le statut {0}. Il est peut-être hors service, en maintenance ou demande une vérification.",
+    "site_status_next": "Réessayez plus tard avec \"Retry\". Si cela échoue encore, appuyez sur \"Browser\" et terminez la vérification affichée.",
+    "site_limit": "Le site de commerce a refusé la recherche à cause d'un trop grand nombre de requêtes (statut 429).",
+    "site_limit_next": "Patientez un peu avant de chercher à nouveau, puis appuyez sur \"Retry\".",
+    "wait_title": "Limite de recherches atteinte",
+    "wait_reason": "Le site de commerce limite le nombre de recherches possibles.",
+    "wait_countdown": "Vous pourrez chercher à nouveau dans {0} s",
+    "wait_ready": "Vous pouvez chercher à nouveau."
   },
   "settings": {
     "title": "Paramètres",

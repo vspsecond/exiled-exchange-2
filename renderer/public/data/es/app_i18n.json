@@ -336,7 +336,17 @@
     "fix_complex_query": "Desactive la opción \"Usar pseudo mods\" en la configuración o inicie sesión con el navegador integrado",
     "likely_price_fixed": "En su mayoría, moneda no estándar: ",
     "filter_exalt_divine": "Filtrar por Exaltado/Divino",
-    "highest_volume": "Volumen máximo:"
+    "highest_volume": "Volumen máximo:",
+    "site_page": "El sitio de comercio envió una página web en lugar de datos. Puede estar caído, en mantenimiento o mostrando una verificación.",
+    "site_page_next": "Pulse \"Browser\", complete la verificación que se muestre allí y luego pulse \"Retry\".",
+    "site_status": "El sitio de comercio respondió con el estado {0}. Puede estar caído, en mantenimiento o pidiendo una verificación.",
+    "site_status_next": "Inténtelo más tarde con \"Retry\". Si sigue fallando, pulse \"Browser\" y complete la verificación que se muestre allí.",
+    "site_limit": "El sitio de comercio rechazó la búsqueda por exceso de solicitudes (estado 429).",
+    "site_limit_next": "Espere un poco antes de buscar de nuevo y luego pulse \"Retry\".",
+    "wait_title": "Límite de búsquedas alcanzado",
+    "wait_reason": "El sitio de comercio limita cuántas búsquedas se pueden hacer.",
+    "wait_countdown": "Podrá buscar de nuevo en {0} s",
+    "wait_ready": "Ya puede buscar de nuevo."
   },
   "settings": {
     "title": "Configuración",

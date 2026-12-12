@@ -302,7 +302,17 @@
     "getting_price_from": "poe.ninjaから…",
     "you_have": "既に所持しています",
     "stack": "スタック",
-    "fix_complex_query": "設定で\"Use pseudo mods\"を無効にするか、組み込みブラウザでログインしてください"
+    "fix_complex_query": "設定で\"Use pseudo mods\"を無効にするか、組み込みブラウザでログインしてください",
+    "site_page": "トレードサイトがデータではなくウェブページを返しました。停止中、メンテナンス中、または確認を表示している可能性があります。",
+    "site_page_next": "「Browser」を押し、表示された確認を完了してから「Retry」を押してください。",
+    "site_status": "トレードサイトがステータス {0} を返しました。停止中、メンテナンス中、または確認を求めている可能性があります。",
+    "site_status_next": "しばらくしてから「Retry」で再試行してください。失敗し続ける場合は「Browser」を押し、表示された確認を完了してください。",
+    "site_limit": "リクエストが多すぎるため、トレードサイトが検索を拒否しました（ステータス 429）。",
+    "site_limit_next": "しばらく待ってから「Retry」を押してください。",
+    "wait_title": "検索回数の上限に達しました",
+    "wait_reason": "トレードサイトは検索できる回数を制限しています。",
+    "wait_countdown": "{0}秒後に再検索できます",
+    "wait_ready": "再検索できます。"
   },
   "settings": {
     "title": "設定",

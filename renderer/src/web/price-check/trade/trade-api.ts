@@ -9,6 +9,8 @@ import {
   requestTradeResultList,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { RateLimitWaitError } from "./RateLimitWaitError";
+import { TradeSiteError } from "./TradeSiteError";
 
 const API_FETCH_LIMIT = 100;
 const MIN_NOT_GROUPED = 7;
@@ -17,6 +19,8 @@ const MIN_GROUPED = 10;
 export function useTradeApi() {
   let searchId = 0;
   const error = shallowRef<string | null>(null);
+  const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
+  const siteError = shallowRef<TradeSiteError | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
 
@@ -57,6 +61,8 @@ export function useTradeApi() {
     const _searchId = searchId;
     try {
       error.value = null;
+      rateLimitWait.value = null;
+      siteError.value = null;
       searchResult.value = null;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
@@ -124,9 +130,20 @@ export function useTradeApi() {
       }
       await fetchMore();
     } catch (err) {
-      if (_searchId === searchId) error.value = (err as Error).message;
+      if (_searchId === searchId) {
+        error.value = (err as Error).message;
+        if (err instanceof RateLimitWaitError) rateLimitWait.value = err;
+        if (err instanceof TradeSiteError) siteError.value = err;
+      }
     }
   }
 
-  return { error, searchResult, groupedResults, search };
+  return {
+    error,
+    rateLimitWait,
+    siteError,
+    searchResult,
+    groupedResults,
+    search,
+  };
 }

@@ -325,7 +325,17 @@
     "results_warn_message": "O site de comércio oculta resultados entre {0} e {1} ex",
     "likely_price_fixed": "Câmbio não convencional: ",
     "filter_exalt_divine": "Filtrar por Exaltadas/Divinas",
-    "highest_volume": "Maior volume:"
+    "highest_volume": "Maior volume:",
+    "site_page": "O site de comércio enviou uma página web em vez de dados. Ele pode estar fora do ar, em manutenção ou mostrando uma verificação.",
+    "site_page_next": "Clique em \"Browser\", conclua a verificação mostrada lá e depois clique em \"Retry\".",
+    "site_status": "O site de comércio respondeu com o status {0}. Ele pode estar fora do ar, em manutenção ou pedindo uma verificação.",
+    "site_status_next": "Tente de novo mais tarde com \"Retry\". Se continuar falhando, clique em \"Browser\" e conclua a verificação mostrada lá.",
+    "site_limit": "O site de comércio recusou a busca por excesso de solicitações (status 429).",
+    "site_limit_next": "Espere um pouco antes de buscar de novo e depois clique em \"Retry\".",
+    "wait_title": "Limite de buscas atingido",
+    "wait_reason": "O site de comércio limita quantas buscas podem ser feitas.",
+    "wait_countdown": "Você poderá buscar de novo em {0} s",
+    "wait_ready": "Você já pode buscar de novo."
   },
   "settings": {
     "title": "Configurações",

@@ -349,7 +349,17 @@
     "likely_price_fixed": "Mostly non-standard currency: ",
     "filter_exalt_divine": "Filter by Exalt/Divine",
     "highest_volume": "Highest volume:",
-    "added_augments": "Added Augment Cost:"
+    "added_augments": "Added Augment Cost:",
+    "site_page": "The trade site sent a web page instead of data. It may be down, in maintenance, or showing a check.",
+    "site_page_next": "Press \"Browser\", complete any check shown there, then press \"Retry\".",
+    "site_status": "The trade site answered with status {0}. It may be down, in maintenance, or asking for a check.",
+    "site_status_next": "Try again later with \"Retry\". If it keeps failing, press \"Browser\" and complete any check shown there.",
+    "site_limit": "The trade site refused the search because of too many requests (status 429).",
+    "site_limit_next": "Wait a while before you search again, then press \"Retry\".",
+    "wait_title": "Search limit reached",
+    "wait_reason": "The trade site limits how many searches can be made.",
+    "wait_countdown": "You can search again in {0} s",
+    "wait_ready": "You can search again now."
   },
   "settings": {
     "title": "Settings",

@@ -136,9 +136,17 @@
       </table>
     </div>
   </div>
+  <rate-limit-wait-box
+    v-else-if="rateLimitWait"
+    class="mb-4"
+    :wait="rateLimitWait"
+    @retry="execSearch"
+    @open-browser="openTradeLink"
+  />
   <ui-error-box class="mb-4" v-else>
     <template #name>{{ t(":error") }}</template>
-    <p>Error: {{ error }}</p>
+    <trade-site-error-text v-if="siteError" :error="siteError" />
+    <p v-else>Error: {{ error }}</p>
     <template #actions>
       <button class="btn btn-primary" @click="execSearch">
         {{ t("Retry") }}
@@ -159,6 +167,8 @@ import {
 } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
+import RateLimitWaitBox from "./RateLimitWaitBox.vue";
+import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-bulk";
 import { getTradeEndpoint } from "./common";
 import { AppConfig } from "@/web/Config";
@@ -171,7 +181,13 @@ import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: {
+    OnlineFilter,
+    RateLimitWaitBox,
+    TradeLinks,
+    TradeSiteErrorText,
+    UiErrorBox,
+  },
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,
@@ -184,7 +200,7 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, result, search } = useBulkApi();
+    const { error, rateLimitWait, siteError, result, search } = useBulkApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -245,6 +261,8 @@ export default defineComponent({
     return {
       t,
       error,
+      rateLimitWait,
+      siteError,
       result,
       selectedResults,
       selectedCurr,

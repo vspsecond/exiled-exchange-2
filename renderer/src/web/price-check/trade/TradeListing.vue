@@ -112,9 +112,16 @@
       </div> -->
     </div>
   </div>
+  <rate-limit-wait-box
+    v-else-if="rateLimitWait"
+    :wait="rateLimitWait"
+    @retry="execSearch"
+    @open-browser="openTradeLink"
+  />
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
-    <p>Error: {{ error }}</p>
+    <trade-site-error-text v-if="siteError" :error="siteError" />
+    <p v-else>Error: {{ error }}</p>
     <div v-if="error && errorFix" class="el-card px-2 py-1 text-gray-300">
       {{ errorFix }}
     </div>
@@ -140,6 +147,8 @@ import {
 import { useI18nNs } from "@/web/i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
+import RateLimitWaitBox from "./RateLimitWaitBox.vue";
+import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-trade";
 import { getTradeEndpoint } from "./common";
 import { AppConfig } from "@/web/Config";
@@ -166,6 +175,8 @@ export default defineComponent({
     TradeLinks,
     TradeItem,
     UiErrorBox,
+    RateLimitWaitBox,
+    TradeSiteErrorText,
     UiPopover,
   },
   props: {
@@ -184,7 +195,14 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, searchResult, groupedResults, search } = useTradeApi();
+    const {
+      error,
+      rateLimitWait,
+      siteError,
+      searchResult,
+      groupedResults,
+      search,
+    } = useTradeApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -239,6 +257,8 @@ export default defineComponent({
         props.filters.trade.currency = "exalted_divine";
       },
       error,
+      rateLimitWait,
+      siteError,
       errorFix: computed(() => {
         if (error.value?.startsWith("Query is too complex.")) {
           return t(":fix_complex_query");

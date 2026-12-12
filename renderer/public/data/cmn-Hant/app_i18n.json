@@ -332,7 +332,17 @@
     "you_have": "您有",
     "stack": "堆疊",
     "fix_complex_query": "請在設定中禁用\"偽屬性\"選項，或通過內置瀏覽器登錄。",
-    "gem_sockets": "插槽"
+    "gem_sockets": "插槽",
+    "site_page": "交易網站傳回的是網頁而不是資料。網站可能已停止服務、正在維護，或正在顯示驗證。",
+    "site_page_next": "請按「Browser」，完成該處顯示的驗證，再按「Retry」。",
+    "site_status": "交易網站回應狀態 {0}。網站可能已停止服務、正在維護，或要求驗證。",
+    "site_status_next": "請稍後按「Retry」重試。若持續失敗，請按「Browser」並完成該處顯示的驗證。",
+    "site_limit": "請求次數過多，交易網站拒絕了這次搜尋（狀態 429）。",
+    "site_limit_next": "請稍候再搜尋，然後按「Retry」。",
+    "wait_title": "已達搜尋上限",
+    "wait_reason": "交易網站限制可搜尋的次數。",
+    "wait_countdown": "{0} 秒後可再次搜尋",
+    "wait_ready": "現在可再次搜尋。"
   },
   "settings": {
     "title": "設置",

@@ -3,6 +3,7 @@ import type { ItemFilters, StatFilter } from "../filters/interfaces";
 import { AppConfig } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { RateLimiter } from "./RateLimiter";
+import { RateLimitWaitError } from "./RateLimitWaitError";
 import { ParsedItem, ItemCategory } from "@/parser";
 export { poeWebApi as getTradeEndpoint } from "@/web/Config";
 
@@ -13,15 +14,6 @@ export interface Account {
     status?: "afk";
   };
 }
-
-export type TradeResponse<T> =
-  | (T & { error?: null })
-  | {
-      error: {
-        code: number;
-        message: string;
-      };
-    };
 
 export function apiToSatisfySearch(
   item: ParsedItem,
@@ -195,8 +187,14 @@ export function preventQueueCreation(
   );
 
   if (estimatedMillis >= 1500) {
-    throw new Error(
-      `Retry after ${Math.round(estimatedMillis / 1000)} seconds`,
-    );
+    throw new RateLimitWaitError(Math.round(estimatedMillis / 1000));
+  }
+}
+
+// a 429 with a Retry-After says how long the site refuses this policy
+export function throwIfRefusedFor(response: Response) {
+  const seconds = Number(response.headers.get("retry-after"));
+  if (response.status === 429 && seconds > 0) {
+    throw new RateLimitWaitError(seconds);
   }
 }

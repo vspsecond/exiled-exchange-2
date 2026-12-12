@@ -1,6 +1,7 @@
 import { computed, shallowRef, readonly, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, poeWebApi } from "@/web/Config";
+import { readTradeJson } from "@/web/price-check/trade/TradeSiteError";
 import { Host } from "./IPC";
 
 // pc-ggg, pc-garena
@@ -51,9 +52,7 @@ export const useLeagues = createGlobalState(() => {
       const response = await Host.proxy(
         `${poeWebApi()}/api/trade2/data/leagues`,
       );
-      if (!response.ok)
-        throw new Error(JSON.stringify(Object.fromEntries(response.headers)));
-      const leagues: { result: TradeLeague[] } = await response.json();
+      const leagues = await readTradeJson<{ result: TradeLeague[] }>(response);
       tradeLeagues.value = leagues.result.map((league) => {
         return { id: league.id, isPopular: true, text: league.text };
       });

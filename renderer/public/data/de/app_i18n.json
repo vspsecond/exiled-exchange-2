@@ -339,7 +339,17 @@
     "travel": "Reise",
     "likely_price_fixed": "Überwiegend nicht standardmäßige Währung ",
     "filter_exalt_divine": "Filtern nach Erhabener/Göttlicher Kugel",
-    "highest_volume": "Höchstes Volumen:"
+    "highest_volume": "Höchstes Volumen:",
+    "site_page": "Die Handelsseite hat eine Webseite statt Daten gesendet. Sie ist möglicherweise nicht erreichbar, in Wartung oder zeigt eine Prüfung.",
+    "site_page_next": "Drücke \"Browser\", schließe dort eine angezeigte Prüfung ab und drücke dann \"Retry\".",
+    "site_status": "Die Handelsseite hat mit Status {0} geantwortet. Sie ist möglicherweise nicht erreichbar, in Wartung oder verlangt eine Prüfung.",
+    "site_status_next": "Versuche es später mit \"Retry\" erneut. Schlägt es weiter fehl, drücke \"Browser\" und schließe dort eine angezeigte Prüfung ab.",
+    "site_limit": "Die Handelsseite hat die Suche wegen zu vieler Anfragen abgelehnt (Status 429).",
+    "site_limit_next": "Warte eine Weile, bevor du erneut suchst, und drücke dann \"Retry\".",
+    "wait_title": "Suchlimit erreicht",
+    "wait_reason": "Die Handelsseite begrenzt, wie viele Suchen möglich sind.",
+    "wait_countdown": "Du kannst in {0} s erneut suchen",
+    "wait_ready": "Du kannst jetzt erneut suchen."
   },
   "settings": {
     "title": "Einstellungen",
