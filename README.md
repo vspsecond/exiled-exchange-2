@@ -16,3 +16,8 @@ Not affiliated with or endorsed by Grinding Gear Games.
 ## License
 
 MIT, see [LICENSE](LICENSE) (copyright of the original authors, kept as is).
+
+Item names, game data and item images belong to Grinding Gear Games. The
+images in `renderer/public/images/items/` (items the game's trade site has
+no icon for, listed in `renderer/public/data/item-icons.json`) come from
+[poe2db.tw](https://poe2db.tw).

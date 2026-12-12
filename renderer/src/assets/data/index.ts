@@ -158,10 +158,24 @@ function itemNamesFromLines(items: Generator<BaseType>) {
   };
 }
 
+// Exile Lens: icons for items that have none in the data ("%NOT_FOUND%"),
+// by refName: data/item-icons.json (images from poe2db in images/items/)
+let ITEM_ICONS: Record<string, string> = {};
+
+function withIcon(item: BaseType): BaseType {
+  if (item.icon === "%NOT_FOUND%" && ITEM_ICONS[item.refName]) {
+    item.icon = ITEM_ICONS[item.refName];
+  }
+  return item;
+}
+
 async function loadItems(language: string) {
   const ndjson = await (
     await fetch(`${import.meta.env.BASE_URL}data/${language}/items.ndjson`)
   ).text();
+  ITEM_ICONS = await (
+    await fetch(`${import.meta.env.BASE_URL}data/item-icons.json`)
+  ).json();
 
   const INDEX_WIDTH = 2;
   const indexNames = new Uint32Array(
@@ -195,7 +209,9 @@ async function loadItems(language: string) {
       const out: BaseType[] = [];
       while (start !== ndjson.length) {
         const end = ndjson.indexOf("\n", start);
-        const record = JSON.parse(ndjson.slice(start, end)) as BaseType;
+        const record = withIcon(
+          JSON.parse(ndjson.slice(start, end)) as BaseType,
+        );
         if (record.namespace === ns && record[prop] === name) {
           out.push(record);
           if (!record.disc && !record.unique) break;
@@ -210,7 +226,10 @@ async function loadItems(language: string) {
 
   ITEM_BY_TRANSLATED = commonFind(indexNames, "name");
   ITEM_BY_REF = commonFind(indexRefNames, "refName");
-  ITEMS_ITERATOR = ndjsonFindLines<BaseType>(ndjson);
+  const findItems = ndjsonFindLines<BaseType>(ndjson);
+  ITEMS_ITERATOR = function* (includes, andIncludes) {
+    for (const item of findItems(includes, andIncludes)) yield withIcon(item);
+  };
   GEM_NS_NAMES = itemNamesFromLines(ITEMS_ITERATOR('": "GEM"'));
   UNIQUE_NS_NAMES = itemNamesFromLines(ITEMS_ITERATOR('": "UNIQUE"'));
   ITEM_NS_NAMES = itemNamesFromLines(ITEMS_ITERATOR('": "ITEM"'));
