@@ -4,6 +4,7 @@ import { Host } from "@/web/background/IPC";
 import { HostConfig, ShortcutAction } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
+import type { ItemCheckWidget } from "./item-check/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 
 const _config = shallowRef<Config | null>(null);
@@ -285,6 +286,49 @@ function getConfigForHost(): HostConfig {
     shortcut: config.overlayKey,
     action: { type: "toggle-overlay" },
   });
+  const itemCheck = AppConfig("item-check") as ItemCheckWidget;
+  if (itemCheck.wikiKey) {
+    actions.push({
+      shortcut: itemCheck.wikiKey,
+      action: { type: "copy-item", target: "open-wiki" },
+    });
+  }
+  if (itemCheck.craftOfExileKey) {
+    actions.push({
+      shortcut: itemCheck.craftOfExileKey,
+      action: { type: "copy-item", target: "open-craft-of-exile" },
+    });
+  }
+  if (itemCheck.filterBladeKey) {
+    actions.push({
+      shortcut: itemCheck.filterBladeKey,
+      action: { type: "copy-item", target: "open-filterblade" },
+    });
+  }
+  if (itemCheck.poedbKey) {
+    actions.push({
+      shortcut: itemCheck.poedbKey,
+      action: { type: "copy-item", target: "open-poedb" },
+    });
+  }
+  if (itemCheck.stashSearchKey) {
+    actions.push({
+      shortcut: itemCheck.stashSearchKey,
+      action: { type: "copy-item", target: "search-similar" },
+    });
+  }
+  if (itemCheck.samePricedKey) {
+    actions.push({
+      shortcut: itemCheck.samePricedKey,
+      action: { type: "copy-item", target: "search-same-priced" },
+    });
+  }
+  if (itemCheck.hotkey) {
+    actions.push({
+      shortcut: itemCheck.hotkey,
+      action: { type: "copy-item", target: "item-check", focusOverlay: true },
+    });
+  }
   for (const command of config.commands) {
     if (command.hotkey) {
       actions.push({

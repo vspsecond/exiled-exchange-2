@@ -87,6 +87,8 @@ import SettingsAbout from "./about.vue";
 import SettingsPricecheck from "../price-check/settings-price-check.vue";
 import SettingsDebug from "./debug.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
+import SettingsItemcheck from "../item-check/settings-item-check.vue";
+import SettingsMaps from "../map-check/settings-maps.vue";
 
 // presentation only: sidebar icons per settings page
 const MENU_ICONS: Record<string, string> = {
@@ -219,11 +221,13 @@ function menuByType(type?: string) {
       return [[SettingsPricecheck]];
     case "stash-search":
       return [[SettingsStashSearch]];
+    case "item-check":
+      return [[SettingsItemcheck, SettingsMaps]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
-        [SettingsPricecheck],
+        [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
         [SettingsDebug, SettingsAbout],
       ];
   }
