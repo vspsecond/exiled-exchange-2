@@ -238,7 +238,10 @@
     "affix_suffix": "S",
     "quick_exact": "This item's value",
     "quick_tier": "Worst roll of this tier",
-    "quick_lit": "Remembered for this stat. Click to forget."
+    "quick_lit": "Remembered for this stat. Click to forget.",
+    "hidden_toggle_title": "Show the stats that are hidden from the list. The list shows only them until you switch back.",
+    "hidden_explicit_toggle_title": "Show the explicit stats of the map. The list shows only them until you switch back.",
+    "mods_toggle_title": "Show where each stat comes from"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",

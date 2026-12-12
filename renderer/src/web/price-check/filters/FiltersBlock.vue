@@ -275,11 +275,15 @@
           v-if="filteredStats.length !== stats.length"
           v-model="showHidden"
           class="text-gray-400"
-          >{{ t(hiddenLabel) }}</ui-toggle
+          :title="t(hiddenTitle)"
+          >{{ t(hiddenLabel) }} ({{ hiddenCount }})</ui-toggle
         >
-        <ui-toggle v-model="showFilterSources" class="ml-auto text-gray-400">{{
-          t("filters.mods_toggle")
-        }}</ui-toggle>
+        <ui-toggle
+          v-model="showFilterSources"
+          class="ml-auto text-gray-400"
+          :title="t('filters.mods_toggle_title')"
+          >{{ t("filters.mods_toggle") }}</ui-toggle
+        >
       </div>
     </div>
   </div>
@@ -354,6 +358,11 @@ export default defineComponent({
     const statsVisibility = shallowReactive({ disabled: false });
     const showHidden = shallowRef(false);
     const showFilterSources = shallowRef(false);
+    const isExplicitToggle = computed(
+      () =>
+        props.item.category === ItemCategory.Map ||
+        props.item.category === ItemCategory.Waystone,
+    );
 
     watch(
       () => props.item,
@@ -449,11 +458,16 @@ export default defineComponent({
       selectPreset(id: string) {
         ctx.emit("preset", id);
       },
+      hiddenCount: computed(
+        () => props.stats.filter((s) => s.hidden).length,
+      ),
+      hiddenTitle: computed(() =>
+        isExplicitToggle.value
+          ? "filters.hidden_explicit_toggle_title"
+          : "filters.hidden_toggle_title",
+      ),
       hiddenLabel: computed(() => {
-        if (
-          props.item.category === ItemCategory.Map ||
-          props.item.category === ItemCategory.Waystone
-        ) {
+        if (isExplicitToggle.value) {
           return t("filters.hidden_explicit_toggle");
         } else {
           return t("filters.hidden_toggle");
