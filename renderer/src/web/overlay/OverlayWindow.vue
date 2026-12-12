@@ -210,6 +210,8 @@ export default defineComponent({
 
     function remove(wmId: WMID) {
       widgets.value = widgets.value.filter((_) => _.wmId !== wmId);
+      // unregisters the widget's hotkeys in main
+      pushHostConfig();
     }
 
     function setFlag(

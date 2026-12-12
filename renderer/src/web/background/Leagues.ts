@@ -1,4 +1,4 @@
-import { computed, shallowRef, readonly } from "vue";
+import { computed, shallowRef, readonly, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, poeWebApi } from "@/web/Config";
 import { Host } from "./IPC";
@@ -75,6 +75,15 @@ export const useLeagues = createGlobalState(() => {
       isLoading.value = false;
     }
   }
+
+  // The trade site changes with the language and the preferred site. This
+  // can run before the config is loaded; the first load is OverlayWindow's.
+  watch(
+    () => AppConfig() && poeWebApi(),
+    (_, prev) => {
+      if (prev) load();
+    },
+  );
 
   return {
     isLoading,

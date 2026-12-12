@@ -195,10 +195,10 @@ export default defineComponent({
       t,
       save() {
         updateConfig(configClone.value!);
+        // saveConfig does nothing while this exclusive widget is shown
+        wm.hide(props.config.wmId);
         saveConfig();
         pushHostConfig();
-
-        wm.hide(props.config.wmId);
       },
       cancel() {
         wm.hide(props.config.wmId);

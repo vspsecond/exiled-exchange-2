@@ -56,6 +56,7 @@ export const useTradeData = createGlobalState(() => {
         signal: downloadController.signal,
       },
     );
+    if (!response.ok) throw new Error(`data/stats: HTTP ${response.status}`);
     const resText = await response.text();
     const tradeStatsProcessingTime = performance.now();
 
@@ -106,6 +107,7 @@ export const useTradeData = createGlobalState(() => {
         signal: downloadController.signal,
       },
     );
+    if (!response.ok) throw new Error(`data/items: HTTP ${response.status}`);
     const resText = await response.text();
     const tradeItemsProcessingTime = performance.now();
 
