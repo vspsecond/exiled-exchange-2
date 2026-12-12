@@ -411,7 +411,10 @@ export default defineComponent({
           return false;
         },
         get listed() {
-          return null;
+          return configWidget.value.defaultListed ?? null;
+        },
+        set listed(value) {
+          configWidget.value.defaultListed = value;
         },
         get onlineInLeague() {
           return false;

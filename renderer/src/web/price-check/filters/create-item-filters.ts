@@ -32,6 +32,7 @@ export interface CreateOptions {
   currency: string | null;
   listingType:
     "securable" | "any" | "online" | "available" | "onlineleague" | undefined;
+  listed?: string | null;
   collapseListings: "app" | "api";
   activateStockFilter: boolean;
   exact: boolean;
@@ -49,7 +50,7 @@ export function createFilters(
       offline: false,
       onlineInLeague: false,
       listingType: opts.listingType ?? "securable",
-      listed: null,
+      listed: opts.listed ?? null,
       currency: opts.currency,
       league: opts.league,
       collapseListings: opts.collapseListings,

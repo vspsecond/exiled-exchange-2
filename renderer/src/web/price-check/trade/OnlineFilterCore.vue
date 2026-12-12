@@ -29,44 +29,37 @@
       <template v-if="api === 'trade'">
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           :value="null"
           class="mt-3"
           >{{ t(":listed_any_time") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="1day"
           >{{ t(":listed_1day") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="3days"
           >{{ t(":listed_3days") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="1week"
           >{{ t(":listed_1week") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="2weeks"
           >{{ t(":listed_2weeks") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="1month"
           >{{ t(":listed_1month") }}</ui-radio
         >
         <ui-radio
           v-model="filters.listed"
-          :disabled="context === 'settings'"
           value="2months"
           >{{ t(":listed_2months") }}</ui-radio
         >

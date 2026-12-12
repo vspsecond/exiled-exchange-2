@@ -144,6 +144,7 @@ export default defineComponent({
               ? prevCurrency
               : widget.value.defaultCurrency,
           listingType: widget.value.listingType,
+          listed: widget.value.defaultListed,
           defaultAllSelected: widget.value.defaultAllSelected,
         });
 

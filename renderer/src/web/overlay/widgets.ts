@@ -57,6 +57,8 @@ export interface PriceCheckWidget extends Widget {
   currencyVolume: "none" | "value" | "item" | "both";
   defaultCurrency: string | null;
   listingType: "online" | "any" | "available" | "securable" | "onlineleague";
+  // listed period a search starts from; missing = any time
+  defaultListed?: string | null;
   initialDelay: number;
   savedAugments: {
     [key: string]: Array<string | null>;
