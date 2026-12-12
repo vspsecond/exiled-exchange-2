@@ -233,7 +233,9 @@
     "tag_mutated": "Mutated",
     "fill_rune_iron": "Fill Runes(Iron)",
     "grade": "Grade {0}",
-    "hybrid_note": "Tier may be incorrect due to the potential for a hybrid mod"
+    "hybrid_note": "Tier may be incorrect due to the potential for a hybrid mod",
+    "affix_prefix": "P",
+    "affix_suffix": "S"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",

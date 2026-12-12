@@ -104,6 +104,12 @@
               <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
             </template>
           </ui-popover>
+          <span
+            v-else-if="affix"
+            class="text-xs leading-none text-gray-500"
+            :title="affixTitle"
+            >{{ t(`filters.affix_${affix}`) }}</span
+          >
         </div>
 
         <div class="flex-1 flex flex-col gap-1">
@@ -164,6 +170,7 @@ import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
+import { affixOf } from "./tier-detail";
 
 export default defineComponent({
   components: {
@@ -340,6 +347,12 @@ export default defineComponent({
       ),
       fontSize: computed(() => AppConfig().fontSize),
       isDisabled: computed(() => props.filter.disabled),
+      affix: computed(() => affixOf(props.filter)),
+      affixTitle: computed(() =>
+        affixOf(props.filter) === "prefix"
+          ? _$.PREFIX_MODIFIER
+          : _$.SUFFIX_MODIFIER,
+      ),
       shortText: computed(() => {
         if (
           props.item.category === ItemCategory.Jewel &&

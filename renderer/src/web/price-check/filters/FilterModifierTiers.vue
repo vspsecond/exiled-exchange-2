@@ -1,10 +1,13 @@
 <template>
   <div
-    v-if="tags.length"
+    v-if="tags.length || range"
     class="flex items-center text-xs leading-none gap-x-1"
   >
     <span v-for="tag of tags" :class="$style[tag.type]">{{
       t("filters.tier", [tag.tier])
+    }}</span>
+    <span v-if="range" class="el-num text-gray-500" :title="rangeTitle">{{
+      range.text
     }}</span>
   </div>
 </template>
@@ -16,6 +19,7 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import { FilterTag, StatFilter } from "./interfaces";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
+import { tierRange } from "./tier-detail";
 
 export default defineComponent({
   props: {
@@ -69,8 +73,13 @@ export default defineComponent({
       return out;
     });
 
+    const range = computed(() => tierRange(props.filter, props.item));
+
     const { t } = useI18n();
-    return { t, tags };
+    const rangeTitle = computed(() =>
+      range.value ? t("filters.tier", [range.value.tier]) : "",
+    );
+    return { t, tags, range, rangeTitle };
   },
 });
 </script>
