@@ -34,8 +34,8 @@
     "@types/luxon": "^3.0.0",
     "@types/node": "^20.0.0",
     "@types/object-hash": "^3.0.0",
-    "@vitejs/plugin-vue": "^4.6.2",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitest/coverage-v8": "^4.1.12",
     "autoprefixer": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
     "node-fetch": "^3.3.2",
@@ -43,10 +43,10 @@
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "5.6.x",
-    "vite": "^5.x.x",
+    "vite": "^6.4.6",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.1.11",
-    "vue-tsc": "^2.0.0"
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.4.1"
   },
   "optionalDependencies": {
     "@vue/eslint-config-standard-with-typescript": "^9.2.0",
@@ -65,7 +65,7 @@
     "chrome >= 101"
   ],
   "allowScripts": {
-    "esbuild@0.21.5": true,
+    "esbuild@0.25.12": true,
     "vue-demi@0.14.10": true,
     "unrs-resolver@1.11.1": true
   }
