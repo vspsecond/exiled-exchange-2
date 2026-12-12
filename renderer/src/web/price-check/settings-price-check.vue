@@ -81,6 +81,11 @@
           t(":fill_roll_exact")
         }}</ui-radio>
       </div>
+      <div v-if="rememberedCount" class="-mt-2 mb-4">
+        <button class="btn" @click="forgetRemembered">
+          {{ t(":forget_stat_values", [rememberedCount]) }}
+        </button>
+      </div>
     </div>
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":core_currency") }}</div>
@@ -451,6 +456,13 @@ export default defineComponent({
             ] as const,
         ),
       ),
+      // the quick values picked in the price check, one per stat
+      rememberedCount: computed(
+        () => Object.keys(configWidget.value.statRollChoices ?? {}).length,
+      ),
+      forgetRemembered() {
+        configWidget.value.statRollChoices = {};
+      },
       removeAugmentByName(name: string) {
         configWidget.value.savedAugments[name] = [];
       },

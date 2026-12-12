@@ -132,6 +132,8 @@ export interface StatFilterRoll {
   dp: boolean;
   isNegated: boolean;
   goodness?: number;
+  // the side the fill uses and what "Exact value" would put there
+  quick?: { side: "min" | "max"; exact: number };
 }
 
 export interface StatFilter {

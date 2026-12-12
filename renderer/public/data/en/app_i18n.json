@@ -235,7 +235,10 @@
     "grade": "Grade {0}",
     "hybrid_note": "Tier may be incorrect due to the potential for a hybrid mod",
     "affix_prefix": "P",
-    "affix_suffix": "S"
+    "affix_suffix": "S",
+    "quick_exact": "This item's value",
+    "quick_tier": "Worst roll of this tier",
+    "quick_lit": "Remembered for this stat. Click to forget."
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",
@@ -465,7 +468,8 @@
     "show_volume": "Show Currency Exchange volume per hour:",
     "warn_advanced": "Advanced settings",
     "initial_delay": "Initial clipboard check delay",
-    "saved_augments": "Saved Augments, X to remove"
+    "saved_augments": "Saved Augments, X to remove",
+    "forget_stat_values": "Forget remembered stat values ({0})"
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",

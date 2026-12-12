@@ -17,10 +17,10 @@ export function affixOf(filter: StatFilter): "prefix" | "suffix" | undefined {
 
 // The roll range of the tier of a row with one one-value modifier, in the
 // row's own units, ordered low to high.
-export function tierRange(
+export function tierBounds(
   filter: StatFilter,
   item: ParsedItem,
-): { tier: number; text: string } | undefined {
+): { tier: number; low: number; high: number } | undefined {
   if (
     filter.tag === FilterTag.Property ||
     item.category === ItemCategory.Map ||
@@ -45,5 +45,15 @@ export function tierRange(
     .sort((a, b) => a - b)
     .map((value) => Number(value.toPrecision(15)));
   if (low === high) return;
-  return { tier, text: `${low}–${high}` };
+  return { tier, low, high };
+}
+
+// The same range as the text the row shows.
+export function tierRange(
+  filter: StatFilter,
+  item: ParsedItem,
+): { tier: number; text: string } | undefined {
+  const bounds = tierBounds(filter, item);
+  if (!bounds) return;
+  return { tier: bounds.tier, text: `${bounds.low}–${bounds.high}` };
 }

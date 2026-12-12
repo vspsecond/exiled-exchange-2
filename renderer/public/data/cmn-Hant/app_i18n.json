@@ -229,7 +229,10 @@
     "hide_revives": "仅在数值不为 0，而且你不打算用崇高石时才选择吗？",
     "tag_skill": "技能",
     "tag_mutated": "污染的",
-    "fill_rune_iron": "镶嵌满鍛鐵符文"
+    "fill_rune_iron": "镶嵌满鍛鐵符文",
+    "quick_exact": "此物品的數值",
+    "quick_tier": "此等級的最差數值",
+    "quick_lit": "已記住此屬性的選擇，點擊即可忘記。"
   },
   "online_filter": {
     "offline_toggle": "離線 & 在線",
@@ -430,7 +433,8 @@
     "remember_ratio": "記住通貨比例",
     "core_currency": "主要基礎通貨：",
     "default_all_selected": "預設勾選所有篩選",
-    "open_editor_above": "在上方開啟符文插槽選擇器"
+    "open_editor_above": "在上方開啟符文插槽選擇器",
+    "forget_stat_values": "忘記記住的屬性值 ({0})"
   },
   "poe2_new": {
     "beta_warning": "這是 POE2 的測試版，某些功能可能無法正常運作。",

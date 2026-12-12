@@ -229,7 +229,10 @@
     "tag_mutated": "Muté",
     "fill_rune_iron": "Remplir les runes (Fer)",
     "grade": "Grade {0}",
-    "hybrid_note": "Le palier peut être incorrect en raison de la possibilité d'un mod hybride"
+    "hybrid_note": "Le palier peut être incorrect en raison de la possibilité d'un mod hybride",
+    "quick_exact": "Valeur de cet objet",
+    "quick_tier": "Pire jet de ce palier",
+    "quick_lit": "Mémorisé pour cette stat. Cliquer pour oublier."
   },
   "online_filter": {
     "offline_toggle": "Hors ligne et en ligne",
@@ -452,7 +455,8 @@
     "travel_to_hideout": "Se rendre au repaire pour les annonces. Nécessite de se connecter via le navigateur intégré, gardez à l'esprit les risques associés.",
     "travel_option_disabled": "Désactivé",
     "travel_option_button": "Bouton",
-    "travel_option_row": "Ctrl‑clic"
+    "travel_option_row": "Ctrl‑clic",
+    "forget_stat_values": "Oublier les valeurs de stats mémorisées ({0})"
   },
   "poe2_new": {
     "beta_warning": "Ceci est en BETA pour POE2, les choses ne fonctionneront pas toujours comme prévu.",

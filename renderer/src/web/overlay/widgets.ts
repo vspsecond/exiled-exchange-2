@@ -64,4 +64,6 @@ export interface PriceCheckWidget extends Widget {
   savedAugments: {
     [key: string]: Array<string | null>;
   };
+  // the quick value picked per stat ref, oldest first; missing = none
+  statRollChoices?: Record<string, "exact" | "tier">;
 }

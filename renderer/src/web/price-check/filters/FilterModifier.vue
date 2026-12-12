@@ -141,7 +141,35 @@
           :dp="roll.dp"
           :bounds="roll.bounds"
         />
-        <div style="width: calc(2 * 3rem + 1px)" />
+        <div
+          class="flex items-start gap-x-1"
+          :class="{ 'justify-end': roll?.quick?.side === 'max' }"
+          style="width: calc(2 * 3rem + 1px)"
+        >
+          <button
+            v-for="choice of quickValues"
+            :key="choice.kind"
+            type="button"
+            class="-my-px rounded border px-0.5 font-sans text-xs leading-none hover:text-gray-300"
+            :class="[
+              $style['quick'],
+              choice.lit
+                ? [$style['quick-lit'], 'border-gray-500 text-gray-300']
+                : 'border-transparent text-gray-500',
+            ]"
+            :title="
+              t(
+                choice.lit
+                  ? 'filters.quick_lit'
+                  : `filters.quick_${choice.kind}`,
+              )
+            "
+            :aria-pressed="choice.lit ? 'true' : undefined"
+            @click="pickQuick(choice)"
+          >
+            {{ choice.value }}
+          </button>
+        </div>
       </div>
     </div>
     <div class="flex flex-col">
@@ -171,6 +199,8 @@ import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
 import { affixOf } from "./tier-detail";
+import { PriceCheckWidget } from "@/web/overlay/widgets";
+import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
 
 export default defineComponent({
   components: {
@@ -328,8 +358,33 @@ export default defineComponent({
 
     const { t } = useI18n();
 
+    // the picks live in the saved config, so Settings can clear them
+    const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
+    const showInputs = computed(
+      () => props.filter.roll != null && !props.filter.oils,
+    );
+    const quickValues = computed(() =>
+      showInputs.value
+        ? quickChoices(
+            props.filter,
+            props.item,
+            widget.value.statRollChoices ?? {},
+          )
+        : [],
+    );
+
+    function pickQuick(choice: QuickChoice) {
+      widget.value.statRollChoices = pickChoice(
+        props.filter,
+        choice,
+        widget.value.statRollChoices ?? {},
+      );
+    }
+
     return {
       t,
+      quickValues,
+      pickQuick,
       showTag,
       showAugmentNotice,
       showQ20Notice,
@@ -342,9 +397,7 @@ export default defineComponent({
       tag: computed(() => props.filter.tag),
       // TODO: change
       changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
-      showInputs: computed(
-        () => props.filter.roll != null && !props.filter.oils,
-      ),
+      showInputs,
       fontSize: computed(() => AppConfig().fontSize),
       isDisabled: computed(() => props.filter.disabled),
       affix: computed(() => affixOf(props.filter)),
@@ -480,6 +533,16 @@ export default defineComponent({
   padding: 0 6px;
   font-size: 12px;
   text-align: center;
+}
+
+/* the values show with the pointer or focus in the row, so nothing moves */
+.quick {
+  visibility: hidden;
+}
+.filter:hover .quick,
+.filter:focus-within .quick,
+.quick-lit {
+  visibility: visible;
 }
 
 .mods {

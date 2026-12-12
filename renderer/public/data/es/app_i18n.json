@@ -227,7 +227,10 @@
     "tag_mutated": "Mutada",
     "fill_rune_iron": "Rellenar runas (hierro)",
     "grade": "Grado {0}",
-    "hybrid_note": "El nivel puede ser incorrecto debido a la posibilidad de un mod híbrido"
+    "hybrid_note": "El nivel puede ser incorrecto debido a la posibilidad de un mod híbrido",
+    "quick_exact": "Valor de este objeto",
+    "quick_tier": "Peor tirada de este nivel",
+    "quick_lit": "Memorizado para esta estadística. Clic para olvidar."
   },
   "online_filter": {
     "offline_toggle": "Desconectado & En línea",
@@ -440,7 +443,8 @@
     "remember_ratio": "Recuerde el tipo de cambio",
     "open_editor_above": "Abrir la selección de ranuras para runas desde arriba",
     "core_currency": "Moneda base principal:",
-    "show_volume": "Mostrar volumen de cambio de divisas por hora:"
+    "show_volume": "Mostrar volumen de cambio de divisas por hora:",
+    "forget_stat_values": "Olvidar valores de estadísticas memorizados ({0})"
   },
   "poe2_new": {
     "beta_warning": "Esto está en BETA para POE2, las cosas no siempre funcionarán como se espera.",

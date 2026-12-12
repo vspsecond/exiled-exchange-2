@@ -210,7 +210,10 @@
     "tag_crafted": "crafted",
     "tag_fractured": "fractured",
     "mods_toggle": "Mods",
-    "preset_pseudo": "Pseudo"
+    "preset_pseudo": "Pseudo",
+    "quick_exact": "ค่าของไอเทมนี้",
+    "quick_tier": "ค่า Roll ต่ำสุดของเทียร์นี้",
+    "quick_lit": "จำไว้สำหรับสแตทนี้ คลิกเพื่อลืม"
   },
   "online_filter": {
     "offline_toggle": "ออฟไลน์และออนไลน์",
@@ -446,7 +449,8 @@
     "remember_ratio": "จดจำอัตราส่วนสกุลเงิน",
     "open_editor_above": "เปิดตัวเลือกช่องรูนขึ้นด้านบน",
     "core_currency": "สกุลเงินหลัก",
-    "show_volume": "แสดงปริมาณการแลกเปลี่ยนสกุลเงินต่อชั่วโมง"
+    "show_volume": "แสดงปริมาณการแลกเปลี่ยนสกุลเงินต่อชั่วโมง",
+    "forget_stat_values": "ลืมค่าที่จำไว้ ({0})"
   },
   "poe2_new": {
     "beta_warning": "ฟีเจอร์นี้อยู่ในช่วง BETA สำหรับ POE2 อาจทำงานไม่ตรงตามที่คาดเสมอไป"
