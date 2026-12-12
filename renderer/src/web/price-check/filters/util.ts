@@ -10,7 +10,8 @@ function decimalPlaces(value: number, dp: number | boolean): number {
 
 export function roundRoll(value: number, dp: boolean) {
   const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return Math.trunc(value * rounding) / rounding;
+  // toPrecision drops float noise first: 2.07 * 100 is 206.99999999999997
+  return Math.trunc(Number((value * rounding).toPrecision(15))) / rounding;
 }
 
 /**
