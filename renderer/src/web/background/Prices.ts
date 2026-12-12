@@ -4,7 +4,11 @@ import { Host } from "@/web/background/IPC";
 import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
-import { DropEntry, ITEM_BY_REF } from "@/assets/data";
+import {
+  DropEntry,
+  ITEM_BY_REF,
+  ITEM_DROP as BUNDLED_ITEM_DROP,
+} from "@/assets/data";
 
 export type NinjaSchema = NinjaSchemaV1;
 type NinjaSchemaV1 = {
@@ -170,16 +174,14 @@ export const usePoeninja = createGlobalState(() => {
       downloadController = new AbortController();
 
       // TODO(remove-ee2-api): api.exiledexchange2.dev is only a cache that merges
-      // poe.ninja's PoE2 per-category overviews (~23 requests) into one file.
+      // poe.ninja's PoE2 per-category overviews (24 requests) into one file.
       // When poe.ninja offers a combined PoE2 endpoint like PoE1's
       // `poe.ninja/poe1/api/economy/current/dense/overviews?league=...`
-      // (checked 2026-11-28: `poe2/.../dense/overviews` returned 404), fetch from
+      // (checked 2026-12-12: `poe2/.../dense/overviews` returned 404), fetch from
       // poe.ninja directly and drop this host from main/src/proxy.ts.
-      ITEM_DROP.value = JSON.parse(
-        await Host.proxy("api.exiledexchange2.dev/proxy/data/item-drop.json", {
-          signal: downloadController.signal,
-        }).then((r) => r.text()),
-      );
+      // Exile Lens: the drop list ships with the app (data/item-drop.json,
+      // loaded at startup); the copy on api.exiledexchange2.dev is the same file
+      ITEM_DROP.value = BUNDLED_ITEM_DROP;
 
       availableCoreCurrencies.value = getAvailableCoreCurrencies().map(
         (currency) => ({
