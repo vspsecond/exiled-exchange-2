@@ -1365,16 +1365,14 @@ export async function requestResults(
       console.error(e);
     }
 
+    // the cached listing keeps the trade tag: the poe.ninja lookup needs it
+    let priceCurrency = result.listing.price?.currency ?? "no price";
     let priceCurrencyRank: PricingResult["priceCurrencyRank"];
-    if (
-      result.listing.price?.currency &&
-      result.listing.price.currency in CONVERT_CURRENCY
-    ) {
-      result.listing.price.currency =
-        CONVERT_CURRENCY[result.listing.price.currency];
-      if (result.listing.price.currency[0] === "G") {
+    if (priceCurrency in CONVERT_CURRENCY) {
+      priceCurrency = CONVERT_CURRENCY[priceCurrency];
+      if (priceCurrency[0] === "G") {
         priceCurrencyRank = 2;
-      } else if (result.listing.price.currency[0] === "P") {
+      } else if (priceCurrency[0] === "P") {
         priceCurrencyRank = 3;
       }
     }
@@ -1418,7 +1416,7 @@ export async function requestResults(
           style: "short",
         }) ?? "",
       priceAmount: result.listing.price?.amount ?? 0,
-      priceCurrency: result.listing.price?.currency ?? "no price",
+      priceCurrency,
       priceCurrencyRank,
       normalizedPrice,
       normalizedPriceCurrency,
