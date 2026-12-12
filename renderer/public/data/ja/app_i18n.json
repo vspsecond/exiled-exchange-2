@@ -205,7 +205,10 @@
     "grade": "グレード {0}",
     "quick_exact": "このアイテムの値",
     "quick_tier": "このティアの最低ロール",
-    "quick_lit": "このスタットで記憶済み。クリックで解除。"
+    "quick_lit": "このスタットで記憶済み。クリックで解除。",
+    "select_rule_none": "右クリック: このステータスを常に選択",
+    "select_rule_on": "常に選択。右クリック: 選択しない",
+    "select_rule_off": "選択しない。右クリック: ルールを解除"
   },
   "online_filter": {
     "offline_toggle": "オフライン & オンライン",
@@ -396,7 +399,9 @@
     "tier_numbering_poe1": "PoE1（数値が低いほど良い）",
     "tier_numbering_poe2": "PoE2（数値が高いほど良い）",
     "tier_numbering_help": "ゲーム内の命名規則との衝突による混乱を減らすため、PoE1のティアは\"Tier\"ではなく\"Grade\"という名称を使用します。 ",
-    "forget_stat_values": "記憶したスタット値を消去 ({0})"
+    "forget_stat_values": "記憶したスタット値を消去 ({0})",
+    "select_rules_hint": "価格チェックでステータスを右クリックすると常に選択、もう一度で選択しない、さらにもう一度でルールを解除します。",
+    "forget_select_rules": "ステータスのルールを解除 ({0})"
   },
   "poe2_new": {
     "beta_warning": "これはPOE2のベータ版です、期待通りに動作しないことがあります。",

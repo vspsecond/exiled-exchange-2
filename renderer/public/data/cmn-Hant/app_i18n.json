@@ -232,7 +232,10 @@
     "fill_rune_iron": "镶嵌满鍛鐵符文",
     "quick_exact": "此物品的數值",
     "quick_tier": "此等級的最差數值",
-    "quick_lit": "已記住此屬性的選擇，點擊即可忘記。"
+    "quick_lit": "已記住此屬性的選擇，點擊即可忘記。",
+    "select_rule_none": "右鍵：一律選取此屬性",
+    "select_rule_on": "一律選取。右鍵：一律不選",
+    "select_rule_off": "一律不選。右鍵：移除規則"
   },
   "online_filter": {
     "offline_toggle": "離線 & 在線",
@@ -434,7 +437,9 @@
     "core_currency": "主要基礎通貨：",
     "default_all_selected": "預設勾選所有篩選",
     "open_editor_above": "在上方開啟符文插槽選擇器",
-    "forget_stat_values": "忘記記住的屬性值 ({0})"
+    "forget_stat_values": "忘記記住的屬性值 ({0})",
+    "select_rules_hint": "在查價中對屬性按右鍵即一律選取，再按一次為一律不選，再按一次移除規則。",
+    "forget_select_rules": "移除屬性規則 ({0})"
   },
   "poe2_new": {
     "beta_warning": "這是 POE2 的測試版，某些功能可能無法正常運作。",

@@ -232,7 +232,10 @@
     "hybrid_note": "Le palier peut être incorrect en raison de la possibilité d'un mod hybride",
     "quick_exact": "Valeur de cet objet",
     "quick_tier": "Pire jet de ce palier",
-    "quick_lit": "Mémorisé pour cette stat. Cliquer pour oublier."
+    "quick_lit": "Mémorisé pour cette stat. Cliquer pour oublier.",
+    "select_rule_none": "Clic droit : toujours sélectionner cette statistique",
+    "select_rule_on": "Toujours sélectionnée. Clic droit : ne jamais la sélectionner",
+    "select_rule_off": "Jamais sélectionnée. Clic droit : supprimer la règle"
   },
   "online_filter": {
     "offline_toggle": "Hors ligne et en ligne",
@@ -456,7 +459,9 @@
     "travel_option_disabled": "Désactivé",
     "travel_option_button": "Bouton",
     "travel_option_row": "Ctrl‑clic",
-    "forget_stat_values": "Oublier les valeurs de stats mémorisées ({0})"
+    "forget_stat_values": "Oublier les valeurs de stats mémorisées ({0})",
+    "select_rules_hint": "Clic droit sur une statistique dans la vérification de prix pour toujours la sélectionner, à nouveau pour ne jamais la sélectionner, et encore une fois pour supprimer la règle.",
+    "forget_select_rules": "Supprimer les règles de statistiques ({0})"
   },
   "poe2_new": {
     "beta_warning": "Ceci est en BETA pour POE2, les choses ne fonctionneront pas toujours comme prévu.",

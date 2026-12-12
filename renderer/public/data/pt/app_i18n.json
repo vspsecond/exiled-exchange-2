@@ -222,7 +222,10 @@
     "hybrid_note": "A classificação pode estar incorreta devido à possibilidade de um mod híbrido.",
     "quick_exact": "Valor deste item",
     "quick_tier": "Pior rolagem deste nível",
-    "quick_lit": "Memorizado para esta estatística. Clique para esquecer."
+    "quick_lit": "Memorizado para esta estatística. Clique para esquecer.",
+    "select_rule_none": "Clique direito: sempre selecionar este atributo",
+    "select_rule_on": "Sempre selecionado. Clique direito: nunca selecionar",
+    "select_rule_off": "Nunca selecionado. Clique direito: remover a regra"
   },
   "online_filter": {
     "offline_toggle": "Desconectado & Online",
@@ -418,7 +421,9 @@
     "show_suggest_warning_warn": "Mostrar alerta",
     "show_suggest_warning_help": "Mostrar alerta e ajuda",
     "default_all_selected": "Por padrão, todos os filtros habilitados",
-    "forget_stat_values": "Esquecer valores de estatísticas memorizados ({0})"
+    "forget_stat_values": "Esquecer valores de estatísticas memorizados ({0})",
+    "select_rules_hint": "Clique com o botão direito em um atributo na verificação de preço para sempre selecioná-lo, de novo para nunca selecioná-lo e mais uma vez para remover a regra.",
+    "forget_select_rules": "Remover regras de atributos ({0})"
   },
   "poe2_new": {
     "beta_warning": "Isto está em BETA para o POE2, nem sempre as coisas funcionarão como esperado.",

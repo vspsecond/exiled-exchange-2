@@ -10,6 +10,8 @@
         <button
           class="flex items-baseline text-left min-w-0"
           @click="toggleFilter"
+          @contextmenu.prevent="cycleSelectRule"
+          :title="t(`filters.select_rule_${selectRule ?? 'none'}`)"
           type="button"
         >
           <i
@@ -104,6 +106,16 @@
               <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
             </template>
           </ui-popover>
+          <i
+            v-else-if="selectRule"
+            class="fas text-[10px] leading-none"
+            :class="
+              selectRule === 'on'
+                ? 'fa-thumbtack text-accent'
+                : 'fa-ban text-gray-500'
+            "
+            :title="t(`filters.select_rule_${selectRule}`)"
+          ></i>
           <span
             v-else-if="affix"
             class="text-xs leading-none text-gray-500"
@@ -201,6 +213,7 @@ import { CLIENT_STRINGS as _$ } from "@/assets/data";
 import { affixOf } from "./tier-detail";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
+import { cycleRule, ruleOf } from "./select-rules";
 
 export default defineComponent({
   components: {
@@ -385,6 +398,15 @@ export default defineComponent({
       t,
       quickValues,
       pickQuick,
+      selectRule: computed(() =>
+        ruleOf(widget.value.statSelectRules, props.filter.statRef),
+      ),
+      cycleSelectRule() {
+        widget.value.statSelectRules = cycleRule(
+          props.filter,
+          widget.value.statSelectRules,
+        );
+      },
       showTag,
       showAugmentNotice,
       showQ20Notice,

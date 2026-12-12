@@ -241,7 +241,10 @@
     "quick_lit": "Remembered for this stat. Click to forget.",
     "hidden_toggle_title": "Show the stats that are hidden from the list. The list shows only them until you switch back.",
     "hidden_explicit_toggle_title": "Show the explicit stats of the map. The list shows only them until you switch back.",
-    "mods_toggle_title": "Show where each stat comes from"
+    "mods_toggle_title": "Show where each stat comes from",
+    "select_rule_none": "Right-click: always select this stat",
+    "select_rule_on": "Always selected. Right-click: never select it",
+    "select_rule_off": "Never selected. Right-click: remove the rule"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",
@@ -472,7 +475,9 @@
     "warn_advanced": "Advanced settings",
     "initial_delay": "Initial clipboard check delay",
     "saved_augments": "Saved Augments, X to remove",
-    "forget_stat_values": "Forget remembered stat values ({0})"
+    "forget_stat_values": "Forget remembered stat values ({0})",
+    "select_rules_hint": "Right-click a stat in the price check to always select it, right-click again to never select it, and once more to remove the rule.",
+    "forget_select_rules": "Remove stat rules ({0})"
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",

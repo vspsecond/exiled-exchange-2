@@ -88,6 +88,12 @@
       </div>
     </div>
     <div class="mb-4">
+      <div class="el-hint mb-1">{{ t(":select_rules_hint") }}</div>
+      <button v-if="selectRuleCount" class="btn" @click="forgetSelectRules">
+        {{ t(":forget_select_rules", [selectRuleCount]) }}
+      </button>
+    </div>
+    <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":core_currency") }}</div>
       <div class="mb-1 flex">
         <ui-radio
@@ -462,6 +468,13 @@ export default defineComponent({
       ),
       forgetRemembered() {
         configWidget.value.statRollChoices = {};
+      },
+      // Exile Lens: the stats the player always or never selects
+      selectRuleCount: computed(
+        () => Object.keys(configWidget.value.statSelectRules ?? {}).length,
+      ),
+      forgetSelectRules() {
+        configWidget.value.statSelectRules = {};
       },
       removeAugmentByName(name: string) {
         configWidget.value.savedAugments[name] = [];

@@ -66,4 +66,7 @@ export interface PriceCheckWidget extends Widget {
   };
   // the quick value picked per stat ref, oldest first; missing = none
   statRollChoices?: Record<string, "exact" | "tier">;
+  // Exile Lens: the player's rule per stat ref, "on" always selects it,
+  // "off" never does; missing = none
+  statSelectRules?: Record<string, "on" | "off">;
 }

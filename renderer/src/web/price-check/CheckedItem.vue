@@ -65,6 +65,7 @@ import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import { applyRemembered } from "./filters/quick-rolls";
+import { applySelectRules } from "./filters/select-rules";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -160,6 +161,8 @@ export default defineComponent({
           // (upstream searched only uniques and a few special items).
           doSearch.value = true;
         }
+
+        applySelectRules(presets.value.presets, widget.value.statSelectRules);
 
         applyRemembered(
           presets.value.presets,

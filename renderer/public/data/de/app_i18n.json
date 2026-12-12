@@ -232,7 +232,10 @@
     "fill_rune_iron": "Runen (Eisen) füllen",
     "quick_exact": "Wert dieses Gegenstands",
     "quick_tier": "Schlechtester Wurf dieser Stufe",
-    "quick_lit": "Für diesen Wert gemerkt. Zum Vergessen klicken."
+    "quick_lit": "Für diesen Wert gemerkt. Zum Vergessen klicken.",
+    "select_rule_none": "Rechtsklick: diesen Wert immer auswählen",
+    "select_rule_on": "Immer ausgewählt. Rechtsklick: nie auswählen",
+    "select_rule_off": "Nie ausgewählt. Rechtsklick: Regel entfernen"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",
@@ -449,7 +452,9 @@
     "core_currency": "Primäre Basiswährung:",
     "travel_option_button": "Schaltfläche",
     "travel_option_row": "Strg-Klick",
-    "forget_stat_values": "Gemerkte Statwerte vergessen ({0})"
+    "forget_stat_values": "Gemerkte Statwerte vergessen ({0})",
+    "select_rules_hint": "Rechtsklick auf einen Wert in der Preisprüfung wählt ihn immer aus, ein weiterer Rechtsklick nie, ein dritter entfernt die Regel.",
+    "forget_select_rules": "Wertregeln entfernen ({0})"
   },
   "poe2_new": {
     "beta_warning": "Dies ist eine BETA für POE2, es wird nicht immer wie erwartet funktionieren.",

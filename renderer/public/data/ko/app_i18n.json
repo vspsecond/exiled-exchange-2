@@ -233,7 +233,10 @@
     "fill_rune_iron": "룬 채우기(강철)",
     "quick_exact": "이 아이템의 수치",
     "quick_tier": "이 티어의 최저 수치",
-    "quick_lit": "이 스탯에 기억됨. 클릭하면 잊습니다."
+    "quick_lit": "이 스탯에 기억됨. 클릭하면 잊습니다.",
+    "select_rule_none": "오른쪽 클릭: 이 속성을 항상 선택",
+    "select_rule_on": "항상 선택됨. 오른쪽 클릭: 선택 안 함",
+    "select_rule_off": "선택 안 함. 오른쪽 클릭: 규칙 제거"
   },
   "online_filter": {
     "offline_toggle": "오프라인 & 온라인",
@@ -453,7 +456,9 @@
     "open_editor_above": "룬 소켓 선택기를 위쪽으로 열기",
     "core_currency": "기준 화폐:",
     "show_volume": "시간당 화폐 거래소 거래량 표시:",
-    "forget_stat_values": "기억한 스탯 수치 지우기 ({0})"
+    "forget_stat_values": "기억한 스탯 수치 지우기 ({0})",
+    "select_rules_hint": "시세 확인에서 속성을 오른쪽 클릭하면 항상 선택, 다시 클릭하면 선택 안 함, 한 번 더 클릭하면 규칙이 제거됩니다.",
+    "forget_select_rules": "속성 규칙 제거 ({0})"
   },
   "poe2_new": {
     "beta_warning": "이 버전은 베타버전입니다. 예기치 못한 버그가 있을 수 있습니다.",
