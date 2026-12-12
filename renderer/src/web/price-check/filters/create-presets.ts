@@ -17,6 +17,7 @@ const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V"];
 type CreatePresetsOptions = Omit<CreateFiltersOptions, "exact"> & {
   searchStatRange: number;
   defaultAllSelected: boolean;
+  defaultBaseItemOnMagic?: boolean;
 };
 
 export function createPresets(
@@ -91,7 +92,10 @@ export function createPresets(
   //   );
   // }
 
-  if (likelyFinishedItem(item) || !hasCraftingValue(item)) {
+  const baseItemFirst =
+    opts.defaultBaseItemOnMagic === true && item.rarity === ItemRarity.Magic;
+
+  if (!baseItemFirst && (likelyFinishedItem(item) || !hasCraftingValue(item))) {
     return { active: pseudoPreset.id, presets: [pseudoPreset] };
   }
 
@@ -102,7 +106,7 @@ export function createPresets(
   };
 
   return {
-    active: pseudoPreset.id,
+    active: baseItemFirst ? baseItemPreset.id : pseudoPreset.id,
     presets: [pseudoPreset, baseItemPreset],
   };
 }

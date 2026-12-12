@@ -146,6 +146,7 @@ export default defineComponent({
           listingType: widget.value.listingType,
           listed: widget.value.defaultListed,
           defaultAllSelected: widget.value.defaultAllSelected,
+          defaultBaseItemOnMagic: widget.value.defaultBaseItemOnMagic,
         });
 
         if (
