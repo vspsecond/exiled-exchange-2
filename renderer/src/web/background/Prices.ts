@@ -495,6 +495,12 @@ function parseXchg(jsonBlob: string): NinjaXchgRates {
   return JSON.parse(jsonBlob.slice(startPos, endPos));
 }
 
+// poe.ninja pages renamed after the namespace map (from
+// api.exiledexchange2.dev) was written: the "open on poe.ninja" links
+const NINJA_PAGE_RENAMES: Record<string, string> = {
+  "distilled-emotions": "liquid-emotions",
+};
+
 function splitJsonBlob(jsonBlob: string, schema: NinjaSchema): PriceDatabase {
   const NINJA_OVERVIEW = '{"type":"';
   if (schema.schemaVersion !== 1) {
@@ -529,7 +535,7 @@ function splitJsonBlob(jsonBlob: string, schema: NinjaSchema): PriceDatabase {
       database.push({
         ns: isSupported.ns,
         cx: isSupported.cx,
-        url: isSupported.url,
+        url: NINJA_PAGE_RENAMES[isSupported.url] ?? isSupported.url,
         lines,
       });
     }
