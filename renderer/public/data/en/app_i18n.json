@@ -552,6 +552,7 @@
     "armour": "Armours",
     "all": "Default",
     "save": "Save",
+    "save_hint": "Remember these runes for items of this type whose sockets are all empty",
     "confirm": "Confirm",
     "clear": "Clear Saved"
   }

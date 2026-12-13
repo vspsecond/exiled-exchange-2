@@ -150,8 +150,11 @@
         </select>
       </div>
       <div class="flex flex-row gap-1">
+        <!-- Exile Lens: show what is saved for the chosen type -->
         <button
           @click="handleClear"
+          :disabled="!savedNames"
+          :title="savedNames"
           class="btn hover:text-negative hover:border-negative/40"
         >
           {{ t(":clear") }}
@@ -160,8 +163,10 @@
         <button
           v-if="saveButtonState === 'save'"
           @click="handleSave"
+          :title="t(':save_hint')"
           class="btn btn-primary"
         >
+          <i v-if="justSaved" class="fas fa-check" />
           {{ t(":save") }}
         </button>
         <button
@@ -288,11 +293,23 @@ export default defineComponent({
       }
     }
 
+    const savedNames = computed(() =>
+      (savedConfig.value[getSaveType()] ?? [])
+        .filter((refName): refName is string => refName != null)
+        .map((refName) => ITEM_BY_REF("ITEM", refName)?.[0]?.name ?? refName)
+        .join(", "),
+    );
+    const justSaved = shallowRef(false);
+    let justSavedTimer: ReturnType<typeof setTimeout> | undefined;
+
     function handleSave() {
       const s = getSaveType();
       savedConfig.value[s] =
         props.item?.augmentSockets?.augments.map((a) => a?.refName ?? null) ??
         [];
+      justSaved.value = true;
+      clearTimeout(justSavedTimer);
+      justSavedTimer = setTimeout(() => (justSaved.value = false), 1500);
     }
     function handleClear() {
       const s = getSaveType();
@@ -327,6 +344,8 @@ export default defineComponent({
       },
       handleSave,
       handleClear,
+      savedNames,
+      justSaved,
       isMartialWeapon: computed(
         () =>
           props.item &&
