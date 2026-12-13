@@ -24,7 +24,7 @@
       >
         {{ priceData.volume.itemsPerHour }}
         <div class="w-6 h-6 flex items-center justify-center shrink-0">
-          <ui-item-img :icon="item.info.icon" overflow-hidden />
+          <ui-item-img :icon="itemImg" overflow-hidden />
         </div>
         <div class="text-xs text-gray-600">/hr</div>
       </div>
@@ -34,7 +34,7 @@
       :class="$style.price"
       :price="priceData.price"
       :fraction="filters.stackSize != null"
-      :item-img="item.info.icon"
+      :item-img="itemImg"
       :item-base="item.info"
     >
       <template #item v-if="isValuableBasetype">
@@ -137,7 +137,7 @@
       class="flex-1 justify-center el-num"
       :class="$style.price"
       currency-text
-      :item-img="item.info.icon"
+      :item-img="itemImg"
       :item-base="item.info"
     />
   </div>
@@ -160,6 +160,7 @@ import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import UiItemImg from "@/web/ui/UiItemImg.vue";
 import CoreCurrencyImg from "@/web/ui/CoreCurrencyImg.vue";
+import { itemIcon } from "../trade/listing-icon";
 
 export default defineComponent({
   components: {
@@ -181,6 +182,8 @@ export default defineComponent({
   setup(props) {
     const { t } = useI18nNs("trade_result");
     const { findPriceByQuery, autoCurrency } = usePoeninja();
+
+    const itemImg = computed(() => itemIcon(props.item.info));
 
     const volumeSetting = computed(
       () => AppConfig<PriceCheckWidget>("price-check")!.currencyVolume,
@@ -238,6 +241,7 @@ export default defineComponent({
     return {
       t,
       priceData,
+      itemImg,
       openNinja() {
         window.open(priceData.value!.url);
       },

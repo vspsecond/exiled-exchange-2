@@ -616,7 +616,7 @@ async function loadTradeData() {
           name: name,
           refName: name,
           namespace: "UNIQUE",
-          icon: "%NOT_FOUND%",
+          icon: ITEM_ICONS[name] ?? "%NOT_FOUND%",
           tags: [],
           unique: {
             base: baseType!,
@@ -647,7 +647,7 @@ async function loadTradeData() {
           name: baseType,
           refName: baseType,
           namespace: "ITEM",
-          icon: "%NOT_FOUND%",
+          icon: ITEM_ICONS[baseType] ?? "%NOT_FOUND%",
           tags: [],
           craftable: { category: ItemCategory.Unknown },
         };

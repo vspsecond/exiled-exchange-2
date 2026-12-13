@@ -158,6 +158,7 @@ import {
   ref,
   onMounted,
   onUnmounted,
+  watch,
 } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiPopover from "@/web/ui/Popover.vue";
@@ -177,6 +178,7 @@ import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
 import { usePoeninja } from "@/web/background/Prices";
 import { summarizeListings } from "./listing-summary";
+import { rememberListingIcon } from "./listing-icon";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
@@ -235,6 +237,12 @@ export default defineComponent({
     const summary = computed(() =>
       summarizeListings(groupedResults.value, divineRates.value),
     );
+    watch(groupedResults, (results) => {
+      rememberListingIcon(
+        props.item.info,
+        results.map((r) => r.displayItem),
+      );
+    });
 
     function makeTradeLink() {
       return searchResult.value

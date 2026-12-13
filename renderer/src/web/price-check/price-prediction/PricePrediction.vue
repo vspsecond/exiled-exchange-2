@@ -14,7 +14,7 @@
         <item-quick-price
           class="flex-1 justify-center text-base"
           :price="price"
-          :item-img="item.info.icon"
+          :item-img="itemImg"
           :item-base="item.info"
           approx
         />
@@ -96,12 +96,13 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, watch, ref, PropType } from "vue";
+import { defineComponent, watch, ref, PropType, computed } from "vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import { getExternalLink, RareItemPrice, requestPoeprices } from "./poeprices";
 import FeedbackOption from "./FeedbackOption.vue";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { ParsedItem } from "@/parser";
+import { itemIcon } from "../trade/listing-icon";
 
 export default defineComponent({
   name: "PricePrediction",
@@ -113,6 +114,7 @@ export default defineComponent({
     },
   },
   setup(props) {
+    const itemImg = computed(() => itemIcon(props.item.info));
     const price = ref<RareItemPrice | null>(null);
     const error = ref<string | null>(null);
     const loading = ref(false);
@@ -143,6 +145,7 @@ export default defineComponent({
     }
 
     return {
+      itemImg,
       price,
       error,
       loading,
