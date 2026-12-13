@@ -1,11 +1,56 @@
 import { shallowReactive } from "vue";
 import type { ItemFilters, StatFilter } from "../filters/interfaces";
-import { AppConfig } from "@/web/Config";
+import { AppConfig, poeWebApi } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { RateLimiter } from "./RateLimiter";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { ParsedItem, ItemCategory } from "@/parser";
 export { poeWebApi as getTradeEndpoint } from "@/web/Config";
+
+/**
+ * The trade website, for links. PoE 2 1.0 moved it from
+ * www.pathofexile.com/trade2 to pathofexile2.com/trade (the language sites to
+ * pathofexile2.com/<lang>/trade, Korea to poe2.kakaogames.com); the API stays
+ * on getTradeEndpoint(). Taiwan kept the old address.
+ */
+export function getTradeSite(): string {
+  const host = poeWebApi() ?? "www.pathofexile.com";
+  if (host === "pathofexile.tw") return `https://${host}/trade2`;
+  if (host === "poe.kakaogames.com") return "https://poe2.kakaogames.com/trade";
+  const lang = host.split(".")[0];
+  return lang === "www"
+    ? "https://pathofexile2.com/trade"
+    : `https://pathofexile2.com/${lang}/trade`;
+}
+
+/** A trade site search id ("H4sI..."): the query as gzip JSON in base64url */
+async function tradeSearchId(query: unknown): Promise<string> {
+  const gzip = new Blob([JSON.stringify(query)])
+    .stream()
+    .pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(gzip).arrayBuffer());
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+/** Link to a search on the trade website, by its id or built from the request */
+export async function tradeSearchLink(
+  league: string,
+  search: string | { query: unknown },
+): Promise<string> {
+  const site = getTradeSite();
+  const base = `${site}/search/poe2/${league}`;
+  if (typeof search === "string") return `${base}/${search}`;
+  // the old site takes the request in ?q=; pathofexile2.com ignores ?q= and
+  // reads the query from the id
+  return site.endsWith("/trade2")
+    ? `${base}?q=${JSON.stringify(search)}`
+    : `${base}/${await tradeSearchId(search.query)}`;
+}
 
 export interface Account {
   name: string;

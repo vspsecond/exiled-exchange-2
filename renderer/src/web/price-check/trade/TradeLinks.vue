@@ -50,7 +50,7 @@ const COPIED_MS = 1000;
 export default defineComponent({
   props: {
     getLink: {
-      type: Function as PropType<() => string>,
+      type: Function as PropType<() => string | Promise<string>>,
       required: true,
     },
     text: {
@@ -71,7 +71,7 @@ export default defineComponent({
       // right-click copies the link (upstream issue 451)
       async copy() {
         try {
-          await navigator.clipboard.writeText(props.getLink());
+          await navigator.clipboard.writeText(await props.getLink());
         } catch {
           // the browser refused: "Copied" stays away
           return;
@@ -85,8 +85,8 @@ export default defineComponent({
         const priceCheck = AppConfig("price-check") as PriceCheckWidget;
         return priceCheck.builtinBrowser;
       }),
-      open(isExternal: boolean) {
-        const link = props.getLink();
+      async open(isExternal: boolean) {
+        const link = await props.getLink();
         if (isExternal) {
           window.open(link);
         } else {

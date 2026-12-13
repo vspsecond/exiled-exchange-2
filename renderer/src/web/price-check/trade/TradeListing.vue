@@ -166,7 +166,7 @@ import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-trade";
-import { getTradeEndpoint } from "./common";
+import { tradeSearchLink } from "./common";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
@@ -245,9 +245,12 @@ export default defineComponent({
     });
 
     function makeTradeLink() {
-      return searchResult.value
-        ? `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}/${searchResult.value.id}`
-        : `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}?q=${JSON.stringify(createTradeRequest(props.filters, props.stats, props.item))}`;
+      return tradeSearchLink(
+        props.filters.trade.league,
+        searchResult.value
+          ? searchResult.value.id
+          : createTradeRequest(props.filters, props.stats, props.item),
+      );
     }
 
     // Shift Key Detection
@@ -308,8 +311,8 @@ export default defineComponent({
       }),
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
-      openTradeLink() {
-        showBrowser(makeTradeLink());
+      async openTradeLink() {
+        showBrowser(await makeTradeLink());
       },
       // Shift key state and methods
       isShiftPressed,
