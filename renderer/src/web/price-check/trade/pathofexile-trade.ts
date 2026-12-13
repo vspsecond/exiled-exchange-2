@@ -23,6 +23,7 @@ import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
   resolveFirstStatRef,
+  TRADE_STAT_BY_STAT_ID,
 } from "@/assets/data";
 import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
@@ -1244,7 +1245,10 @@ export function createTradeRequest(
         type: "count",
         value: { min: 1 },
         disabled: stat.disabled,
-        filters: stat.tradeId.map((id) => tradeIdToQuery(id, stat)),
+        filters: stat.tradeId
+          .map((id) => tradeIdToQuery(id, stat))
+          // Exile Lens: two ids can end up the same (see tradeIdToQuery)
+          .filter((q, i, all) => all.findIndex((o) => o.id === q.id) === i),
       });
     }
   }
@@ -1459,6 +1463,20 @@ function tradeIdToQuery(id: string, stat: StatFilter) {
   let tradeId = id;
   if (stat.option != null) {
     tradeId += `|${stat.option.value}`;
+    // Exile Lens: the trade site lacks some options in these categories
+    // (217 "Allocates #" notables have no fractured id; such a filter finds
+    // nothing): search those as explicit, which also matches fractured mods
+    const asExplicit = tradeId.replace(
+      /^(fractured|crafted|desecrated)\./,
+      "explicit.",
+    );
+    if (
+      asExplicit !== tradeId &&
+      !TRADE_STAT_BY_STAT_ID(tradeId) &&
+      TRADE_STAT_BY_STAT_ID(asExplicit)
+    ) {
+      tradeId = asExplicit;
+    }
   }
 
   // NOTE: poe1 overrides, leaving until any for poe2 are added
@@ -2126,4 +2144,5 @@ function buildMageBloodNotFilter(
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const __testExports = {
   parseFetchResult,
+  tradeIdToQuery,
 };
