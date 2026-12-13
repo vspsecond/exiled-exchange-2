@@ -196,7 +196,10 @@ export function tryParseTranslation(
       modType === ModifierType.AddedAugment ? ModifierType.Augment : modType;
     if (
       !found ||
-      ((!found.stat.trade.ids || !(realType in found.stat.trade.ids)) &&
+      // Exile Lens: a stat without trade ids (not on the trade site) is
+      // known but not searchable; parseStatsFromMod skips it like Parry
+      (found.stat.trade.ids != null &&
+        !(realType in found.stat.trade.ids) &&
         !found.stat.ref.startsWith(_$REF.GRANTS_SKILL))
     ) {
       if (backupParsedStat) {
