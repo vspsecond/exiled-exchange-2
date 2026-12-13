@@ -183,7 +183,7 @@ import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-bulk";
-import { getTradeEndpoint } from "./common";
+import { tradeSearchLink } from "./common";
 import { AppConfig } from "@/web/Config";
 import { ItemFilters } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
@@ -303,8 +303,11 @@ export default defineComponent({
             ? ["exalted"]
             : ["chaos"]);
       const httpPostBody = createTradeRequest(props.filters, props.item, have);
-      const httpGetQuery = { exchange: httpPostBody.query };
-      return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
+      return tradeSearchLink(
+        props.filters.trade.league,
+        httpPostBody,
+        "exchange",
+      );
     }
 
     const { t } = useI18nNs("trade_result");
@@ -324,11 +327,12 @@ export default defineComponent({
       },
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
-      openTradeLink() {
+      async openTradeLink() {
+        const link = await makeTradeLink(["mirror"]);
         if (widget.value.builtinBrowser && Host.isElectron) {
-          showBrowser(makeTradeLink(["mirror"]));
+          showBrowser(link);
         } else {
-          window.open(makeTradeLink(["mirror"]));
+          window.open(link);
         }
       },
     };

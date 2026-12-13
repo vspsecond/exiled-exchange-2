@@ -37,19 +37,25 @@ async function tradeSearchId(query: unknown): Promise<string> {
     .replace(/=+$/, "");
 }
 
-/** Link to a search on the trade website, by its id or built from the request */
+/**
+ * Link to a search (or a bulk exchange) on the trade website, by its id or
+ * built from the request
+ */
 export async function tradeSearchLink(
   league: string,
   search: string | { query: unknown },
+  kind: "search" | "exchange" = "search",
 ): Promise<string> {
   const site = getTradeSite();
-  const base = `${site}/search/poe2/${league}`;
+  const base = `${site}/${kind}/poe2/${league}`;
   if (typeof search === "string") return `${base}/${search}`;
-  // the old site takes the request in ?q=; pathofexile2.com ignores ?q= and
-  // reads the query from the id
-  return site.endsWith("/trade2")
-    ? `${base}?q=${JSON.stringify(search)}`
-    : `${base}/${await tradeSearchId(search.query)}`;
+  // the old site takes the request in ?q= (an exchange as { exchange: query });
+  // pathofexile2.com ignores ?q= and reads the query from the id
+  if (site.endsWith("/trade2")) {
+    const q = kind === "exchange" ? { exchange: search.query } : search;
+    return `${base}?q=${JSON.stringify(q)}`;
+  }
+  return `${base}/${await tradeSearchId(search.query)}`;
 }
 
 export interface Account {
