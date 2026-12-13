@@ -221,7 +221,10 @@ export function tryParseTranslation(
         continue;
       }
 
-      backupParsedStat = trySecondaryParseTranslation(combination.stat);
+      backupParsedStat = trySecondaryParseTranslation(
+        combination.stat,
+        realType,
+      );
       if (backupParsedStat) {
         backupParsedCombination = combination;
       }
@@ -361,9 +364,13 @@ export function getRollOrMinmaxAvg(values: number[]): number {
   }
 }
 
-function trySecondaryParseTranslation(stat: string): ParsedStat | undefined {
+function trySecondaryParseTranslation(
+  stat: string,
+  modType: ModifierType,
+): ParsedStat | undefined {
   const tradeStat = TRADE_STAT_BY_MATCH_STR(stat);
-  if (!tradeStat) return;
+  // the trade site may know this text only for another type of modifier
+  if (!tradeStat || !(modType in tradeStat)) return;
 
   // use naive stat
   const statLine: Stat = {

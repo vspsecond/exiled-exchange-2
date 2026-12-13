@@ -169,6 +169,22 @@ describe("tryParseTranslation", () => {
     expect(data.TRADE_STAT_BY_MATCH_STR).toHaveBeenCalled();
   });
 
+  it("should skip a trade stat the site lists only for another modifier type", () => {
+    // without a trade id for the item's line the whole price check failed
+    vi.mocked(data.STAT_BY_MATCH_STR_V2).mockReturnValue(undefined);
+    vi.mocked(data.TRADE_STAT_BY_MATCH_STR).mockReturnValue({
+      explicit: ["explicit.stat_1509134228"],
+    });
+
+    const result = __testExports.tryParseTranslation(
+      { string: "180(170-190)% increased Physical Damage", unscalable: false },
+      ModifierType.Desecrated,
+      {},
+    );
+
+    expect(result).toBeUndefined();
+  });
+
   it("should parse roll from stat, when by match str", () => {
     vi.mocked(data.STAT_BY_MATCH_STR_V2).mockImplementation((name) => {
       if (!name.startsWith("#")) return;
