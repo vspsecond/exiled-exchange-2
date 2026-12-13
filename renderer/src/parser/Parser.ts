@@ -1869,7 +1869,10 @@ export function parseStatsFromMod(
     if (
       parsedStat?.stat.ref === "Grants Skill: Parry" ||
       parsedStat?.stat.ref === "Grants Skill: Raise Shield" ||
-      parsedStat?.stat.ref === "Grants Skill: Spear Throw"
+      parsedStat?.stat.ref === "Grants Skill: Spear Throw" ||
+      // Exile Lens: any other granted skill the trade site has no id for
+      // (such as a new league's unique skills): known, but not a filter
+      (parsedStat != null && parsedStat.stat.trade.ids == null)
     ) {
       stat = statIterator.next(true);
       continue;
