@@ -61,6 +61,8 @@ export interface PriceCheckWidget extends Widget {
   // listed period a search starts from; missing = any time
   defaultListed?: string | null;
   initialDelay: number;
+  // Exile Lens: reads the Expedition Runeshape Tome on screen; null = off
+  expeditionKey: string | null;
   savedAugments: {
     [key: string]: Array<string | null>;
   };

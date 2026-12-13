@@ -253,6 +253,9 @@ function upgradeConfig(_config: Config): Config {
   if (priceCheck.defaultCurrency === undefined) {
     priceCheck.defaultCurrency = null;
   }
+  if (priceCheck.expeditionKey === undefined) {
+    priceCheck.expeditionKey = null;
+  }
 
   for (const widget of config.widgets) {
     if (widget.wmType === "stash-search") {
@@ -280,6 +283,12 @@ function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: priceCheck.hotkeyLocked,
       action: { type: "copy-item", target: "price-check", focusOverlay: true },
+    });
+  }
+  if (priceCheck.expeditionKey && Host.isExileLens) {
+    actions.push({
+      shortcut: priceCheck.expeditionKey,
+      action: { type: "ocr-text", target: "expedition" },
     });
   }
   actions.push({

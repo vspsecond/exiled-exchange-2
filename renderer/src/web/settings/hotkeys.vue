@@ -38,6 +38,7 @@ import {
   findWidget,
 } from "./utils";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
+import { Host } from "@/web/background/IPC";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
@@ -69,6 +70,15 @@ const hotkeys = computed<HotkeySchema[]>(() => {
           translationKey: "price_check.hotkey_locked",
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
         },
+        // Exile Lens: the core reads the Runeshape Tome from the screen
+        ...(Host.isExileLens
+          ? [
+              {
+                translationKey: "price_check.hotkey_expedition",
+                config: _configModelValue(priceCheckWidget, "expeditionKey"),
+              },
+            ]
+          : []),
       ],
     },
     {

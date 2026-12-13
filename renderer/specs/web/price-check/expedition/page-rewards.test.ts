@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { init } from "@/assets/data";
+import {
+  readPageRewards,
+  rewardPriceQuery,
+  TextLine,
+} from "@/web/price-check/expedition/page-rewards";
+import { setupTests } from "@specs/vitest.setup";
+
+const line = (text: string, x: number, y: number, width: number): TextLine => ({
+  text,
+  x,
+  y,
+  width,
+  height: 20,
+});
+
+// Windows OCR of a Runeshape Tome page (1.0), rows end at x = 715
+const TOME = [
+  line("Runeshape Combimt10M _", 276, 118, 319),
+  line("6x Blacksmith's Whetstone", 411, 175, 304),
+  line("6x Arcanist's Etcher", 492, 238, 223),
+  line("6x Armourer's Scrap", 488, 301, 226),
+  line("4x Blacksmith's Whetstone", 411, 364, 303),
+  line("4x Arcanist's Etcher", 493, 427, 222),
+  line("4x Armourer's Scrap", 489, 490, 225),
+];
+
+describe("Runeshape Tome rewards read from the screen", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("takes the page's rows and ignores other text on screen", () => {
+    const rewards = readPageRewards(
+      [
+        line("Exalted Orb", 1500, 640, 120), // a label on the ground
+        line("You have joined global chat channel 820", 20, 900, 400),
+        ...TOME,
+      ],
+      { x: 600, y: 300 },
+    );
+    expect(rewards.map((r) => [r.count, r.item?.refName])).toEqual([
+      [6, "Blacksmith's Whetstone"],
+      [6, "Arcanist's Etcher"],
+      [6, "Armourer's Scrap"],
+      [4, "Blacksmith's Whetstone"],
+      [4, "Arcanist's Etcher"],
+      [4, "Armourer's Scrap"],
+    ]);
+  });
+
+  it("forgives small OCR mistakes and keeps rows it cannot price", () => {
+    const rewards = readPageRewards([
+      line("6x Blacksmlth's Whetstone", 411, 175, 304),
+      line("Uncut Skill Gem (Level 12)", 451, 238, 264),
+      line("5x Random Currency", 520, 301, 195),
+    ]);
+    expect(rewards.map((r) => [r.count, r.item?.refName])).toEqual([
+      [6, "Blacksmith's Whetstone"],
+      [1, "Uncut Skill Gem (Level 12)"],
+      [5, undefined],
+    ]);
+    expect(rewardPriceQuery(rewards[1])).toEqual({
+      ns: "ITEM",
+      name: "Uncut Skill Gem (Level 12)",
+      variant: undefined,
+    });
+  });
+});

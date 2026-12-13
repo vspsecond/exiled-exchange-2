@@ -20,6 +20,10 @@ export interface ShortcutAction {
         target: string;
       }
     | {
+        type: "ocr-text";
+        target: "expedition";
+      }
+    | {
         type: "trigger-event";
         target: string;
       }
@@ -61,6 +65,7 @@ export type IpcEvent =
   | IpcHostConfig
   | IpcWidgetAction
   | IpcItemText
+  | IpcOcrText
   | IpcConfigChanged
   | IpcUserAction
   | IpcOpenBrowser;
@@ -156,6 +161,30 @@ type IpcItemText = Event<
     item?: unknown;
     position: { x: number; y: number };
     focusOverlay: boolean;
+  }
+>;
+
+// Exile Lens: the game window's text, read on the key press (upstream's
+// event, plus where each line is and whether reading failed)
+type IpcOcrText = Event<
+  "MAIN->CLIENT::ocr-text",
+  {
+    target: string;
+    pressTime: number;
+    ocrTime: number;
+    paragraphs: string[];
+    lines?: Array<{
+      text: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }>;
+    width?: number;
+    height?: number;
+    cursor?: { x: number; y: number };
+    position?: { x: number; y: number };
+    error?: "no-language" | "capture" | "recognize";
   }
 >;
 

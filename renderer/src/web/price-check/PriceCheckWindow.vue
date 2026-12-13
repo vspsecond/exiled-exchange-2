@@ -92,6 +92,7 @@
             :advanced-check="advancedCheck"
           />
         </template>
+        <expedition-rewards v-else-if="ocrPage" :page="ocrPage" />
         <div
           v-if="isBrowserShown"
           class="border-t border-el-border px-4 py-2 truncate text-gray-400"
@@ -165,6 +166,8 @@ import {
 } from "../overlay/interfaces";
 import { loadUltraLateItems } from "@/assets/data";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
+import ExpeditionRewards from "./expedition/ExpeditionRewards.vue";
+import type { IpcEventPayload } from "@ipc/types";
 
 type ParseError = {
   name: string;
@@ -209,6 +212,7 @@ export default defineComponent({
         defaultCurrency: null,
         listingType: "securable",
         savedAugments: {},
+        expeditionKey: null,
       };
     },
   } satisfies WidgetSpec,
@@ -224,6 +228,7 @@ export default defineComponent({
     UiErrorBox,
     UiPopover,
     ReloadTradeData,
+    ExpeditionRewards,
   },
   props: {
     config: {
@@ -259,10 +264,24 @@ export default defineComponent({
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
+    // Exile Lens: a page read from the screen (Expedition Runeshape Tome)
+    const ocrPage =
+      shallowRef<IpcEventPayload<"MAIN->CLIENT::ocr-text"> | null>(null);
+
+    MainProcess.onEvent("MAIN->CLIENT::ocr-text", (e) => {
+      if (e.target !== "expedition") return;
+      closeBrowser();
+      wm.show(props.config.wmId);
+      if (e.position) checkPosition.value = e.position;
+      item.value = null;
+      ocrPage.value = e;
+      queuePricesFetch();
+    });
 
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
       if (e.target !== "price-check") return;
       performance.mark("price-check-event");
+      ocrPage.value = null;
 
       if (Host.isElectron && !e.focusOverlay) {
         // everything in CSS pixels
@@ -448,6 +467,7 @@ export default defineComponent({
       showCheckPos,
       checkPosition,
       item,
+      ocrPage,
       advancedCheck,
       handleIdentification,
       overlayKey,

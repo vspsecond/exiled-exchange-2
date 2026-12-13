@@ -480,7 +480,8 @@
     "saved_augments": "Saved Augments, X to remove",
     "forget_stat_values": "Forget remembered stat values ({0})",
     "select_rules_hint": "Right-click a stat in the price check to always select it, right-click again to never select it, and once more to remove the rule.",
-    "forget_select_rules": "Remove stat rules ({0})"
+    "forget_select_rules": "Remove stat rules ({0})",
+    "hotkey_expedition": "Expedition: price the Runeshape Tome on screen"
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",
@@ -556,5 +557,15 @@
     "save_hint": "Remember these runes for items of this type whose sockets are all empty",
     "confirm": "Confirm",
     "clear": "Clear Saved"
+  },
+  "expedition": {
+    "title": "Runeshape Tome",
+    "source": "read from the screen, prices from poe.ninja",
+    "best": "best",
+    "none": "No rewards found on the screen. Open the Runeshape Tome page in the game and press the key again.",
+    "read_failed": "Could not read the screen",
+    "error_no_language": "Windows has no text recognition for the game's language. Add that language in Windows Settings > Time & language > Language & region, with its \"Optical character recognition\" feature, then press the key again.",
+    "error_capture": "The game window could not be copied. Play in windowed fullscreen, then press the key again.",
+    "error_recognize": "Windows could not read the text of the game window. Press the key again."
   }
 }
