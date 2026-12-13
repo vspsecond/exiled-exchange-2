@@ -152,7 +152,7 @@ export function createFilters(
       filters.searchExact = {
         name: item.info.name,
         nameTrade: t(opts, item.info),
-        baseTypeTrade: t(opts, ITEM_BY_REF("ITEM", item.info.unique.base)![0]),
+        baseTypeTrade: uniqueBaseTrade(opts, item.info.unique.base),
       };
     } else {
       filters.searchExact = {
@@ -209,7 +209,7 @@ export function createFilters(
     filters.searchExact = {
       name: item.info.name,
       nameTrade: t(opts, item.info),
-      baseTypeTrade: t(opts, ITEM_BY_REF("ITEM", item.info.unique.base)![0]),
+      baseTypeTrade: uniqueBaseTrade(opts, item.info.unique.base),
     };
   } else {
     filters.searchExact = {
@@ -706,6 +706,12 @@ export function ascendancyPointsByAreaLevel(
 
 function t(opts: CreateOptions, info: BaseType) {
   return opts.useEn ? info.refName : info.name;
+}
+
+// the base of a new unique may not be in the data yet: search by its name
+function uniqueBaseTrade(opts: CreateOptions, base: string) {
+  const info = ITEM_BY_REF("ITEM", base)?.[0];
+  return info ? t(opts, info) : base;
 }
 
 export function floorToBracket(value: number, brackets: readonly number[]) {

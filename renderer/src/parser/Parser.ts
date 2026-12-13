@@ -361,10 +361,11 @@ function findInDatabase(item: ParserState) {
     if (item.info.craftable) {
       item.category = item.info.craftable.category;
     } else if (item.info.unique) {
+      // the base of a new unique may not be in the data yet
       item.category = ITEM_BY_REF(
         "ITEM",
         item.info.unique.base,
-      )![0].craftable!.category;
+      )?.[0]?.craftable?.category;
     }
   }
 }
@@ -1962,7 +1963,7 @@ function calcBasePercentile(item: ParsedItem) {
   performance.mark("calcBasePercentile");
   // use ref since we have ref from unique.base
   const info = item.info.unique
-    ? ITEM_BY_REF("ITEM", item.info.unique.base)![0].armour
+    ? ITEM_BY_REF("ITEM", item.info.unique.base)?.[0]?.armour
     : item.info.armour;
   if (!info) return;
 
