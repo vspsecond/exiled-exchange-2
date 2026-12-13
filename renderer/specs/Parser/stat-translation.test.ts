@@ -366,3 +366,51 @@ describe("tryParseTranslation", () => {
     expect(data.TRADE_STAT_BY_MATCH_STR).toHaveBeenCalledOnce();
   });
 });
+
+describe("stats that keep the plus in their text", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("finds them in our stats", () => {
+    const limit = {
+      ref: "Skills have +# to Limit",
+      better: 1,
+      matchers: [{ string: "Skills have +# to Limit" }],
+      trade: { ids: { explicit: ["explicit.stat_2942704390"] } },
+    } as data.Stat;
+    vi.mocked(data.STAT_BY_MATCH_STR_V2).mockImplementation((name) =>
+      name === "Skills have +# to Limit" ? limit : undefined,
+    );
+    vi.mocked(data.TRADE_STAT_BY_MATCH_STR).mockReturnValue(undefined);
+
+    const result = __testExports.tryParseTranslation(
+      { string: "Skills have +1 to Limit", unscalable: false },
+      ModifierType.Explicit,
+      {},
+    );
+
+    expect(result?.stat).toBe(limit);
+    expect(result?.roll?.value).toBe(1);
+  });
+
+  it("finds them in the trade site's stats", () => {
+    vi.mocked(data.STAT_BY_MATCH_STR_V2).mockReturnValue(undefined);
+    vi.mocked(data.TRADE_STAT_BY_MATCH_STR).mockImplementation((name) =>
+      name === "Mark Skills have +# to Limit"
+        ? { implicit: ["implicit.stat_1453687670"] }
+        : undefined,
+    );
+
+    const result = __testExports.tryParseTranslation(
+      { string: "Mark Skills have +1 to Limit", unscalable: false },
+      ModifierType.Implicit,
+      {},
+    );
+
+    expect(result?.stat.trade.ids.implicit).toEqual([
+      "implicit.stat_1453687670",
+    ]);
+    expect(result?.roll?.value).toBe(1);
+  });
+});

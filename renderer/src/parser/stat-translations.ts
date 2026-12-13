@@ -165,6 +165,21 @@ function* _statPlaceholderGenerator(stat: string) {
     }
   }
 
+  // Exile Lens: some stats keep the plus in their text ("Skills have +# to
+  // Limit", "Mark Skills have +# to Limit"); the placeholders above drop it
+  if (matches.some((m) => m.rollStr.startsWith("+"))) {
+    let idx = -1;
+    yield {
+      stat: withPlaceholders.replace(/#/gm, () => {
+        idx += 1;
+        return matches[idx]?.rollStr.startsWith("+") ? "+#" : "#";
+      }),
+      values: matches as Array<
+        Pick<(typeof matches)[number], "roll" | "bounds" | "decimal">
+      >,
+    };
+  }
+
   // fallback to exact stat text, without any placeholders
   // N # -> max 0 #
   yield { stat, values: [] };
