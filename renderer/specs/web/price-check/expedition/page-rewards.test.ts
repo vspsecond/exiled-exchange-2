@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import {
+  PageReward,
   readPageRewards,
   rewardPriceQuery,
   TextLine,
 } from "@/web/price-check/expedition/page-rewards";
 import { setupTests } from "@specs/vitest.setup";
 
-const line = (text: string, x: number, y: number, width: number): TextLine => ({
-  text,
-  x,
-  y,
-  width,
-  height: 20,
-});
+const line = (
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  height = 20,
+): TextLine => ({ text, x, y, width, height });
 
 // Windows OCR of a Runeshape Tome page (1.0), rows end at x = 715
 const TOME = [
@@ -118,6 +119,83 @@ describe("Runeshape Tome rewards read from the screen", () => {
       [6, "Blacksmith's Whetstone"],
       [1, "Protective Alloy"],
       [1, "Chaos Orb"],
+    ]);
+  });
+
+  it("prices a row under the cursor only for what it clearly shows", () => {
+    // Windows OCR with the game's cursor (a disc four text heights wide)
+    // over the page: the letters under it are lost or misread
+    const show = (rewards: PageReward[]) =>
+      rewards.map((r) =>
+        r.unread
+          ? "unread"
+          : `${r.countHidden ? "?" : r.count}x ${r.item?.refName}`,
+      );
+    const chaos = line("IX Perfect Chaos Orb", 465, 218, 230);
+
+    // over "1x Perfect": not an Exalted Orb
+    const exalted = readPageRewards(
+      [chaos, line("Exalted Orb", 568, 326, 127)],
+      {
+        x: 520,
+        y: 328,
+      },
+    );
+    expect(show(exalted)).toEqual(["1x Perfect Chaos Orb", "unread"]);
+
+    // a little more to the left: enough of the name, but not the count
+    const perfect = readPageRewards(
+      [
+        chaos,
+        line("pr fe", 482, 326, 53),
+        line("t Exalted Orb", 549, 326, 146),
+      ],
+      { x: 506, y: 340 },
+    );
+    expect(show(perfect)).toEqual([
+      "1x Perfect Chaos Orb",
+      "?x Perfect Exalted Orb",
+    ]);
+
+    // over the "6" of "6x Arcanist's Etcher": not one Etcher
+    const etcher = readPageRewards(
+      TOME.map((l) =>
+        l.y === 238 ? line("x Arcanist's Etcher", 505, 238, 210) : l,
+      ),
+      { x: 462, y: 240 },
+    );
+    expect(show(etcher)).toEqual([
+      "6x Blacksmith's Whetstone",
+      "?x Arcanist's Etcher",
+      "6x Armourer's Scrap",
+      "4x Blacksmith's Whetstone",
+      "4x Arcanist's Etcher",
+      "4x Armourer's Scrap",
+    ]);
+
+    // over "wered by" of "Skill: Powered by Verisium": not the gem Verisium
+    const gems = readPageRewards(
+      [
+        line("Verisium Pile", 475, 144, 147),
+        line("Support: Scouring Flame", 348, 207, 274, 26),
+        line("Support: Runeforged Blades", 313, 270, 309, 26),
+        line("Skill: Verisium Manifestations", 285, 333, 337),
+        line("Skill: Po", 322, 396, 88),
+        line("Verisium", 523, 397, 99, 19),
+        line("Skill: Remnants of Kalguur", 323, 459, 300, 26),
+        line("Skill: Grim Pillars", 430, 522, 192),
+        line("Skill: Bitter Dead", 436, 585, 188),
+      ],
+      { x: 472, y: 401 },
+    );
+    expect(show(gems)).toEqual([
+      "1x Scouring Flame",
+      "1x Runeforged Blades",
+      "1x Verisium Manifestations",
+      "unread",
+      "1x Remnants of Kalguur",
+      "1x Grim Pillars",
+      "1x Bitter Dead",
     ]);
   });
 });

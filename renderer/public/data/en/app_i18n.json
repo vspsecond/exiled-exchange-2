@@ -561,7 +561,9 @@
   "expedition": {
     "best": "best",
     "no_price": "no price",
-    "none": "No rewards found on the screen. Open the Runeshape Tome page in the game and press the key again.",
+    "each": "each",
+    "cursor": "move the cursor away",
+    "none": "No rewards found on the screen. Open the Runeshape Tome page in the game, move the cursor off its text and press the key again.",
     "read_failed": "Could not read the screen",
     "error_no_language": "Windows has no text recognition for the game's language. Add that language in Windows Settings > Time & language > Language & region, with its \"Optical character recognition\" feature, then press the key again.",
     "error_capture": "The game window could not be copied. Play in windowed fullscreen, then press the key again.",

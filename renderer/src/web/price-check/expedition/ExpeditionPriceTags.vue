@@ -15,7 +15,10 @@
         fraction
       />
       <span v-else class="px-1 text-gray-500">{{
-        tag.pending ? "…" : t(":no_price")
+        tag.unread ? t(":cursor") : tag.pending ? "…" : t(":no_price")
+      }}</span>
+      <span v-if="tag.total && tag.each" class="text-gray-400">{{
+        t(":each")
       }}</span>
       <span v-if="tag.best" class="el-chip el-chip-accent">{{
         t(":best")
@@ -34,7 +37,9 @@
 // Exile Lens: the value of each Runeshape Tome reward right after its row
 // on the page the core read from the screen, without a window: the game
 // keeps focus, Esc hides them. The overlay covers the game window the text
-// was read from, so the rows' pixels map to the overlay by its size.
+// was read from, so the rows' pixels map to the overlay by its size. Where
+// the game's cursor hid a row, its tag says so; where it hid only the
+// count, the tag gives the price of one.
 import { computed } from "vue";
 import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
@@ -73,7 +78,7 @@ const tags = computed(() => {
   // the prices may still be loading: shown once they arrive
   const pending = initialLoading();
   const tags = rewards.value.map((reward) => {
-    const query = rewardPriceQuery(reward);
+    const query = reward.unread ? undefined : rewardPriceQuery(reward);
     const unit = query ? findPriceByQuery(query)?.primaryValue : undefined;
     const totalDiv = unit != null ? unit * reward.count : undefined;
     const { x, y, width, height } = reward.line;
@@ -92,11 +97,15 @@ const tags = computed(() => {
       totalDiv,
       total: totalDiv != null ? autoCurrency(totalDiv) : undefined,
       pending,
+      unread: Boolean(reward.unread),
+      each: Boolean(reward.countHidden),
       best: false,
     };
   });
+  // the best only when the cursor hid nothing on the page
+  const hidden = tags.some((tag) => tag.unread || tag.each);
   const priced = tags.filter((tag) => tag.totalDiv != null);
-  if (priced.length > 1) {
+  if (priced.length > 1 && !hidden) {
     priced.reduce((a, b) => (b.totalDiv! > a.totalDiv! ? b : a)).best = true;
   }
   return tags;
