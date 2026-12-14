@@ -46,8 +46,8 @@
 // says so; where it hid only the count, the tag gives the price of one. The
 // core reads the picture a few ways at once (readPage): a row any of them
 // read gets its tag, where the text was read, also when Windows read the
-// picture askew. A reward without a price gets a joke in its place, in
-// grey italics so it never passes for a price.
+// picture askew. A reward without a price gets a joke that suits the item
+// in its place (jokes.ts), in grey italics so it never passes for a price.
 import { computed, shallowRef, watch } from "vue";
 import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
@@ -55,6 +55,7 @@ import { usePoeninja } from "@/web/background/Prices";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { readPage, rewardPriceQuery } from "./page-rewards";
 import { loadTomeBook, type TomeBook } from "./tome-book";
+import { JOKE_KINDS, jokeKind, shuffled, type JokeKind } from "./jokes";
 
 const props = defineProps<{
   page: IpcEventPayload<"MAIN->CLIENT::ocr-text">;
@@ -87,25 +88,21 @@ loadTomeBook().then((loaded) => {
   book.value = loaded;
 });
 
-// the jokes in a new order for every page read, so the rows of a page get
-// different ones that stay while the prices load
-const jokes = shallowRef<string[]>([]);
+// the jokes of each kind in a new order for every page read, so the rows of
+// a page get different ones that stay while the prices load
+const jokes = shallowRef<Partial<Record<JokeKind, string[]>>>({});
 watch(
   () => props.page,
   () => {
-    jokes.value = shuffled(t(":jokes").split("\n").filter(Boolean));
+    jokes.value = Object.fromEntries(
+      JOKE_KINDS.map((kind) => [
+        kind,
+        shuffled(t(`:jokes.${kind}`).split("\n").filter(Boolean)),
+      ]),
+    );
   },
   { immediate: true },
 );
-
-function shuffled<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 const rewards = computed(() =>
   readPage(
@@ -118,14 +115,20 @@ const rewards = computed(() =>
 const tags = computed(() => {
   // the prices may still be loading: shown once they arrive
   const pending = initialLoading();
-  const tags = rewards.value.map((reward, idx) => {
+  // how many jokes of each kind the rows above took
+  const told = new Map<JokeKind, number>();
+  const tags = rewards.value.map((reward) => {
     const query = reward.unread ? undefined : rewardPriceQuery(reward);
     const unit = query ? findPriceByQuery(query)?.primaryValue : undefined;
     const totalDiv = unit != null ? unit * reward.count : undefined;
-    const joke =
-      totalDiv == null && !pending && !reward.unread && jokes.value.length
-        ? jokes.value[idx % jokes.value.length]
-        : undefined;
+    let joke: string | undefined;
+    if (totalDiv == null && !pending && !reward.unread) {
+      const kind = jokeKind(reward);
+      const list = jokes.value[kind] ?? [];
+      const n = told.get(kind) ?? 0;
+      told.set(kind, n + 1);
+      joke = list.length ? list[n % list.length] : undefined;
+    }
     const widest = joke
       ? Math.max(MAX_TAG_WIDTH, joke.length * JOKE_CHAR_WIDTH)
       : MAX_TAG_WIDTH;

@@ -561,7 +561,15 @@
   "expedition": {
     "best": "best",
     "no_price": "no price",
-    "jokes": "Headhunter for 5 random currency + 5 ex\nsuper rare Headhunter belt, no scam\n1 Mirror of Kalandra, trust me bro\n3 chaos and a hug\npriceless\na handful of Transmutes\nyour soul + 2 ex\nonly GGG knows\nworth more than your stash\n1 Scroll of Wisdom, open to offers\nlowballers offer 1 alch\nthe trade site doesn't know either\nprice: good vibes\nexchange rate: eyeballed\nHeadhunter (pre-nerf)\n3 divines in a parallel league\nvendor it and go to bed\nWTT for Headhunter, urgent\n2 ex and a compliment\nprice on request, DM me\nfree to a good home\n5 random currency, honest",
+    "jokes": {
+      "belt": "Headhunter, surely\nHeadhunter (or a Leather Belt)\nsuper rare Headhunter, no scam\na Headhunter? keep dreaming\nHeadhunter: sell your stash first\n50% Headhunter, 50% vendor",
+      "unique": "Mirror-tier, trust me bro\na chase unique or vendor trash\nSchrödinger's unique\npriceless until identified\na Mirror or a Scroll of Wisdom\nworth more than your stash",
+      "currency": "5 random currency\na handful of Transmutes\n3 chaos and a hug\npocket change\nthe vendor pays more\n1 Scroll of Wisdom, open to offers\nlowballers offer 1 alch",
+      "rune": "glows nicely, sells poorly\nfits a socket, not a budget\na rune for the soul\nprice: 1 empty socket\nonly the runesmith knows\nrare as a free socket",
+      "gem": "level it first\nuncut and unloved\nfree with a Gemcutter's Prism\nsocket it, then decide\nshiny, sharp, unpriced",
+      "alloy": "a lump of Verisium\nheavy metal, light price\nask the blacksmith\nforge first, price later",
+      "other": "only GGG knows\nthe trade site doesn't know either\nprice: good vibes\nexchange rate: eyeballed\nprice on request, DM me\nfree to a good home"
+    },
     "each": "each",
     "cursor": "move the cursor away",
     "none": "No rewards found on the screen. Open the Runeshape Tome page in the game, move the cursor off its text and press the key again.",
