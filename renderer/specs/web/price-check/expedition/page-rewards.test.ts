@@ -68,4 +68,24 @@ describe("Runeshape Tome rewards read from the screen", () => {
       variant: undefined,
     });
   });
+
+  it("reads a count of one the OCR took for a letter", () => {
+    // Windows OCR of a page with "1x" rows; the cursor hid "Orb of Alchemy"
+    const rewards = readPageRewards([
+      line("IX Crackling Flux", 527, 268, 188),
+      line("IX Blazing Flux", 552, 376, 163),
+      line("lx Chilling Flux", 547, 484, 168),
+      line("rt Df", 558, 542, 54),
+      line("Ichemy", 635, 542, 79),
+      line("2x Runic Alloy", 557, 605, 157),
+      line("3x Artificer's Orb", 527, 668, 187),
+    ]);
+    expect(rewards.map((r) => [r.count, r.item?.refName])).toEqual([
+      [1, "Crackling Flux"],
+      [1, "Blazing Flux"],
+      [1, "Chilling Flux"],
+      [2, "Runic Alloy"],
+      [3, "Artificer's Orb"],
+    ]);
+  });
 });

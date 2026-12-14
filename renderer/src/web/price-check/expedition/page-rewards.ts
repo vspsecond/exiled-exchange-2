@@ -35,6 +35,8 @@ const NAMESPACES: Namespace[] = ["ITEM", "GEM", "UNIQUE"];
 // "6x Name", "6 x Name", "6× Name" (and a Cyrillic "х"), or "Name x6"
 const COUNT_FIRST = /^(\d{1,4})\s*[xX×хХ]\s*(\S.*)$/u;
 const COUNT_LAST = /^(\S.*?)\s*[xX×хХ]\s*(\d{1,4})$/u;
+// the OCR takes the "1" of "1x" for a letter: "IX Crackling Flux", "lx ..."
+const COUNT_ONE_AS_LETTER = /^([Il|i!Іі]{1,2})\s*[xX×хХ]\s+(\S.*)$/u;
 // a number in brackets at the end: "(Level 12)", "(Уровень 12)"
 const LEVEL = /^(.*\S)\s*\(\D*?(\d{1,2})\D*\)$/u;
 
@@ -146,6 +148,22 @@ export function findRewardItem(
   }
 }
 
+function readRow(text: string): Omit<PageReward, "line"> | undefined {
+  const row = parseRow(text);
+  if (!row) return;
+  const found = findRewardItem(row.name);
+  if (found || row.counted) {
+    return { count: row.count, name: row.name, ...found };
+  }
+  // "IX Crackling Flux": a count of one only before an item's name
+  const one = COUNT_ONE_AS_LETTER.exec(normalizeName(text));
+  const named = one ? findRewardItem(one[2]) : undefined;
+  if (one && named) {
+    return { count: Number("1".repeat(one[1].length)), name: one[2], ...named };
+  }
+  // plain text that names no item is not a reward
+}
+
 /**
  * The page's reward rows among all text read from the game window. The
  * rows of a page end at the same right edge (right-aligned) while other
@@ -158,18 +176,8 @@ export function readPageRewards(
 ): PageReward[] {
   const rows: PageReward[] = [];
   for (const line of lines) {
-    const row = parseRow(line.text);
-    if (!row) continue;
-    const found = findRewardItem(row.name);
-    // plain text that names no item is not a reward
-    if (!found && !row.counted) continue;
-    rows.push({
-      count: row.count,
-      name: row.name,
-      item: found?.item,
-      level: found?.level,
-      line,
-    });
+    const row = readRow(line.text);
+    if (row) rows.push({ ...row, line });
   }
 
   const columns: PageReward[][] = [];
