@@ -334,3 +334,95 @@ describe("Runeshape Tome rewards read from the screen", () => {
     expect(show(exalted)).toEqual(["1x Perfect Chaos Orb", "unread"]);
   });
 });
+
+describe("Runeshape Tome rewards in Russian", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("ru");
+  });
+
+  const show = (rewards: PageReward[]) =>
+    rewards.map((r) =>
+      r.unread
+        ? "unread"
+        : `${r.countHidden ? "?" : r.count}x ${r.item?.refName}${r.level != null ? ` L${r.level}` : ""}`,
+    );
+
+  // Windows OCR of a page of runes in the Russian game, rows end at x = 714
+  const RUNES = [
+    line("Большая руна шторма (1)", 437, 220, 277, 22),
+    line("Большая руна пустыни (1)", 429, 283, 285, 22),
+    line("Большая руна железа (1)", 445, 346, 269, 22),
+    line("Большая руна ледника (1)", 430, 407, 283, 22),
+    line("Руна шторма (1)", 539, 472, 175, 22),
+    line("Руна пустыни (1)", 530, 535, 183, 22),
+  ];
+
+  it("reads the count after the name, also when the OCR misreads it", () => {
+    const rewards = readPageRewards([
+      line("Точильный камень (б)", 439, 175, 275, 24),
+      line("Резец чародея (6)", 502, 238, 212, 25),
+      line("Деталь доспеха (6 ]", 487, 301, 226, 23),
+      line("Точильный камень (4)", 439, 364, 274, 24),
+      line("Резец чародея (4)", 502, 427, 212, 25),
+      line("Деталь доспеха О)", 487, 490, 226, 24),
+    ]);
+    expect(show(rewards)).toEqual([
+      "6x Blacksmith's Whetstone",
+      "6x Arcanist's Etcher",
+      "6x Armourer's Scrap",
+      "4x Blacksmith's Whetstone",
+      "4x Arcanist's Etcher",
+      // "О)" is surely a count, not surely of one
+      "?x Armourer's Scrap",
+    ]);
+  });
+
+  it("takes a row that lost its start only as its list allows", async () => {
+    // "Большая" lost: "руна шторма (1)" is a cheaper rune's name
+    const lost = [
+      line("руна шторма (1)", 546, 220, 168, 22),
+      ...RUNES.slice(1),
+    ];
+    expect(show(readPageRewards(lost))).toEqual([
+      "1x Greater Desert Rune",
+      "1x Greater Iron Rune",
+      "1x Greater Glacial Rune",
+      "1x Storm Rune",
+      "1x Desert Rune",
+    ]);
+    const book = await loadTomeBook();
+    expect(show(readPageRewards(lost, undefined, book))[0]).toBe(
+      "1x Greater Storm Rune",
+    );
+  });
+
+  it("reads rows under the cursor in Russian", async () => {
+    const book = await loadTomeBook();
+    // a colon read under the cursor is no label ("Skill: ")
+    const colon = RUNES.map((l) =>
+      l.y === 407 ? line("Бол ш: р а ледника (1)", 430, 407, 284, 22) : l,
+    );
+    expect(show(readPageRewards(colon, { x: 514, y: 420 }, book))[3]).toBe(
+      "1x Greater Glacial Rune",
+    );
+    // "Бол" lost just past the disc: not the shorter "Малая руна шторма"
+    const start = RUNES.map((l) =>
+      l.y === 220 ? line("ьш я р а шторма (1)", 478, 220, 236, 22) : l,
+    );
+    expect(show(readPageRewards(start, { x: 515, y: 233 }, book))[0]).toBe(
+      "1x Greater Storm Rune",
+    );
+    // the frame read after the next row ("(1) (") keeps that row
+    const orbs = [
+      line("Сове", 343, 219, 56, 18),
+      line("е -на", 438, 224, 55, 13),
+      line("сфера хаоса (1)", 515, 217, 179, 26),
+      line("Совершенная сфера возвышения (1) (", 255, 325, 478, 26),
+    ];
+    expect(show(readPageRewards(orbs, { x: 455, y: 232 }, book))).toEqual([
+      "1x Perfect Chaos Orb",
+      "1x Perfect Exalted Orb",
+    ]);
+  });
+});
