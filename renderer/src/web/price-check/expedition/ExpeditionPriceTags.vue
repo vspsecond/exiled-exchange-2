@@ -14,6 +14,9 @@
         :show-arrow="false"
         fraction
       />
+      <span v-else-if="tag.joke" class="px-1 italic text-gray-400">{{
+        tag.joke
+      }}</span>
       <span v-else class="px-1 text-gray-500">{{
         tag.unread ? t(":cursor") : tag.pending ? "…" : t(":no_price")
       }}</span>
@@ -43,8 +46,9 @@
 // says so; where it hid only the count, the tag gives the price of one. The
 // core reads the picture a few ways at once (readPage): a row any of them
 // read gets its tag, where the text was read, also when Windows read the
-// picture askew.
-import { computed, shallowRef } from "vue";
+// picture askew. A reward without a price gets a joke in its place, in
+// grey italics so it never passes for a price.
+import { computed, shallowRef, watch } from "vue";
 import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
 import { usePoeninja } from "@/web/background/Prices";
@@ -56,9 +60,11 @@ const props = defineProps<{
   page: IpcEventPayload<"MAIN->CLIENT::ocr-text">;
 }>();
 
-// between a row's text and its tag, and a tag's widest
+// between a row's text and its tag, a tag's widest, and the width of a
+// character of a joke
 const GAP = 8;
 const MAX_TAG_WIDTH = 200;
+const JOKE_CHAR_WIDTH = 9;
 // between the cursor and a message
 const CURSOR_GAP = 24;
 
@@ -81,6 +87,26 @@ loadTomeBook().then((loaded) => {
   book.value = loaded;
 });
 
+// the jokes in a new order for every page read, so the rows of a page get
+// different ones that stay while the prices load
+const jokes = shallowRef<string[]>([]);
+watch(
+  () => props.page,
+  () => {
+    jokes.value = shuffled(t(":jokes").split("\n").filter(Boolean));
+  },
+  { immediate: true },
+);
+
+function shuffled<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 const rewards = computed(() =>
   readPage(
     [props.page.lines ?? [], ...(props.page.otherReads ?? [])],
@@ -92,16 +118,23 @@ const rewards = computed(() =>
 const tags = computed(() => {
   // the prices may still be loading: shown once they arrive
   const pending = initialLoading();
-  const tags = rewards.value.map((reward) => {
+  const tags = rewards.value.map((reward, idx) => {
     const query = reward.unread ? undefined : rewardPriceQuery(reward);
     const unit = query ? findPriceByQuery(query)?.primaryValue : undefined;
     const totalDiv = unit != null ? unit * reward.count : undefined;
+    const joke =
+      totalDiv == null && !pending && !reward.unread && jokes.value.length
+        ? jokes.value[idx % jokes.value.length]
+        : undefined;
+    const widest = joke
+      ? Math.max(MAX_TAG_WIDTH, joke.length * JOKE_CHAR_WIDTH)
+      : MAX_TAG_WIDTH;
     const { x, y, width, height } = reward.line;
     const top = `${Math.round((y + height / 2) * scale.value.y)}px`;
     const end = (x + width) * scale.value.x;
     // after the row, or before it when the row ends at the screen's edge
     const style =
-      end + GAP + MAX_TAG_WIDTH <= window.innerWidth
+      end + GAP + widest <= window.innerWidth
         ? { top, left: `${Math.round(end + GAP)}px` }
         : {
             top,
@@ -112,6 +145,7 @@ const tags = computed(() => {
       totalDiv,
       total: totalDiv != null ? autoCurrency(totalDiv) : undefined,
       pending,
+      joke,
       unread: Boolean(reward.unread),
       each: Boolean(reward.countHidden),
       best: false,
