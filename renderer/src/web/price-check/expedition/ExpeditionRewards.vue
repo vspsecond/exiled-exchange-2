@@ -42,49 +42,16 @@
 <script setup lang="ts">
 // Exile Lens: every reward of the Expedition Runeshape Tome page the core
 // read from the screen, with its poe.ninja value; the most valuable marked
-import { computed } from "vue";
-import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
-import { usePoeninja } from "@/web/background/Prices";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import UiItemImg from "@/web/ui/UiItemImg.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
-import { readPageRewards, rewardPriceQuery } from "./page-rewards";
+import { useRewardRows, type OcrPage } from "./reward-rows";
 
 const props = defineProps<{
-  page: IpcEventPayload<"MAIN->CLIENT::ocr-text">;
+  page: OcrPage;
 }>();
 
 const { t } = useI18nNs("expedition");
-const { findPriceByQuery, autoCurrency, initialLoading } = usePoeninja();
-
-const rewards = computed(() =>
-  readPageRewards(props.page.lines ?? [], props.page.cursor),
-);
-
-const rows = computed(() => {
-  // the prices may still be loading: shown once they arrive
-  const pending = initialLoading();
-  const rows = rewards.value.map((reward) => {
-    const query = rewardPriceQuery(reward);
-    const unit = query ? findPriceByQuery(query)?.primaryValue : undefined;
-    const totalDiv = unit != null ? unit * reward.count : undefined;
-    return {
-      count: reward.count,
-      // the data's name, or what the page says ("... (Level 12)")
-      name:
-        reward.item && reward.level == null ? reward.item.name : reward.name,
-      icon: reward.item?.icon,
-      totalDiv,
-      total: totalDiv != null ? autoCurrency(totalDiv) : undefined,
-      pending,
-      best: false,
-    };
-  });
-  const priced = rows.filter((row) => row.totalDiv != null);
-  if (priced.length > 1) {
-    priced.reduce((a, b) => (b.totalDiv! > a.totalDiv! ? b : a)).best = true;
-  }
-  return rows;
-});
+const rows = useRewardRows(() => props.page);
 </script>

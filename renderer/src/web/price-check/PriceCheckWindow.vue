@@ -127,6 +127,7 @@
         <rate-limiter-state class="pointer-events-auto" />
       </div>
     </div>
+    <expedition-price-tags v-if="ocrPage" :page="ocrPage" />
   </div>
 </template>
 
@@ -167,6 +168,7 @@ import {
 import { loadUltraLateItems } from "@/assets/data";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
 import ExpeditionRewards from "./expedition/ExpeditionRewards.vue";
+import ExpeditionPriceTags from "./expedition/ExpeditionPriceTags.vue";
 import type { IpcEventPayload } from "@ipc/types";
 
 type ParseError = {
@@ -229,6 +231,7 @@ export default defineComponent({
     UiPopover,
     ReloadTradeData,
     ExpeditionRewards,
+    ExpeditionPriceTags,
   },
   props: {
     config: {
