@@ -559,8 +559,6 @@
     "clear": "Clear Saved"
   },
   "expedition": {
-    "title": "Runeshape Tome",
-    "source": "read from the screen, prices from poe.ninja",
     "best": "best",
     "none": "No rewards found on the screen. Open the Runeshape Tome page in the game and press the key again.",
     "read_failed": "Could not read the screen",

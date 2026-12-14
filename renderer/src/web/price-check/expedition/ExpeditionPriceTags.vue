@@ -21,48 +21,111 @@
         t(":best")
       }}</span>
     </div>
+    <div v-if="message" :class="$style.message" :style="messageStyle">
+      <div v-if="page.error" class="font-semibold text-gray-100">
+        {{ t(":read_failed") }}
+      </div>
+      {{ message }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// Exile Lens: the value of each Runeshape Tome reward next to its row on the
-// page. The overlay covers the game window the text was read from, so the
-// rows' pixels map to the overlay by its size.
+// Exile Lens: the value of each Runeshape Tome reward right after its row
+// on the page the core read from the screen, without a window: the game
+// keeps focus, Esc hides them. The overlay covers the game window the text
+// was read from, so the rows' pixels map to the overlay by its size.
 import { computed } from "vue";
+import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
+import { usePoeninja } from "@/web/background/Prices";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
-import { useRewardRows, type OcrPage } from "./reward-rows";
+import { readPageRewards, rewardPriceQuery } from "./page-rewards";
 
 const props = defineProps<{
-  page: OcrPage;
+  page: IpcEventPayload<"MAIN->CLIENT::ocr-text">;
 }>();
 
 // between a row's text and its tag, and a tag's widest
 const GAP = 8;
 const MAX_TAG_WIDTH = 200;
+// between the cursor and a message
+const CURSOR_GAP = 24;
 
 const { t } = useI18nNs("expedition");
-const rows = useRewardRows(() => props.page);
+const { findPriceByQuery, autoCurrency, initialLoading } = usePoeninja();
+
+// pixels of the game window to CSS pixels of the overlay
+const scale = computed(() => {
+  const { width, height } = props.page;
+  if (width && height) {
+    return { x: window.innerWidth / width, y: window.innerHeight / height };
+  }
+  const dpr = window.devicePixelRatio || 1;
+  return { x: 1 / dpr, y: 1 / dpr };
+});
+
+const rewards = computed(() =>
+  readPageRewards(props.page.lines ?? [], props.page.cursor),
+);
 
 const tags = computed(() => {
-  const { width, height } = props.page;
-  if (!width || !height) return [];
-  const scaleX = window.innerWidth / width;
-  const scaleY = window.innerHeight / height;
-  return rows.value.map((row) => {
-    const { x, y, width: w, height: h } = row.line;
-    const top = `${Math.round((y + h / 2) * scaleY)}px`;
-    const end = (x + w) * scaleX;
+  // the prices may still be loading: shown once they arrive
+  const pending = initialLoading();
+  const tags = rewards.value.map((reward) => {
+    const query = rewardPriceQuery(reward);
+    const unit = query ? findPriceByQuery(query)?.primaryValue : undefined;
+    const totalDiv = unit != null ? unit * reward.count : undefined;
+    const { x, y, width, height } = reward.line;
+    const top = `${Math.round((y + height / 2) * scale.value.y)}px`;
+    const end = (x + width) * scale.value.x;
     // after the row, or before it when the row ends at the screen's edge
     const style =
       end + GAP + MAX_TAG_WIDTH <= window.innerWidth
         ? { top, left: `${Math.round(end + GAP)}px` }
         : {
             top,
-            right: `${Math.round(window.innerWidth - x * scaleX + GAP)}px`,
+            right: `${Math.round(window.innerWidth - x * scale.value.x + GAP)}px`,
           };
-    return { ...row, style };
+    return {
+      style,
+      totalDiv,
+      total: totalDiv != null ? autoCurrency(totalDiv) : undefined,
+      pending,
+      best: false,
+    };
   });
+  const priced = tags.filter((tag) => tag.totalDiv != null);
+  if (priced.length > 1) {
+    priced.reduce((a, b) => (b.totalDiv! > a.totalDiv! ? b : a)).best = true;
+  }
+  return tags;
+});
+
+const message = computed(() => {
+  const { error } = props.page;
+  if (error) return t(`:error_${error.replace("-", "_")}`);
+  if (!tags.value.length) return t(":none");
+  return undefined;
+});
+
+// next to the cursor, towards the middle of the screen
+const messageStyle = computed(() => {
+  const { cursor } = props.page;
+  if (!cursor) {
+    return { top: "2rem", left: "50%", transform: "translateX(-50%)" };
+  }
+  const x = cursor.x * scale.value.x;
+  const y = cursor.y * scale.value.y;
+  const { innerWidth: w, innerHeight: h } = window;
+  return {
+    ...(x < w / 2
+      ? { left: `${Math.round(x + CURSOR_GAP)}px` }
+      : { right: `${Math.round(w - x + CURSOR_GAP)}px` }),
+    ...(y < h / 2
+      ? { top: `${Math.round(y + CURSOR_GAP)}px` }
+      : { bottom: `${Math.round(h - y + CURSOR_GAP)}px` }),
+  };
 });
 </script>
 
@@ -77,12 +140,23 @@ const tags = computed(() => {
   white-space: nowrap;
   background: var(--el-bg-raised);
   border: 1px solid var(--el-border-strong);
-  border-radius: var(--el-radius-control);
+  border-radius: var(--el-radius-chip);
   box-shadow: var(--el-highlight), var(--el-shadow);
   color: var(--el-text);
 }
 
 .best {
   border-color: var(--el-accent);
+}
+
+.message {
+  position: absolute;
+  max-width: 24rem;
+  padding: 8px 12px;
+  background: var(--el-bg-raised);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-menu);
+  box-shadow: var(--el-highlight), var(--el-shadow);
+  color: var(--el-text-2);
 }
 </style>

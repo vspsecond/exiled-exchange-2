@@ -1,5 +1,7 @@
 <template>
+  <expedition-price-tags v-if="ocrPage" :page="ocrPage" />
   <div
+    v-else
     style="top: 0; left: 0; height: 100%; width: 100%; position: absolute"
     class="pointer-events-none flex h-full grow"
     :class="{
@@ -92,7 +94,6 @@
             :advanced-check="advancedCheck"
           />
         </template>
-        <expedition-rewards v-else-if="ocrPage" :page="ocrPage" />
         <div
           v-if="isBrowserShown"
           class="border-t border-el-border px-4 py-2 truncate text-gray-400"
@@ -127,7 +128,6 @@
         <rate-limiter-state class="pointer-events-auto" />
       </div>
     </div>
-    <expedition-price-tags v-if="ocrPage" :page="ocrPage" />
   </div>
 </template>
 
@@ -167,7 +167,6 @@ import {
 } from "../overlay/interfaces";
 import { loadUltraLateItems } from "@/assets/data";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
-import ExpeditionRewards from "./expedition/ExpeditionRewards.vue";
 import ExpeditionPriceTags from "./expedition/ExpeditionPriceTags.vue";
 import type { IpcEventPayload } from "@ipc/types";
 
@@ -230,7 +229,6 @@ export default defineComponent({
     UiErrorBox,
     UiPopover,
     ReloadTradeData,
-    ExpeditionRewards,
     ExpeditionPriceTags,
   },
   props: {
