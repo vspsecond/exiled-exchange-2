@@ -43,6 +43,14 @@ interface Row extends PageReward {
   hidden?: SeenText;
   // "Skill: " before a gem's name
   label?: string;
+  // no count was read, and the name ends another item's name ("Storm Rune",
+  // "Greater Storm Rune"): the row's start may be lost
+  startLost?: boolean;
+  // the letters of the line that belong to the row, the rest being the
+  // tome's frame read as letters
+  keep?: number;
+  // the line as read, before the frame was cut off
+  from?: TextLine;
 }
 
 interface Point {
@@ -171,10 +179,58 @@ export function findRewardItem(
 }
 
 function readRow(text: string): Omit<Row, "line"> | undefined {
+  let row = readText(text);
+  let keep: number | undefined;
+  // the tome's frame right after the row read as letters: "Exalted Orb <",
+  // "Chilling Flux} '"; the row ends before it
+  for (let rest = text, i = 0; i < 4; i++) {
+    const shorter = withoutEnd(rest.trimEnd());
+    if (shorter === undefined || !/\p{L}/u.test(shorter)) break;
+    rest = shorter;
+    const cut = readText(rest);
+    if (cut?.item && (!row?.item || cut.item.refName === row.item.refName)) {
+      row = cut;
+      keep = rest.trimEnd().length;
+    }
+  }
+  return row && keep ? { ...row, keep } : row;
+}
+
+// the text without the marks at its end, or without its last word when that
+// is a mark with a letter at most ("'f", "r.")
+function withoutEnd(text: string): string | undefined {
+  const marks = /[^\p{L}\p{N}\s)]+$/u.exec(text);
+  if (marks && marks.index > 0) return text.slice(0, marks.index);
+  const word = /\s+(\S{1,3})$/u.exec(text);
+  if (
+    word &&
+    !/\p{N}/u.test(word[1]) &&
+    (word[1].match(/\p{L}/gu)?.length ?? 0) <= 1
+  ) {
+    return text.slice(0, word.index);
+  }
+}
+
+function readText(text: string): Omit<Row, "line"> | undefined {
   const row = parseRow(text);
   if (!row) return;
   const found = findNamedItem(row.name);
-  if (found) return { count: row.count, counted: row.counted, ...found };
+  if (found) {
+    // a row of currency shows its count: none read, the row's start may
+    // be lost with it
+    const uncounted =
+      !row.counted &&
+      found.item.namespace === "ITEM" &&
+      found.level == null &&
+      !LEVEL_END.test(found.item.refName);
+    return {
+      count: row.count,
+      counted: row.counted,
+      ...found,
+      countHidden: uncounted || undefined,
+      startLost: (uncounted && endsAnotherName(found.item.name)) || undefined,
+    };
+  }
   if (row.counted) return { count: row.count, counted: true, name: row.name };
   // "nx Protective Alloy": a misread count only before an item's name
   const misread = COUNT_MISREAD.exec(normalizeName(text));
@@ -184,6 +240,24 @@ function readRow(text: string): Omit<Row, "line"> | undefined {
     return { count: misreadCount(misread[1]), counted, ...named };
   }
   // plain text that names no item is not a reward
+}
+
+// names that end longer names: "Storm Rune" ("Greater Storm Rune")
+let nameEnds = new Set<string>();
+let nameEndsSource: unknown;
+
+function endsAnotherName(name: string): boolean {
+  const index = fuzzyIndex();
+  if (nameEndsSource !== index) {
+    nameEndsSource = index;
+    nameEnds = new Set();
+    for (const { key } of index) {
+      for (let at = key.indexOf(" "); at >= 0; at = key.indexOf(" ", at + 1)) {
+        nameEnds.add(key.slice(at + 1));
+      }
+    }
+  }
+  return nameEnds.has(name.toLowerCase());
 }
 
 // "Skill: Grim Pillars", "Support: Scouring Flame": the item after a label
@@ -239,7 +313,16 @@ export function readPageRewards(
   const rowsOf = (from: TextLine[]) =>
     from.flatMap((line): Row[] => {
       const row = read(line.text);
-      return row ? [{ ...row, line }] : [];
+      if (!row) return [];
+      // the frame after the row: as wide as its share of the letters
+      const width = row.keep
+        ? Math.round((line.width * row.keep) / line.text.length)
+        : line.width;
+      return [
+        row.keep
+          ? { ...row, line: { ...line, width }, from: line }
+          : { ...row, line },
+      ];
     });
   const height =
     median(rowsOf(lines).map((row) => row.line.height)) ??
@@ -253,13 +336,16 @@ export function readPageRewards(
   const rows = rowsOf(joined);
   // the page is found by the rows the cursor leaves alone
   const clear = rows.filter((row) => !nearCursor(row.line));
-  const page = pickColumn(clear.length ? clear : rows, cursor);
+  const page = toEdge(pickColumn(clear.length ? clear : rows, cursor));
   const result: Row[] = cursor
     ? readUnderCursor(joined, rows, page, cursor, height)
     : [...page];
   result.sort((a, b) => a.line.y - b.line.y);
-  if (!book) return result;
-  const texts = columnText(joined, [...rows, ...result], page, height).filter(
+  // a row that may have lost its start is taken only where the book says
+  // no longer name can stand there
+  if (!book) return result.filter((row) => !row.startLost);
+  const taken = [...rows, ...result].map((row) => row.from ?? row.line);
+  const texts = columnText(joined, taken, page, height).filter(
     (line) => !nearCursor(line),
   );
   // "Skill: ", "Support: ": the labels the page's gem rows show
@@ -270,20 +356,116 @@ export function readPageRewards(
       ),
     ),
   ];
-  return useBook(result, texts, book, labels).sort(
-    (a, b) => a.line.y - b.line.y,
+  return useBook(result, texts, book, labels)
+    .filter((row) => !row.startLost)
+    .sort((a, b) => a.line.y - b.line.y);
+}
+
+/**
+ * The rewards of a page the core read several ways at once: the picture as
+ * it is and changed a little (another tone, another size). Windows reads
+ * each a bit differently, now and then one askew or not at all: a row read
+ * in any of them counts, and where they disagree, most of them win.
+ */
+export function readPage(
+  reads: TextLine[][],
+  cursor?: Point,
+  book?: TomeBook,
+): PageReward[] {
+  const pages = reads
+    .map((lines) => readPageRewards(lines, cursor, book))
+    .filter((page) => page.length);
+  if (pages.length < 2) return pages[0] ?? [];
+  // the page read best tells where the page is
+  const clear = (page: PageReward[]) => page.filter(isClear).length;
+  const main = pages.reduce((a, b) => (clear(b) > clear(a) ? b : a));
+  const right = median(main.map((row) => row.line.x + row.line.width))!;
+  const height = median(main.map((row) => row.line.height))!;
+  const slots: Reading[][] = [];
+  pages.forEach((page, read) => {
+    for (const row of page) {
+      // another column, which only this read took for the page
+      const end = row.line.x + row.line.width;
+      if (Math.abs(end - right) > Math.max(8, height)) continue;
+      const slot = slots.find(
+        (other) =>
+          other.every((reading) => reading.read !== read) &&
+          Math.abs(middle(other[0].row.line) - middle(row.line)) < height,
+      );
+      if (slot) slot.push({ row, read });
+      else slots.push([{ row, read }]);
+    }
+  });
+  return slots.flatMap(agree).sort((a, b) => a.line.y - b.line.y);
+}
+
+interface Reading {
+  row: PageReward;
+  // which read of the picture
+  read: number;
+}
+
+const isClear = (row: PageReward) =>
+  row.item != null && !row.unread && !row.countHidden;
+
+// the reading of a row most reads give; none when as many give another item
+function agree(slot: Reading[]): PageReward[] {
+  const named = slot.filter(({ row }) => row.item && !row.unread);
+  const clear = named.filter(({ row }) => isClear(row));
+  const pool = clear.length ? clear : named;
+  if (!pool.length) {
+    // no read names an item: what the cursor hid, or a reward of no price
+    return [(slot.find(({ row }) => row.unread) ?? slot[0]).row];
+  }
+  const votes = new Map<string, Reading[]>();
+  for (const reading of pool) {
+    const { item, count, level, countHidden } = reading.row;
+    const key = [item!.refName, countHidden ? "" : count, level].join("|");
+    votes.set(key, [...(votes.get(key) ?? []), reading]);
+  }
+  const [first, second] = [...votes.values()].sort(
+    (a, b) => b.length - a.length || a[0].read - b[0].read,
+  );
+  if (!second || second.length < first.length) return [first[0].row];
+  const row = first[0].row;
+  const other = second[0].row;
+  // the same item with another count: the price of one
+  if (other.item!.refName === row.item!.refName && other.level === row.level) {
+    return [{ ...row, countHidden: true }];
+  }
+  return [];
+}
+
+// the page's rows end at one edge: a row read with the frame after it ends
+// there too
+function toEdge(page: Row[]): Row[] {
+  const right = median(
+    page.filter((row) => !row.keep).map((row) => row.line.x + row.line.width),
+  );
+  if (right === undefined) return page;
+  return page.map((row) =>
+    row.keep && right > row.line.x
+      ? { ...row, line: { ...row.line, width: right - row.line.x } }
+      : row,
   );
 }
 
 function pickColumn(rows: Row[], cursor?: Point): Row[] {
   const columns: Row[][] = [];
-  for (const row of rows) {
+  // the rows read without the frame after them set the edges; where a row
+  // that had the frame cut off ends is a guess
+  const ordered = [
+    ...rows.filter((row) => !row.keep),
+    ...rows.filter((row) => row.keep),
+  ];
+  for (const row of ordered) {
     const right = row.line.x + row.line.width;
     const column = columns.find((col) => {
       const first = col[0].line;
       // a letter more or less read at the end moves the edge
       const tolerance = Math.max(8, Math.min(first.height, row.line.height));
-      return Math.abs(first.x + first.width - right) <= tolerance;
+      const guess = row.keep && !col[0].keep ? 2 : 1;
+      return Math.abs(first.x + first.width - right) <= guess * tolerance;
     });
     if (column) column.push(row);
     else columns.push([row]);
@@ -504,12 +686,12 @@ function readUnderCursor(
         : COUNT_FIRST.test(text) || COUNT_MISREAD.test(text);
     if (!isRow) {
       const kept = page.filter(
-        (row) => pieces.includes(row.line) && !result.includes(row),
+        (row) => pieces.includes(row.from ?? row.line) && !result.includes(row),
       );
       result.push(...kept);
       continue;
     }
-    result = result.filter((row) => !pieces.includes(row.line));
+    result = result.filter((row) => !pieces.includes(row.from ?? row.line));
 
     const box: TextLine = {
       text,
@@ -884,13 +1066,23 @@ function sameItem(item: BaseType, reward: BookReward): boolean {
   );
 }
 
-// a row read clearly is its reward; any reward may stand in other rows
+// a row read clearly is its reward; any reward may stand in other rows, and
+// a row that may have lost its start ends the reward's name
 function fits(row: Row, reward: BookReward): boolean {
   if (!row.item || row.hidden) return true;
+  if (row.startLost) {
+    return (
+      sameItem(row.item, reward) ||
+      reward.refName.endsWith(` ${row.item.refName}`)
+    );
+  }
   return (
     sameItem(row.item, reward) && (!row.counted || row.count === reward.count)
   );
 }
+
+// a row read clearly, the rest fitting around it
+const isAnchor = (row: Row) => row.item && !row.hidden && !row.startLost;
 
 /**
  * Where the rows (top to bottom) may stand in a list, in its order: from
@@ -931,7 +1123,7 @@ function useBook(
   book: TomeBook,
   labels: string[],
 ): Row[] {
-  const anchored = rows.some((row) => row.item && !row.hidden);
+  const anchored = rows.some(isAnchor);
   const placed = anchored
     ? book.flatMap((list) => {
         const spans = list.length >= rows.length ? place(rows, list) : [];
@@ -970,11 +1162,12 @@ function useBook(
 // the OCR took the count for letters; others are read against the options
 function settle(row: Row, options: BookReward[], labels: string[]): Row {
   if (row.item && !row.hidden) {
+    if (row.startLost) return restart(row, options);
     if (row.counted || row.item.namespace === "GEM") return row;
     const count = onlyCount(
       options.filter((reward) => sameItem(row.item!, reward)),
     );
-    return count != null ? { ...row, count } : row;
+    return count != null ? { ...row, count, countHidden: undefined } : row;
   }
   const seen = row.hidden ?? plainText(row.line.text);
   if (!seen) return row;
@@ -983,6 +1176,23 @@ function settle(row: Row, options: BookReward[], labels: string[]): Row {
   // the new reading replaces what the row could not tell
   const reset = { unread: undefined, countHidden: undefined };
   return reading ? { ...row, ...reset, ...reading, line: row.line } : row;
+}
+
+// a row that may have lost its start ("Storm Rune"): the reward its list
+// holds there, when only one can stand there ("Greater Storm Rune")
+function restart(row: Row, options: BookReward[]): Row {
+  const names = new Set(options.map((reward) => reward.refName));
+  const item = names.size === 1 ? bookItem(options[0]) : undefined;
+  if (!item) return row;
+  const count = onlyCount(options);
+  return {
+    ...row,
+    item,
+    name: item.name,
+    count: count ?? 1,
+    countHidden: count == null || undefined,
+    startLost: undefined,
+  };
 }
 
 function onlyCount(rewards: BookReward[]): number | undefined {
@@ -1099,7 +1309,7 @@ function readFromBook(
 /** Lines of the page's column that no row took: text the OCR spoiled. */
 function columnText(
   lines: TextLine[],
-  rows: Row[],
+  taken: TextLine[],
   page: Row[],
   height: number,
 ): TextLine[] {
@@ -1109,10 +1319,10 @@ function columnText(
   const mids = page.map((row) => middle(row.line)).sort((a, b) => a - b);
   const gaps = mids.slice(1).map((y, i) => y - mids[i]);
   const reach = 3 * Math.max(6 * height, ...gaps);
-  const taken = new Set(rows.map((row) => row.line));
+  const read = new Set(taken);
   return lines.filter(
     (line) =>
-      !taken.has(line) &&
+      !read.has(line) &&
       Math.abs(line.x + line.width - right) <= height &&
       line.x >= right - widest - 4 * height &&
       middle(line) >= mids[0] - reach &&

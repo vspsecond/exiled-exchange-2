@@ -40,13 +40,16 @@
 // was read from, so the rows' pixels map to the overlay by its size. Rows
 // the cursor or the OCR spoiled are read again against the tome's lists of
 // rewards (tome-book.ts). Where the game's cursor still hid a row, its tag
-// says so; where it hid only the count, the tag gives the price of one.
+// says so; where it hid only the count, the tag gives the price of one. The
+// core reads the picture a few ways at once (readPage): a row any of them
+// read gets its tag, where the text was read, also when Windows read the
+// picture askew.
 import { computed, shallowRef } from "vue";
 import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
 import { usePoeninja } from "@/web/background/Prices";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
-import { readPageRewards, rewardPriceQuery } from "./page-rewards";
+import { readPage, rewardPriceQuery } from "./page-rewards";
 import { loadTomeBook, type TomeBook } from "./tome-book";
 
 const props = defineProps<{
@@ -79,7 +82,11 @@ loadTomeBook().then((loaded) => {
 });
 
 const rewards = computed(() =>
-  readPageRewards(props.page.lines ?? [], props.page.cursor, book.value),
+  readPage(
+    [props.page.lines ?? [], ...(props.page.otherReads ?? [])],
+    props.page.cursor,
+    book.value,
+  ),
 );
 
 const tags = computed(() => {

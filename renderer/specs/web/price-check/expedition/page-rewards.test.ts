@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import {
   PageReward,
+  readPage,
   readPageRewards,
   rewardPriceQuery,
   TextLine,
@@ -79,6 +80,61 @@ describe("Runeshape Tome rewards read from the screen", () => {
       [1, "Iron Rune"],
       [1, "Glacial Rune"],
     ]);
+  });
+
+  it("takes the rows any read of the picture found, most reads deciding", () => {
+    // the picture read as it is, in another tone (askew: garbage) and at
+    // another size; the tome's frame read after a row ("<")
+    const asIs = [
+      TOME[1],
+      line("6x Arcanist's Etcher <", 492, 238, 250),
+      TOME[4],
+      TOME[5],
+      TOME[6],
+    ];
+    const toned = [line("Ruweshape c?CiQ/", 300, 400, 160), TOME[5]];
+    const sized = [
+      TOME[1],
+      TOME[3],
+      TOME[4],
+      line("8x Arcanist's Etcher", 493, 427, 222),
+      TOME[6],
+    ];
+    const rewards = readPage([asIs, toned, sized]);
+    expect(rewards.map((r) => `${r.count}x ${r.item?.refName}`)).toEqual([
+      "6x Blacksmith's Whetstone",
+      "6x Arcanist's Etcher",
+      "6x Armourer's Scrap",
+      "4x Blacksmith's Whetstone",
+      "4x Arcanist's Etcher",
+      "4x Armourer's Scrap",
+    ]);
+    // its price right after the row, not after the frame
+    expect(rewards[1].line.x + rewards[1].line.width).toBe(715);
+  });
+
+  it("takes a row that lost its count and start only as its list allows", async () => {
+    // "1x Greater Storm Rune" read as "Storm Rune", a cheaper rune's name
+    const runes = [
+      line("Storm Rune", 590, 220, 125, 18),
+      line("IX Greater Desert Rune", 459, 283, 256, 18),
+      line("IX Greater Iron Rune", 484, 346, 231, 18),
+      line("IX Storm Rune", 554, 472, 161, 18),
+      line("IX Desert Rune", 550, 535, 164, 18),
+    ];
+    const show = (rewards: PageReward[]) =>
+      rewards.map((r) => `${r.count}x ${r.item?.refName}`);
+    expect(show(readPageRewards(runes))).toEqual([
+      "1x Greater Desert Rune",
+      "1x Greater Iron Rune",
+      "1x Storm Rune",
+      "1x Desert Rune",
+    ]);
+    // the page's list holds only a Greater Storm Rune before the Desert one
+    const book = await loadTomeBook();
+    expect(show(readPageRewards(runes, undefined, book))[0]).toBe(
+      "1x Greater Storm Rune",
+    );
   });
 
   it("forgives small OCR mistakes and keeps rows it cannot price", () => {

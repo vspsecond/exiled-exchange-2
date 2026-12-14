@@ -180,6 +180,16 @@ type IpcOcrText = Event<
       width: number;
       height: number;
     }>;
+    // the same picture read again, changed a little (Exile Lens)
+    otherReads?: Array<
+      Array<{
+        text: string;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      }>
+    >;
     width?: number;
     height?: number;
     cursor?: { x: number; y: number };
