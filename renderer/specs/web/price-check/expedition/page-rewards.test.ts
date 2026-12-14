@@ -69,6 +69,26 @@ describe("Runeshape Tome rewards read from the screen", () => {
     });
   });
 
+  it("reads the gem after a row's label", () => {
+    // Windows OCR of a page of gems; "Verisium Pile" is not an item
+    const rewards = readPageRewards([
+      line("Verisium Pile", 475, 144, 147),
+      line("Support: Scouring Flame", 348, 207, 274),
+      line("Skill: Verisium Manifestations", 285, 333, 337),
+      line("Skill: Grim Pillars", 430, 522, 192),
+    ]);
+    expect(rewards.map((r) => [r.count, r.item?.refName])).toEqual([
+      [1, "Scouring Flame"],
+      [1, "Verisium Manifestations"],
+      [1, "Grim Pillars"],
+    ]);
+    expect(rewardPriceQuery(rewards[2])).toEqual({
+      ns: "GEM",
+      name: "Grim Pillars",
+      variant: undefined,
+    });
+  });
+
   it("reads a count of one the OCR took for a letter", () => {
     // Windows OCR of a page with "1x" rows; the cursor hid "Orb of Alchemy"
     const rewards = readPageRewards([

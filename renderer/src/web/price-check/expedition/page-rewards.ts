@@ -152,17 +152,25 @@ export function findRewardItem(
 function readRow(text: string): Omit<PageReward, "line"> | undefined {
   const row = parseRow(text);
   if (!row) return;
-  const found = findRewardItem(row.name);
-  if (found || row.counted) {
-    return { count: row.count, name: row.name, ...found };
-  }
+  const found = findNamedItem(row.name);
+  if (found) return { count: row.count, ...found };
+  if (row.counted) return { count: row.count, name: row.name };
   // "nx Protective Alloy": a misread count only before an item's name
   const misread = COUNT_MISREAD.exec(normalizeName(text));
-  const named = misread ? findRewardItem(misread[2]) : undefined;
-  if (misread && named) {
-    return { count: misreadCount(misread[1]), name: misread[2], ...named };
-  }
+  const named = misread ? findNamedItem(misread[2]) : undefined;
+  if (misread && named) return { count: misreadCount(misread[1]), ...named };
   // plain text that names no item is not a reward
+}
+
+// "Skill: Grim Pillars", "Support: Scouring Flame": the item after a label
+const LABEL = /^[^:]{2,20}:\s*(\S.*)$/u;
+
+function findNamedItem(name: string) {
+  const found = findRewardItem(name);
+  if (found) return { name, ...found };
+  const label = LABEL.exec(name);
+  const named = label ? findRewardItem(label[1]) : undefined;
+  if (label && named) return { name: label[1], ...named };
 }
 
 function misreadCount(token: string): number {
