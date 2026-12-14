@@ -4,10 +4,12 @@
 import {
   BaseType,
   GEM_NS_NAMES,
+  ITEM_BY_REF,
   ITEM_BY_TRANSLATED,
   ITEM_NS_NAMES,
   UNIQUE_NS_NAMES,
 } from "@/assets/data";
+import type { BookReward, TomeBook } from "./tome-book";
 
 export interface TextLine {
   text: string;
@@ -31,6 +33,16 @@ export interface PageReward {
   // the cursor hid too much of the row to tell what it gives
   unread?: boolean;
   line: TextLine;
+}
+
+// a row as read, with what tells it apart in the tome's lists
+interface Row extends PageReward {
+  // the count was read: as digits, or as letters that look like them
+  counted?: boolean;
+  // the letters seen of a row the cursor covered, to read it again
+  hidden?: SeenText;
+  // "Skill: " before a gem's name
+  label?: string;
 }
 
 interface Point {
@@ -158,16 +170,19 @@ export function findRewardItem(
   }
 }
 
-function readRow(text: string): Omit<PageReward, "line"> | undefined {
+function readRow(text: string): Omit<Row, "line"> | undefined {
   const row = parseRow(text);
   if (!row) return;
   const found = findNamedItem(row.name);
-  if (found) return { count: row.count, ...found };
-  if (row.counted) return { count: row.count, name: row.name };
+  if (found) return { count: row.count, counted: row.counted, ...found };
+  if (row.counted) return { count: row.count, counted: true, name: row.name };
   // "nx Protective Alloy": a misread count only before an item's name
   const misread = COUNT_MISREAD.exec(normalizeName(text));
   const named = misread ? findNamedItem(misread[2]) : undefined;
-  if (misread && named) return { count: misreadCount(misread[1]), ...named };
+  if (misread && named) {
+    const counted = sureCount(misread[1]);
+    return { count: misreadCount(misread[1]), counted, ...named };
+  }
   // plain text that names no item is not a reward
 }
 
@@ -179,7 +194,10 @@ function findNamedItem(name: string) {
   if (found) return { name, ...found };
   const label = LABEL.exec(name);
   const named = label ? findRewardItem(label[1]) : undefined;
-  if (label && named) return { name: label[1], ...named };
+  if (label && named) {
+    const prefix = name.slice(0, name.length - label[1].length);
+    return { name: label[1], label: prefix, ...named };
+  }
 }
 
 function misreadCount(token: string): number {
@@ -205,19 +223,21 @@ function startsWithCount(text: string): boolean {
  * rows of a page end at the same right edge (right-aligned) while other
  * text on screen (chat, labels) does not; the largest such column wins,
  * the one nearest to the cursor on a tie. Rows under the cursor are read
- * again (`readUnderCursor`).
+ * again (`readUnderCursor`), and with the tome's lists of rewards (`book`)
+ * so are rows the cursor or the OCR spoiled (`useBook`).
  */
 export function readPageRewards(
   lines: TextLine[],
   cursor?: Point,
+  book?: TomeBook,
 ): PageReward[] {
-  const known = new Map<string, Omit<PageReward, "line"> | undefined>();
+  const known = new Map<string, Omit<Row, "line"> | undefined>();
   const read = (text: string) => {
     if (!known.has(text)) known.set(text, readRow(text));
     return known.get(text);
   };
   const rowsOf = (from: TextLine[]) =>
-    from.flatMap((line): PageReward[] => {
+    from.flatMap((line): Row[] => {
       const row = read(line.text);
       return row ? [{ ...row, line }] : [];
     });
@@ -234,14 +254,29 @@ export function readPageRewards(
   // the page is found by the rows the cursor leaves alone
   const clear = rows.filter((row) => !nearCursor(row.line));
   const page = pickColumn(clear.length ? clear : rows, cursor);
-  const result = cursor
+  const result: Row[] = cursor
     ? readUnderCursor(joined, rows, page, cursor, height)
     : [...page];
-  return result.sort((a, b) => a.line.y - b.line.y);
+  result.sort((a, b) => a.line.y - b.line.y);
+  if (!book) return result;
+  const texts = columnText(joined, [...rows, ...result], page, height).filter(
+    (line) => !nearCursor(line),
+  );
+  // "Skill: ", "Support: ": the labels the page's gem rows show
+  const labels = [
+    ...new Set(
+      page.flatMap((row) =>
+        row.label ? [fold(row.label.replace(/\s+/gu, " "))] : [],
+      ),
+    ),
+  ];
+  return useBook(result, texts, book, labels).sort(
+    (a, b) => a.line.y - b.line.y,
+  );
 }
 
-function pickColumn(rows: PageReward[], cursor?: Point): PageReward[] {
-  const columns: PageReward[][] = [];
+function pickColumn(rows: Row[], cursor?: Point): Row[] {
+  const columns: Row[][] = [];
   for (const row of rows) {
     const right = row.line.x + row.line.width;
     const column = columns.find((col) => {
@@ -255,7 +290,7 @@ function pickColumn(rows: PageReward[], cursor?: Point): PageReward[] {
   }
   if (!columns.length) return [];
 
-  const away = (col: PageReward[]) => {
+  const away = (col: Row[]) => {
     if (!cursor) return 0;
     return Math.min(...col.map((row) => distance2d(row.line, cursor)));
   };
@@ -301,7 +336,7 @@ function joinLines(pieces: TextLine[]): TextLine {
 function joinPieces(
   lines: TextLine[],
   skip: (line: TextLine) => boolean,
-  read: (text: string) => Omit<PageReward, "line"> | undefined,
+  read: (text: string) => Omit<Row, "line"> | undefined,
 ): TextLine[] {
   const next = new Map<TextLine, TextLine>();
   const joinedTo = new Set<TextLine>();
@@ -396,11 +431,11 @@ function halfChord(line: TextLine, cursor: Point, radius: number): number {
 
 function readUnderCursor(
   lines: TextLine[],
-  rows: PageReward[],
-  page: PageReward[],
+  rows: Row[],
+  page: Row[],
   cursor: Point,
   height: number,
-): PageReward[] {
+): Row[] {
   const radius = CURSOR_RADIUS * height;
   const right = median(page.map((row) => row.line.x + row.line.width));
   // the page's rows, also those under the cursor: where the page is
@@ -493,7 +528,7 @@ function readUnderCursor(
       result.push({ ...whole, line: first });
       continue;
     }
-    const reading = readHidden(
+    const hidden = seenText(
       pieces,
       cursor,
       radius,
@@ -502,10 +537,11 @@ function readUnderCursor(
       right,
       pageStep,
     );
+    const reading = hidden && readHidden(hidden);
     result.push(
       reading
-        ? { ...reading, line: box }
-        : { count: 1, name: text, unread: true, line: box },
+        ? { ...reading, hidden, line: box }
+        : { count: 1, name: text, unread: true, hidden, line: box },
     );
   }
   return result;
@@ -536,13 +572,30 @@ function fold(text: string): string {
     .replace(/0/gu, "o");
 }
 
+// the letters read of a row's name, and how sure each one is
+interface SeenText {
+  // folded letters; HIDDEN where the cursor hid some
+  chars: string[];
+  // what a mistake on each letter costs
+  costs: number[];
+  // how many letters the name may have
+  shortest: number;
+  longest: number;
+  // letters read away from the cursor
+  clear: number;
+  count: number;
+  // the count was read (digits, or "IX" for "1x"), or the cursor hid it
+  counted: boolean;
+  countHidden: boolean;
+  level?: number;
+}
+
 /**
- * Reads a row the cursor covers from its pieces: each letter under the disc
- * costs little to get wrong, and where the disc hid letters (a gap between
- * pieces, the start or the end) any letters may stand. Taken when the best
- * item costs little and clearly less than any other.
+ * What can be told of a row the cursor covers from its pieces: each letter
+ * under the disc costs little to get wrong, and where the disc hid letters
+ * (a gap between pieces, the start or the end) any letters may stand.
  */
-function readHidden(
+function seenText(
   pieces: TextLine[],
   cursor: Point,
   radius: number,
@@ -550,7 +603,7 @@ function readHidden(
   endHidden: boolean,
   right: number | undefined,
   pageStep: number | undefined,
-): Omit<PageReward, "line"> | undefined {
+): SeenText {
   // the width of a letter, to know how many letters a stretch holds
   const step =
     pageStep ??
@@ -652,6 +705,7 @@ function readHidden(
   // misread "1" only where nothing is hidden, none when the cursor covers
   // the start
   let count = 1;
+  let counted = false;
   let countHidden = startHidden;
   let match =
     /^\uE000?(?:[^\p{L}\p{N}\s\uE000]{1,2} ?)?(\d{1,4}) ?[xX×хХ] ?/u.exec(
@@ -659,6 +713,7 @@ function readHidden(
     );
   if (match) {
     count = Number(match[1]);
+    counted = true;
     countHidden = false;
     cut(0, match[0].length);
   } else if (
@@ -666,6 +721,7 @@ function readHidden(
     (match = /^(\S{0,2}?) ?[xX×хХ] /u.exec(chars.join("")))
   ) {
     count = misreadCount(match[1]);
+    counted = sureCount(match[1]);
     cut(0, match[0].length);
   } else if ((match = /^\uE000[xX×хХ] /u.exec(chars.join("")))) {
     // the "x" of a count whose number is hidden
@@ -682,9 +738,7 @@ function readHidden(
     nameEnd = xs[chars.length - match[0].length];
     cut(chars.length - match[0].length, chars.length);
   }
-  // too little was read clearly to tell items apart
   const clear = chars.filter((ch, i) => costs[i] === 1 && ch !== " ").length;
-  if (clear < 3) return;
 
   // how long the name is: from where its first letter starts to where the
   // row ends, when both are seen; else as many letters as were read, give
@@ -702,31 +756,59 @@ function readHidden(
     shortest = seen - slack + need.reduce((sum, n) => sum + n, 0);
     longest = seen + slack + room.reduce((sum, r) => sum + r, 0);
   }
+  return {
+    chars: chars.map((ch) => (ch === HIDDEN ? ch : fold(ch))),
+    costs,
+    shortest,
+    longest,
+    clear,
+    count,
+    counted,
+    countHidden,
+    level,
+  };
+}
 
-  const folded = chars.map((ch) => (ch === HIDDEN ? ch : fold(ch)));
-  let best: { cost: number; entry: (typeof fuzzyNames)[number] } | undefined;
+/** The item a row the cursor covers names, when one clearly fits. */
+function readHidden(seen: SeenText): Omit<Row, "line"> | undefined {
+  // too little was read clearly to tell items apart
+  if (seen.clear < 3) return;
+  const best = bestName(seen, foldedIndex(), MAX_COST);
+  const item = best && ITEM_BY_TRANSLATED(best.ns, best.name)?.[0];
+  if (!best || !item) return;
+  // a gem row has no count
+  if (item.namespace === "GEM") {
+    return { count: 1, name: best.name, item, level: seen.level };
+  }
+  const { count, counted, countHidden, level } = seen;
+  return { count, counted, countHidden, name: best.name, item, level };
+}
+
+// the name that fits the letters read best, when it clearly beats the rest;
+// names with the same key are ways to write one name
+function bestName<T extends { key: string; folded: string }>(
+  seen: SeenText,
+  names: Iterable<T>,
+  maxCost: number,
+): T | undefined {
+  let best: { cost: number; entry: T } | undefined;
+  // the best of the other names
   let second = Infinity;
-  for (const entry of foldedIndex()) {
+  for (const entry of names) {
     const length = entry.folded.length;
-    if (length < shortest || length > longest) continue;
-    if (best && entry.key === best.entry.key) continue;
-    const cost = hiddenCost(folded, costs, entry.folded, MAX_COST + MARGIN);
+    if (length < seen.shortest || length > seen.longest) continue;
+    const cost = hiddenCost(seen.chars, seen.costs, entry.folded, maxCost + 1);
     if (!best || cost < best.cost) {
-      if (best) second = Math.min(second, best.cost);
+      if (best && best.entry.key !== entry.key) {
+        second = Math.min(second, best.cost);
+      }
       best = { cost, entry };
-    } else if (cost < second) {
+    } else if (entry.key !== best.entry.key && cost < second) {
       second = cost;
     }
   }
-  if (!best || best.cost > MAX_COST || second - best.cost < MARGIN) return;
-  const item = ITEM_BY_TRANSLATED(best.entry.ns, best.entry.name)?.[0];
-  if (!item) return;
-  // a gem row has no count
-  if (item.namespace === "GEM") {
-    count = 1;
-    countHidden = false;
-  }
-  return { count, name: best.entry.name, item, level, countHidden };
+  if (!best || best.cost > maxCost || second - best.cost < MARGIN) return;
+  return best.entry;
 }
 
 let folded: Array<(typeof fuzzyNames)[number] & { folded: string }> = [];
@@ -781,6 +863,262 @@ function hiddenCost(
     prev = curr;
   }
   return prev[m];
+}
+
+// The tome's lists (tome-book.ts) tell which rewards can stand in a row:
+// between the rows read clearly, a page holds only rewards of its list that
+// come between theirs. A row the cursor or the OCR spoiled is read again
+// against those few, so it costs more to get wrong.
+const BOOK_MAX_COST = 2.5;
+
+// a level after a name: "Uncut Skill Gem (Level 19)"
+const LEVEL_END = /\s*\(\D*?(\d{1,2})\D*\)$/u;
+
+// the reading names the book's reward; a reward of no set level ("Uncut
+// Skill Gem") shows the level the player gets
+function sameItem(item: BaseType, reward: BookReward): boolean {
+  return (
+    item.refName === reward.refName ||
+    (!LEVEL_END.test(reward.refName) &&
+      item.refName.replace(LEVEL_END, "") === reward.refName)
+  );
+}
+
+// a row read clearly is its reward; any reward may stand in other rows
+function fits(row: Row, reward: BookReward): boolean {
+  if (!row.item || row.hidden) return true;
+  return (
+    sameItem(row.item, reward) && (!row.counted || row.count === reward.count)
+  );
+}
+
+/**
+ * Where the rows (top to bottom) may stand in a list, in its order: from
+ * the first place a row fits after the rows above it to the last before the
+ * rows below it; none when the list does not hold them.
+ */
+function place(rows: Row[], list: BookReward[]): Array<[number, number]> {
+  const firsts: number[] = [];
+  for (let i = 0, j = 0; i < rows.length; i++, j++) {
+    while (j < list.length && !fits(rows[i], list[j])) j++;
+    if (j >= list.length) return [];
+    firsts.push(j);
+  }
+  const spans: Array<[number, number]> = [];
+  for (let i = rows.length - 1, j = list.length - 1; i >= 0; i--, j--) {
+    while (!fits(rows[i], list[j])) j--;
+    spans[i] = [firsts[i], j];
+  }
+  return spans;
+}
+
+function bookItem(reward: BookReward): BaseType | undefined {
+  const order: Namespace[] =
+    reward.cat === "Gems"
+      ? ["GEM", "ITEM"]
+      : reward.cat === "Uniques"
+        ? ["UNIQUE", "ITEM"]
+        : NAMESPACES;
+  for (const ns of order) {
+    const found = ITEM_BY_REF(ns, reward.refName);
+    if (found?.length) return found[0];
+  }
+}
+
+function useBook(
+  rows: Row[],
+  texts: TextLine[],
+  book: TomeBook,
+  labels: string[],
+): Row[] {
+  const anchored = rows.some((row) => row.item && !row.hidden);
+  const placed = anchored
+    ? book.flatMap((list) => {
+        const spans = list.length >= rows.length ? place(rows, list) : [];
+        return spans.length ? [{ list, spans }] : [];
+      })
+    : [];
+  if (!placed.length) return rows;
+
+  const result = rows.map((row, i) => {
+    const options = placed.flatMap(({ list, spans }) =>
+      list
+        .slice(spans[i][0], spans[i][1] + 1)
+        .filter((reward) => fits(row, reward)),
+    );
+    return settle(row, options, labels);
+  });
+  // text in the page's column that named no item: a row the OCR spoiled
+  for (const line of texts) {
+    const below = rows.findIndex((row) => row.line.y > line.y);
+    const above = (below < 0 ? rows.length : below) - 1;
+    const options = placed.flatMap(({ list, spans }) =>
+      list.slice(
+        above >= 0 ? spans[above][0] + 1 : 0,
+        below >= 0 ? spans[below][1] : list.length,
+      ),
+    );
+    const seen = plainText(line.text);
+    const reading =
+      seen && readFromBook(seen, options, labels, plainMaxCost(seen));
+    if (reading?.item && !reading.unread) result.push({ ...reading, line });
+  }
+  return result;
+}
+
+// a row read clearly keeps its reading, with the count its list gives when
+// the OCR took the count for letters; others are read against the options
+function settle(row: Row, options: BookReward[], labels: string[]): Row {
+  if (row.item && !row.hidden) {
+    if (row.counted || row.item.namespace === "GEM") return row;
+    const count = onlyCount(
+      options.filter((reward) => sameItem(row.item!, reward)),
+    );
+    return count != null ? { ...row, count } : row;
+  }
+  const seen = row.hidden ?? plainText(row.line.text);
+  if (!seen) return row;
+  const max = row.hidden ? BOOK_MAX_COST : plainMaxCost(seen);
+  const reading = readFromBook(seen, options, labels, max);
+  // the new reading replaces what the row could not tell
+  const reset = { unread: undefined, countHidden: undefined };
+  return reading ? { ...row, ...reset, ...reading, line: row.line } : row;
+}
+
+function onlyCount(rewards: BookReward[]): number | undefined {
+  const counts = new Set(rewards.map((reward) => reward.count));
+  return counts.size === 1 ? [...counts][0] : undefined;
+}
+
+// a row's text read away from the cursor: every letter as sure as another
+function plainText(text: string): SeenText | undefined {
+  let rest = normalizeName(text);
+  let count = 1;
+  let counted = false;
+  let match = /^(\d{1,4}) ?[xX×хХ] ?/u.exec(rest);
+  if (match) {
+    count = Number(match[1]);
+    counted = true;
+    rest = rest.slice(match[0].length);
+  } else if ((match = /^(\S{0,2}?) ?[xX×хХ] /u.exec(rest))) {
+    count = misreadCount(match[1]);
+    counted = sureCount(match[1]);
+    rest = rest.slice(match[0].length);
+  }
+  match = /^[^:]{0,20}: ?/u.exec(rest);
+  if (match) rest = rest.slice(match[0].length);
+  let level: number | undefined;
+  match = LEVEL_END.exec(rest);
+  if (match) {
+    level = Number(match[1]);
+    rest = rest.slice(0, rest.length - match[0].length);
+  }
+  const chars = [...fold(rest)];
+  if (chars.length < 3) return;
+  const slack = Math.max(2, Math.round(chars.length * 0.15));
+  return {
+    chars,
+    costs: chars.map(() => 1),
+    shortest: chars.length - slack,
+    longest: chars.length + slack,
+    clear: chars.length,
+    count,
+    counted,
+    countHidden: false,
+    level,
+  };
+}
+
+// a few letters of a name read wrong, as the OCR does on a bad day
+function plainMaxCost(seen: SeenText): number {
+  return Math.max(1.5, 0.2 * seen.chars.length);
+}
+
+/**
+ * The reward among `options` that the letters read clearly name. A gem's
+ * row may still show its label ("Skill: "): the cursor hid its colon, or the
+ * OCR read a comma.
+ */
+function readFromBook(
+  seen: SeenText,
+  options: BookReward[],
+  labels: string[],
+  maxCost: number,
+): Omit<Row, "line"> | undefined {
+  if (seen.clear < 2) return;
+  const rewards = new Map(options.map((reward) => [reward.refName, reward]));
+  const names = [...rewards.values()].flatMap((reward) => {
+    const item = bookItem(reward);
+    const name = item?.name ?? reward.refName;
+    const level = LEVEL_END.exec(name);
+    // "Uncut Skill Gem (Level 19)" is not a row that shows level 20
+    if (level && seen.level != null && Number(level[1]) !== seen.level) {
+      return [];
+    }
+    const base = fold(level ? name.slice(0, level.index) : name);
+    const written = reward.cat === "Gems" ? ["", ...labels] : [""];
+    return written.map((label) => ({
+      key: reward.refName,
+      folded: label + base,
+      reward,
+      item,
+    }));
+  });
+  const best = bestName(seen, names, maxCost);
+  if (!best) return;
+  const { reward, item } = best;
+  // a gem row has no count
+  if (item?.namespace === "GEM") {
+    const { level } = seen;
+    return { count: 1, name: item.name, item, level, countHidden: false };
+  }
+  let { count, countHidden } = seen;
+  const listed = onlyCount(options.filter((r) => r.refName === reward.refName));
+  if (!seen.counted && listed != null) {
+    count = listed;
+    countHidden = false;
+  }
+  // a reward of no set level is priced by the level the row shows
+  const anyLevel =
+    item != null &&
+    !LEVEL_END.test(reward.refName) &&
+    Boolean(
+      ITEM_BY_REF(item.namespace, `${reward.refName} (Level 20)`)?.length,
+    );
+  return {
+    count,
+    counted: seen.counted,
+    countHidden,
+    name: item?.name ?? reward.refName,
+    item,
+    level: seen.level,
+    unread: anyLevel && seen.level == null ? true : undefined,
+  };
+}
+
+/** Lines of the page's column that no row took: text the OCR spoiled. */
+function columnText(
+  lines: TextLine[],
+  rows: Row[],
+  page: Row[],
+  height: number,
+): TextLine[] {
+  const right = median(page.map((row) => row.line.x + row.line.width));
+  if (right === undefined) return [];
+  const widest = Math.max(...page.map((row) => row.line.width));
+  const mids = page.map((row) => middle(row.line)).sort((a, b) => a - b);
+  const gaps = mids.slice(1).map((y, i) => y - mids[i]);
+  const reach = 3 * Math.max(6 * height, ...gaps);
+  const taken = new Set(rows.map((row) => row.line));
+  return lines.filter(
+    (line) =>
+      !taken.has(line) &&
+      Math.abs(line.x + line.width - right) <= height &&
+      line.x >= right - widest - 4 * height &&
+      middle(line) >= mids[0] - reach &&
+      middle(line) <= mids[mids.length - 1] + reach &&
+      /\p{L}.*\p{L}.*\p{L}/u.test(line.text),
+  );
 }
 
 /** The poe.ninja query of a reward (`findPriceByQuery`). */

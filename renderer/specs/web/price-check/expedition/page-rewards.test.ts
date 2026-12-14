@@ -6,6 +6,7 @@ import {
   rewardPriceQuery,
   TextLine,
 } from "@/web/price-check/expedition/page-rewards";
+import { loadTomeBook } from "@/web/price-check/expedition/tome-book";
 import { setupTests } from "@specs/vitest.setup";
 
 const line = (
@@ -225,5 +226,55 @@ describe("Runeshape Tome rewards read from the screen", () => {
       "1x Grim Pillars",
       "1x Bitter Dead",
     ]);
+  });
+
+  it("reads rows under the cursor again against the tome's lists", async () => {
+    const book = await loadTomeBook();
+    expect(book?.length).toBeGreaterThan(0);
+    const show = (rewards: PageReward[]) =>
+      rewards.map((r) =>
+        r.unread
+          ? "unread"
+          : `${r.countHidden ? "?" : r.count}x ${r.item?.refName}`,
+      );
+
+    // the "6" of "6x Arcanist's Etcher" hidden: the page's list has only
+    // six Etchers between six Whetstones and six Scraps
+    const etcher = TOME.map((l) =>
+      l.y === 238 ? line("x Arcanist's Etcher", 505, 238, 210) : l,
+    );
+    expect(show(readPageRewards(etcher, { x: 462, y: 240 }, book))[1]).toBe(
+      "6x Arcanist's Etcher",
+    );
+
+    // "Ski[ll: Gr]im Pillars": the label's colon hidden too
+    const gems = [
+      line("Verisium Pile", 475, 144, 147),
+      line("Support: Scouring Flame", 348, 207, 274, 26),
+      line("Support: Runeforged Blades", 313, 270, 309, 26),
+      line("Skill: Verisium Manifestations", 285, 333, 337),
+      line("Skill: Powered by Verisium", 322, 396, 300, 26),
+      line("Skill: Remnants of Kalguur", 323, 459, 300, 26),
+      line("Ski", 430, 522, 30),
+      line("Pillars", 556, 522, 66),
+      line("Skill: Bitter Dead", 436, 585, 188),
+    ];
+    const cursor = { x: 508, y: 524 };
+    expect(show(readPageRewards(gems, cursor))[5]).toBe("unread");
+    expect(show(readPageRewards(gems, cursor, book))[5]).toBe(
+      "1x Grim Pillars",
+    );
+
+    // over "1x Perfect": both "Exalted Orb" and "Perfect Exalted Orb" come
+    // after a Perfect Chaos Orb in some list, so it stays unread
+    const exalted = readPageRewards(
+      [
+        line("IX Perfect Chaos Orb", 465, 218, 230),
+        line("Exalted Orb", 568, 326, 127),
+      ],
+      { x: 520, y: 328 },
+      book,
+    );
+    expect(show(exalted)).toEqual(["1x Perfect Chaos Orb", "unread"]);
   });
 });

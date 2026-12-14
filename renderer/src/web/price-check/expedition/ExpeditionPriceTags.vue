@@ -37,15 +37,17 @@
 // Exile Lens: the value of each Runeshape Tome reward right after its row
 // on the page the core read from the screen, without a window: the game
 // keeps focus, Esc hides them. The overlay covers the game window the text
-// was read from, so the rows' pixels map to the overlay by its size. Where
-// the game's cursor hid a row, its tag says so; where it hid only the
-// count, the tag gives the price of one.
-import { computed } from "vue";
+// was read from, so the rows' pixels map to the overlay by its size. Rows
+// the cursor or the OCR spoiled are read again against the tome's lists of
+// rewards (tome-book.ts). Where the game's cursor still hid a row, its tag
+// says so; where it hid only the count, the tag gives the price of one.
+import { computed, shallowRef } from "vue";
 import type { IpcEventPayload } from "@ipc/types";
 import { useI18nNs } from "@/web/i18n";
 import { usePoeninja } from "@/web/background/Prices";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { readPageRewards, rewardPriceQuery } from "./page-rewards";
+import { loadTomeBook, type TomeBook } from "./tome-book";
 
 const props = defineProps<{
   page: IpcEventPayload<"MAIN->CLIENT::ocr-text">;
@@ -70,8 +72,14 @@ const scale = computed(() => {
   return { x: 1 / dpr, y: 1 / dpr };
 });
 
+// the tome's lists of rewards, once loaded
+const book = shallowRef<TomeBook>();
+loadTomeBook().then((loaded) => {
+  book.value = loaded;
+});
+
 const rewards = computed(() =>
-  readPageRewards(props.page.lines ?? [], props.page.cursor),
+  readPageRewards(props.page.lines ?? [], props.page.cursor, book.value),
 );
 
 const tags = computed(() => {
