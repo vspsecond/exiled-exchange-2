@@ -15,7 +15,7 @@
         fraction
       />
       <span v-else class="px-1 text-gray-500">{{
-        tag.pending ? "…" : "—"
+        tag.pending ? "…" : t(":no_price")
       }}</span>
       <span v-if="tag.best" class="el-chip el-chip-accent">{{
         t(":best")
