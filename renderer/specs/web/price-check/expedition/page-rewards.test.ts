@@ -52,6 +52,34 @@ describe("Runeshape Tome rewards read from the screen", () => {
     ]);
   });
 
+  it("joins a row Windows split at a wide space", () => {
+    // Windows OCR of a page of runes: "1x Greater Storm" and "Rune"
+    const rewards = readPageRewards([
+      line("GAME PAUSED", 1122, 188, 316, 35),
+      line("IX Greater Storm", 464, 220, 186, 18),
+      line("Rune", 661, 220, 54, 18),
+      line("IX Greater Desert Rune", 459, 283, 256, 18),
+      line("IX Greater Iron", 484, 346, 164, 18),
+      line("Rune", 660, 346, 55, 18),
+      line("IX Greater Glacial", 456, 407, 192),
+      line("Rune", 660, 409, 54, 18),
+      line("IX Storm Rune", 554, 472, 161, 18),
+      line("IX Desert Rune", 550, 535, 164, 18),
+      line("IX Iron Rune", 575, 598, 140, 18),
+      line("IX Glacial Rune", 547, 659, 167),
+    ]);
+    expect(rewards.map((r) => [r.count, r.item?.refName])).toEqual([
+      [1, "Greater Storm Rune"],
+      [1, "Greater Desert Rune"],
+      [1, "Greater Iron Rune"],
+      [1, "Greater Glacial Rune"],
+      [1, "Storm Rune"],
+      [1, "Desert Rune"],
+      [1, "Iron Rune"],
+      [1, "Glacial Rune"],
+    ]);
+  });
+
   it("forgives small OCR mistakes and keeps rows it cannot price", () => {
     const rewards = readPageRewards([
       line("6x Blacksmlth's Whetstone", 411, 175, 304),

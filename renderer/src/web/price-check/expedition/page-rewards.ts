@@ -188,6 +188,18 @@ function misreadCount(token: string): number {
   return /^[1-9]\d?$/u.test(digits) ? Number(digits) : 1;
 }
 
+// the count was letters that look like digits ("IX" for "1x"), not a guess
+function sureCount(token: string): boolean {
+  return /^[Il|i!Іі][Il|i!ІіOo]?$/u.test(token);
+}
+
+// "6x Chaos Orb", "IX Chaos Orb": the text starts with a row's count
+function startsWithCount(text: string): boolean {
+  const clean = normalizeName(text);
+  const misread = COUNT_MISREAD.exec(clean);
+  return COUNT_FIRST.test(clean) || (misread != null && sureCount(misread[1]));
+}
+
 /**
  * The page's reward rows among all text read from the game window. The
  * rows of a page end at the same right edge (right-aligned) while other
@@ -199,25 +211,33 @@ export function readPageRewards(
   lines: TextLine[],
   cursor?: Point,
 ): PageReward[] {
-  const rows: PageReward[] = [];
-  for (const line of lines) {
-    const row = readRow(line.text);
-    if (row) rows.push({ ...row, line });
-  }
+  const known = new Map<string, Omit<PageReward, "line"> | undefined>();
+  const read = (text: string) => {
+    if (!known.has(text)) known.set(text, readRow(text));
+    return known.get(text);
+  };
+  const rowsOf = (from: TextLine[]) =>
+    from.flatMap((line): PageReward[] => {
+      const row = read(line.text);
+      return row ? [{ ...row, line }] : [];
+    });
   const height =
-    median(rows.map((row) => row.line.height)) ??
+    median(rowsOf(lines).map((row) => row.line.height)) ??
     median(lines.map((line) => line.height)) ??
     20;
   const radius = CURSOR_RADIUS * height;
+  // the disc, or the letters right next to it, which it may have cut short
+  const nearCursor = (line: TextLine) =>
+    cursor !== undefined && touches(line, cursor, radius + 2 * height);
+  const joined = joinPieces(lines, nearCursor, read);
+  const rows = rowsOf(joined);
   // the page is found by the rows the cursor leaves alone
-  const clear = cursor
-    ? rows.filter((row) => !touches(row.line, cursor, radius + 2 * height))
-    : rows;
+  const clear = rows.filter((row) => !nearCursor(row.line));
   const page = pickColumn(clear.length ? clear : rows, cursor);
-  const read = cursor
-    ? readUnderCursor(lines, rows, page, cursor, height)
+  const result = cursor
+    ? readUnderCursor(joined, rows, page, cursor, height)
     : [...page];
-  return read.sort((a, b) => a.line.y - b.line.y);
+  return result.sort((a, b) => a.line.y - b.line.y);
 }
 
 function pickColumn(rows: PageReward[], cursor?: Point): PageReward[] {
@@ -254,6 +274,99 @@ function distance2d(line: TextLine, point: Point): number {
   const dx = Math.max(line.x - point.x, 0, point.x - (line.x + line.width));
   const dy = Math.max(line.y - point.y, 0, point.y - (line.y + line.height));
   return Math.hypot(dx, dy);
+}
+
+const middle = (line: TextLine) => line.y + line.height / 2;
+
+function joinLines(pieces: TextLine[]): TextLine {
+  const first = pieces[0];
+  const last = pieces[pieces.length - 1];
+  const top = Math.min(...pieces.map((piece) => piece.y));
+  return {
+    text: pieces.map((piece) => piece.text).join(" "),
+    x: first.x,
+    y: top,
+    width: last.x + last.width - first.x,
+    height: Math.max(...pieces.map((piece) => piece.y + piece.height)) - top,
+  };
+}
+
+/**
+ * Windows splits a row at a wide space: "1x Greater Storm" and "Rune".
+ * Pieces side by side on one line, as tall as each other and about a space
+ * apart, are read as one row when together they name an item; other pieces
+ * of such a line become one line of text. Pieces near the cursor are left
+ * to `readUnderCursor`, which joins them its own way.
+ */
+function joinPieces(
+  lines: TextLine[],
+  skip: (line: TextLine) => boolean,
+  read: (text: string) => Omit<PageReward, "line"> | undefined,
+): TextLine[] {
+  const next = new Map<TextLine, TextLine>();
+  const joinedTo = new Set<TextLine>();
+  for (const a of lines) {
+    let best: TextLine | undefined;
+    for (const b of lines) {
+      const low = Math.min(a.height, b.height);
+      const gap = b.x - (a.x + a.width);
+      if (
+        b.x > a.x + a.width / 2 &&
+        low / Math.max(a.height, b.height) >= 0.7 &&
+        Math.abs(middle(a) - middle(b)) < low / 2 &&
+        gap >= -low / 4 &&
+        gap <= 1.2 * low &&
+        (!best || b.x < best.x)
+      ) {
+        best = b;
+      }
+    }
+    if (best && !joinedTo.has(best)) {
+      next.set(a, best);
+      joinedTo.add(best);
+    }
+  }
+
+  const result: TextLine[] = [];
+  for (const start of lines) {
+    if (joinedTo.has(start)) continue;
+    const chain = [start];
+    for (let piece = next.get(start); piece; piece = next.get(piece)) {
+      chain.push(piece);
+    }
+    if (chain.length === 1 || chain.some(skip)) {
+      result.push(...chain);
+      continue;
+    }
+    // the longest pieces that name an item, from the left
+    let text: TextLine[] = [];
+    const flush = () => {
+      if (text.length) result.push(joinLines(text));
+      text = [];
+    };
+    for (let from = 0; from < chain.length;) {
+      let to = chain.length - 1;
+      let line: TextLine | undefined;
+      for (; to >= from; to--) {
+        const pieces = chain.slice(from, to + 1);
+        const joined = pieces.length > 1 ? joinLines(pieces) : pieces[0];
+        if (read(joined.text)?.item) {
+          line = joined;
+          break;
+        }
+      }
+      if (line) {
+        flush();
+        result.push(line);
+        from = to + 1;
+      } else {
+        text.push(chain[from]);
+        from++;
+      }
+    }
+    flush();
+  }
+  return result;
 }
 
 // The game's cursor is a disc about four text heights wide drawn over the
@@ -322,12 +435,10 @@ function readUnderCursor(
       continue;
     }
     // the text line's pieces, left to right, up to a gap no letters explain
-    const middle = line.y + line.height / 2;
     const level = lines
       .filter(
         (other) =>
-          onPage(other) &&
-          Math.abs(other.y + other.height / 2 - middle) < height / 2,
+          onPage(other) && Math.abs(middle(other) - middle(line)) < height / 2,
       )
       .sort((a, b) => a.x - b.x);
     const pieces = connected(level, line, 2 * radius + height);
@@ -340,8 +451,9 @@ function readUnderCursor(
     const lastHalf = halfChord(last, cursor, radius);
     const letter = first.width / Math.max(1, first.text.length);
     // the disc covers where the row's text would begin or end (the OCR
-    // also loses the letters just past it)
+    // also loses the letters just past it); a count read begins the row
     const startHidden =
+      !startsWithCount(first.text) &&
       first.x > cursor.x - firstHalf - letter &&
       first.x <= cursor.x + firstHalf + 2 * height;
     const endHidden =
@@ -377,11 +489,7 @@ function readUnderCursor(
 
     // read whole despite the cursor: as read
     const whole = pieces.length === 1 ? readRow(first.text) : undefined;
-    if (
-      whole?.item &&
-      !endHidden &&
-      (!startHidden || COUNT_FIRST.test(normalizeName(first.text)))
-    ) {
+    if (whole?.item && !endHidden && !startHidden) {
       result.push({ ...whole, line: first });
       continue;
     }
