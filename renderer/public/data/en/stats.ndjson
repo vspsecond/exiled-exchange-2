@@ -1991,6 +1991,7 @@
 {"ref": "Grants Skill: Raise Shield", "better": 0, "matchers": [{"string": "Grants Skill: Raise Shield"}], "trade": {"ids": null}, "id": "raise_shield"}
 {"ref": "Grants Skill: Rend", "better": 0, "matchers": [{"string": "Grants Skill: Rend"}], "trade": {"ids": null}}
 {"ref": "Grants Skill: Shadowstep", "better": 0, "matchers": [{"string": "Grants Skill: Shadowstep"}], "trade": {"ids": null}}
+{"ref": "Grants Skill: Shrapnel Trap", "better": 0, "matchers": [{"string": "Grants Skill: Shrapnel Trap"}], "trade": {"ids": null}}
 {"ref": "Grants Skill: Shred", "better": 0, "matchers": [{"string": "Grants Skill: Shred"}], "trade": {"ids": null}}
 {"ref": "Grants Skill: Siege of Sands", "better": 0, "matchers": [{"string": "Grants Skill: Siege of Sands"}], "trade": {"ids": null}}
 {"ref": "Grants Skill: Skeletal Warrior", "better": 0, "matchers": [{"string": "Grants Skill: Skeletal Warrior"}], "trade": {"ids": null}}
