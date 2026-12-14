@@ -87,5 +87,17 @@ describe("Runeshape Tome rewards read from the screen", () => {
       [2, "Runic Alloy"],
       [3, "Artificer's Orb"],
     ]);
+
+    // another page: "1x" read as "nx"
+    const page = readPageRewards([
+      line("6x Blacksmith's Whetstone", 394, 149, 304),
+      line("nx Protective Alloy", 490, 212, 207),
+      line("IX Chaos Orb", 553, 275, 144),
+    ]);
+    expect(page.map((r) => [r.count, r.item?.refName])).toEqual([
+      [6, "Blacksmith's Whetstone"],
+      [1, "Protective Alloy"],
+      [1, "Chaos Orb"],
+    ]);
   });
 });

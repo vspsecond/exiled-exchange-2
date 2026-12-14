@@ -35,8 +35,9 @@ const NAMESPACES: Namespace[] = ["ITEM", "GEM", "UNIQUE"];
 // "6x Name", "6 x Name", "6× Name" (and a Cyrillic "х"), or "Name x6"
 const COUNT_FIRST = /^(\d{1,4})\s*[xX×хХ]\s*(\S.*)$/u;
 const COUNT_LAST = /^(\S.*?)\s*[xX×хХ]\s*(\d{1,4})$/u;
-// the OCR takes the "1" of "1x" for a letter: "IX Crackling Flux", "lx ..."
-const COUNT_ONE_AS_LETTER = /^([Il|i!Іі]{1,2})\s*[xX×хХ]\s+(\S.*)$/u;
+// the OCR misreads the "1" of "1x": "IX Crackling Flux", "nx Protective
+// Alloy", or drops it: "x Chaos Orb"
+const COUNT_MISREAD = /^(\S{0,2}?)\s*[xX×хХ]\s+(\S.*)$/u;
 // a number in brackets at the end: "(Level 12)", "(Уровень 12)"
 const LEVEL = /^(.*\S)\s*\(\D*?(\d{1,2})\D*\)$/u;
 
@@ -155,13 +156,19 @@ function readRow(text: string): Omit<PageReward, "line"> | undefined {
   if (found || row.counted) {
     return { count: row.count, name: row.name, ...found };
   }
-  // "IX Crackling Flux": a count of one only before an item's name
-  const one = COUNT_ONE_AS_LETTER.exec(normalizeName(text));
-  const named = one ? findRewardItem(one[2]) : undefined;
-  if (one && named) {
-    return { count: Number("1".repeat(one[1].length)), name: one[2], ...named };
+  // "nx Protective Alloy": a misread count only before an item's name
+  const misread = COUNT_MISREAD.exec(normalizeName(text));
+  const named = misread ? findRewardItem(misread[2]) : undefined;
+  if (misread && named) {
+    return { count: misreadCount(misread[1]), name: misread[2], ...named };
   }
   // plain text that names no item is not a reward
+}
+
+function misreadCount(token: string): number {
+  // "II" or "IO" for "11" or "10"; any other letter stood for a "1"
+  const digits = token.replace(/[Il|i!Іі]/gu, "1").replace(/[Oo]/gu, "0");
+  return /^[1-9]\d?$/u.test(digits) ? Number(digits) : 1;
 }
 
 /**
@@ -185,10 +192,8 @@ export function readPageRewards(
     const right = row.line.x + row.line.width;
     const column = columns.find((col) => {
       const first = col[0].line;
-      const tolerance = Math.max(
-        6,
-        Math.round(Math.min(first.height, row.line.height) / 2),
-      );
+      // a letter more or less read at the end moves the edge
+      const tolerance = Math.max(8, Math.min(first.height, row.line.height));
       return Math.abs(first.x + first.width - right) <= tolerance;
     });
     if (column) column.push(row);
