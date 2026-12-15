@@ -219,7 +219,13 @@ export const usePoeninja = createGlobalState(() => {
 
       const ninjaXchg = parseXchg(jsonBlob);
 
-      PRICES_DB = splitJsonBlob(jsonBlob, ninjaSchema);
+      PRICES_DB = splitJsonBlob(jsonBlob, ninjaSchema).concat(
+        await fetchMissingExchanges(
+          league.id,
+          ninjaSchema,
+          downloadController.signal,
+        ),
+      );
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
@@ -546,6 +552,87 @@ function splitJsonBlob(jsonBlob: string, schema: NinjaSchema): PriceDatabase {
   return database;
 }
 
+// Exile Lens: poe.ninja exchange categories that the namespace map of
+// api.exiledexchange2.dev does not list yet (a new league's currency), read
+// from poe.ninja itself until the cache has them. `type` is the category in
+// poe.ninja's API, `url` its page on poe.ninja (see poe.ninja's sitemap).
+const EXTRA_NINJA_EXCHANGES: NinjaSchemaV1["map"] = [
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "forgemarks-and-bloodmarks",
+    type: "Forgemarks",
+  },
+];
+
+interface NinjaExchangeOverview {
+  core: { primary: string; rates: Record<string, number> };
+  lines: Array<{
+    id: string;
+    primaryValue: number;
+    volumePrimaryValue?: number;
+    maxVolumeCurrency?: string;
+    maxVolumeRate?: number;
+    sparkline?: NinjaDenseExchangeInfo["sparkline"];
+  }>;
+  items: Array<{ id: string; name: string; detailsId: string }>;
+}
+
+async function fetchMissingExchanges(
+  league: string,
+  schema: NinjaSchema,
+  signal: AbortSignal,
+): Promise<PriceDatabase> {
+  const database: PriceDatabase = [];
+  for (const extra of EXTRA_NINJA_EXCHANGES) {
+    if (schema.map.some((entry) => entry.type === extra.type)) continue;
+    try {
+      const response = await Host.proxy(
+        `poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${extra.type}`,
+        { signal },
+      );
+      const lines = toDenseLines(extra.type, await response.json());
+      if (lines) {
+        database.push({ ns: extra.ns, cx: extra.cx, url: extra.url, lines });
+      }
+    } catch (e) {
+      if (signal.aborted) throw e;
+      console.warn(e);
+    }
+  }
+  return database;
+}
+
+// The overview in the cache's form, which findPriceByQuery searches as text:
+// `name` and `primaryValue` first, `sparkline` last, values in divines (the
+// cache's primary currency; poe.ninja's is exalted in some leagues)
+function toDenseLines(
+  type: string,
+  overview: NinjaExchangeOverview,
+): string | undefined {
+  const { primary, rates } = overview.core;
+  const toDivines = primary === "divine" ? 1 : rates.divine;
+  if (!toDivines) return undefined;
+
+  const items = new Map(overview.items.map((item) => [item.id, item]));
+  const lines: NinjaDenseExchangeInfo[] = [];
+  for (const line of overview.lines) {
+    const item = items.get(line.id);
+    if (!item) continue;
+    lines.push({
+      name: item.name,
+      primaryValue: line.primaryValue * toDivines,
+      detailsId: item.detailsId,
+      id: line.id,
+      volumePrimaryValue: (line.volumePrimaryValue ?? 0) * toDivines,
+      maxVolumeCurrency: line.maxVolumeCurrency ?? "",
+      maxVolumeRate: line.maxVolumeRate ?? 0,
+      sparkline: line.sparkline ?? { totalChange: 0, data: [] },
+    });
+  }
+  return JSON.stringify({ type, lines });
+}
+
 export function displayRounding(
   value: number,
   fraction: boolean = false,
@@ -596,4 +683,5 @@ export function displayRounding(
 export const __testExports = {
   parseXchg,
   splitJsonBlob,
+  toDenseLines,
 };

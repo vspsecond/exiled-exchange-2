@@ -44,4 +44,38 @@ describe("useTradeApi", () => {
     const result = __testExports.splitJsonBlob(blob, blobSchema);
     expect(result).toHaveLength(1);
   });
+
+  it("toDenseLines", () => {
+    // poe.ninja's own overview; in hardcore its primary currency is exalted
+    const overview = {
+      core: { primary: "exalted", rates: { divine: 0.02, chaos: 0.6 } },
+      lines: [
+        {
+          id: "incurable-hide",
+          primaryValue: 50,
+          volumePrimaryValue: 1000,
+          maxVolumeCurrency: "chaos",
+          maxVolumeRate: 0.5,
+          sparkline: { totalChange: 3, data: [null, 1, 3] },
+        },
+      ],
+      items: [
+        {
+          id: "incurable-hide",
+          name: "Incurable Hide",
+          detailsId: "incurable-hide",
+        },
+      ],
+    };
+
+    const lines = __testExports.toDenseLines("Forgemarks", overview)!;
+    // what findPriceByQuery searches for, and the end of the entry
+    const start = lines.indexOf('{"name":"Incurable Hide","primaryValue":');
+    const end = lines.indexOf("}}", start) + 2;
+    const entry = JSON.parse(lines.slice(start, end));
+    expect(entry.primaryValue).toBeCloseTo(1);
+    expect(entry.volumePrimaryValue).toBeCloseTo(20);
+    expect(entry.detailsId).toBe("incurable-hide");
+    expect(lines.startsWith('{"type":"Forgemarks"')).toBe(true);
+  });
 });
