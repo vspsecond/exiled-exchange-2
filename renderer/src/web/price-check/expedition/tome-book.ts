@@ -16,6 +16,18 @@ export interface BookReward {
 /** One list per rune and place: every reward its page may show, in order. */
 export type TomeBook = BookReward[][];
 
+/**
+ * How the Russian game writes the rewards that the item data does not know
+ * (from poe2db.tw/ru). The unique rows ("Уникальный пояс") are told apart by
+ * their word instead (`UNIQUE_ROW`).
+ */
+export const ITEMLESS_NAMES: Record<string, string[]> = {
+  "Medved's Boon": ["Дар Медведю"],
+  "Olroth's Boon": ["Дар Олроту"],
+  "Uhtred's Boon": ["Дар Утреду"],
+  "Vorana's Boon": ["Дар Воране"],
+};
+
 interface RemnantsData {
   recipes: Record<string, number[]>;
   rewards: Array<{ refReward: string; count: number; cat: string }>;

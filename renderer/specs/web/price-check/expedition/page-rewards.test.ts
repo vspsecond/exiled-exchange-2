@@ -8,6 +8,7 @@ import {
   TextLine,
 } from "@/web/price-check/expedition/page-rewards";
 import { loadTomeBook } from "@/web/price-check/expedition/tome-book";
+import { jokeKind } from "@/web/price-check/expedition/jokes";
 import { setupTests } from "@specs/vitest.setup";
 
 const line = (
@@ -153,6 +154,45 @@ describe("Runeshape Tome rewards read from the screen", () => {
       name: "Uncut Skill Gem (Level 12)",
       variant: undefined,
     });
+  });
+
+  it("keeps the rows of rewards the item data does not know", async () => {
+    const show = (rewards: PageReward[]) =>
+      rewards.map(
+        (r) => `${r.count}x ${r.item?.refName ?? `${r.name} (${r.cat})`}`,
+      );
+    // Windows OCR of a page whose unique row shows no count
+    const page = readPageRewards([
+      line("Runeshape Combinati0M", 252, 131, 224, 29),
+      line("Unique Jewellery", 502, 188, 188, 26),
+      line("3x Orb of Alchemy", 485, 251, 205, 26),
+      line("3x Exalted Orb", 530, 314, 160, 21),
+      line("IX Regal Orb", 554, 566, 136, 26),
+    ]);
+    expect(show(page)).toEqual([
+      "1x Unique Jewellery (Uniques)",
+      "3x Orb of Alchemy",
+      "3x Exalted Orb",
+      "1x Regal Orb",
+    ]);
+    expect(jokeKind(page[0])).toBe("unique");
+    // other rewards of no item, known from the book: "Verisium Pile"
+    const book = await loadTomeBook();
+    const gems = readPageRewards(
+      [
+        line("Verisium Pile", 475, 144, 147),
+        line("Support: Scouring Flame", 348, 207, 274),
+        line("Skill: Grim Pillars", 430, 522, 192),
+      ],
+      undefined,
+      book,
+    );
+    expect(show(gems)).toEqual([
+      "1x Verisium Pile (Currency)",
+      "1x Scouring Flame",
+      "1x Grim Pillars",
+    ]);
+    expect(jokeKind(gems[0])).toBe("currency");
   });
 
   it("reads the gem after a row's label", () => {
@@ -317,7 +357,8 @@ describe("Runeshape Tome rewards read from the screen", () => {
     ];
     const cursor = { x: 508, y: 524 };
     expect(show(readPageRewards(gems, cursor))[5]).toBe("unread");
-    expect(show(readPageRewards(gems, cursor, book))[5]).toBe(
+    // with the book, the "Verisium Pile" row comes first
+    expect(show(readPageRewards(gems, cursor, book))[6]).toBe(
       "1x Grim Pillars",
     );
 
@@ -376,6 +417,19 @@ describe("Runeshape Tome rewards in Russian", () => {
       // "О)" is surely a count, not surely of one
       "?x Armourer's Scrap",
     ]);
+  });
+
+  it("keeps the unique rows, which show no count", () => {
+    const rewards = readPageRewards([
+      line("Уникальный пояс", 514, 220, 200, 22),
+      ...RUNES.slice(1, 3),
+    ]);
+    expect(rewards.map((r) => r.item?.refName ?? r.cat)).toEqual([
+      "Uniques",
+      "Greater Desert Rune",
+      "Greater Iron Rune",
+    ]);
+    expect(jokeKind(rewards[0])).toBe("belt");
   });
 
   it("takes a row that lost its start only as its list allows", async () => {

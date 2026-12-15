@@ -9,7 +9,7 @@ import {
   ITEM_NS_NAMES,
   UNIQUE_NS_NAMES,
 } from "@/assets/data";
-import type { BookReward, TomeBook } from "./tome-book";
+import { ITEMLESS_NAMES, type BookReward, type TomeBook } from "./tome-book";
 
 export interface TextLine {
   text: string;
@@ -32,6 +32,9 @@ export interface PageReward {
   countHidden?: boolean;
   // the cursor hid too much of the row to tell what it gives
   unread?: boolean;
+  // the tome's category ("Uniques", "Runes") of a reward the item data does
+  // not know: it has no price, and its joke suits the category
+  cat?: string;
   line: TextLine;
 }
 
@@ -76,6 +79,9 @@ const COUNT_BRACKET = /^(\S.*?)\s*\(\s*([1-9]\d{0,3})\s*\)$/u;
 // for "(1)"
 const COUNT_BRACKET_MISREAD =
   /^(\S.*?)\s*(?:[([{]\s*([\dбБIl|iІі!]{1,3})\s*([)\]}'’]?)|\s[ОоOo0]\))$/u;
+// the tome's random uniques, which the game names by their kind: "Unique
+// Jewellery", "Very Rare Unique item", "Уникальный пояс"
+export const UNIQUE_ROW = /\bunique\b|уникальн/iu;
 // a level in brackets at the end, a word and a number: "(Level 12)",
 // "(уровень 12)"
 const LEVEL = /^(.*\S)\s*\((?=[^)]*\p{L}{2})\D*?(\d{1,2})\D*\)$/u;
@@ -229,16 +235,54 @@ function readRow(text: string): Omit<Row, "line"> | undefined {
     const cut = readText(rest);
     // the count after a name ("Руна шторма О)") is no frame to cut off
     if (
-      cut?.item &&
-      (!row?.item ||
-        (cut.item.refName === row.item.refName &&
-          (cut.counted || !row.counted)))
+      (cut?.item &&
+        (!row?.item ||
+          (cut.item.refName === row.item.refName &&
+            (cut.counted || !row.counted)))) ||
+      // a reward the item data does not know: "Unique Jewellery <"
+      (cut?.cat && !row?.item && (!row?.cat || row.cat === cut.cat))
     ) {
       row = cut;
       keep = rest.trimEnd().length;
     }
   }
   return row && keep ? { ...row, keep } : row;
+}
+
+// Tome rewards the item data does not know ("Unique Jewellery", "Verisium
+// Pile", "5x Random Currency"), by their names as the book and the game
+// write them: rows without a price. From the book given to readPageRewards.
+let itemless = new Map<string, { count: number; cat: string }>();
+let itemlessSource: TomeBook | undefined;
+
+function indexItemless(book: TomeBook | undefined) {
+  if (book === itemlessSource) return;
+  itemlessSource = book;
+  itemless = new Map();
+  for (const reward of book?.flat() ?? []) {
+    if (bookItem(reward)) continue;
+    // "5x Random Currency": the count is part of the reward's name
+    const counted = COUNT_FIRST.exec(reward.refName);
+    const count = counted ? Number(counted[1]) : reward.count;
+    const name = counted ? counted[2] : reward.refName;
+    for (const written of [name, ...(ITEMLESS_NAMES[reward.refName] ?? [])]) {
+      itemless.set(fold(normalizeName(written)), { count, cat: reward.cat });
+    }
+  }
+}
+
+function itemlessReward(name: string) {
+  return itemless.get(fold(normalizeName(name)));
+}
+
+// a unique the book does not name in the game's language ("Уникальный
+// пояс"): a short name that begins with a capital
+function uniqueRow(name: string) {
+  return (
+    UNIQUE_ROW.test(name) &&
+    /^\p{Lu}/u.test(name) &&
+    name.split(" ").length <= 5
+  );
 }
 
 // the text without the marks at its end, or without its last word when that
@@ -259,6 +303,18 @@ function withoutEnd(text: string): string | undefined {
 function readText(text: string): Omit<Row, "line"> | undefined {
   const row = parseRow(text);
   if (!row) return;
+  // before the items, whose names it may be a letter away from: "Thaumaturgic
+  // Flux (Level 5)" is not the Level 8 one
+  const known = itemlessReward(row.name);
+  if (known) {
+    return {
+      count: row.counted ? row.count : known.count,
+      counted: row.counted,
+      countAtEnd: row.countAtEnd,
+      name: row.name,
+      cat: known.cat,
+    };
+  }
   const found = findNamedItem(row.name);
   if (found) {
     // a row of currency shows its count: none read, the row's start may
@@ -283,6 +339,7 @@ function readText(text: string): Omit<Row, "line"> | undefined {
       counted: true,
       countAtEnd: row.countAtEnd,
       name: row.name,
+      cat: uniqueRow(row.name) ? "Uniques" : undefined,
     };
   }
   // "nx Protective Alloy": a misread count only before an item's name
@@ -301,6 +358,10 @@ function readText(text: string): Omit<Row, "line"> | undefined {
       Boolean(misreadEnd[3]),
     );
     return { count, counted, countAtEnd: true, ...namedEnd };
+  }
+  // a unique shows no count
+  if (uniqueRow(row.name)) {
+    return { count: 1, counted: false, name: row.name, cat: "Uniques" };
   }
   // plain text that names no item is not a reward
 }
@@ -391,6 +452,7 @@ export function readPageRewards(
   cursor?: Point,
   book?: TomeBook,
 ): PageReward[] {
+  indexItemless(book);
   const known = new Map<string, Omit<Row, "line"> | undefined>();
   const read = (text: string) => {
     if (!known.has(text)) known.set(text, readRow(text));
@@ -1342,7 +1404,9 @@ function useBook(
       seen &&
       (readFromBook(seen, options, labels, plainMaxCost(seen)) ??
         (seen.counted ? fromEnd(seen, options) : undefined));
-    if (reading?.item && !reading.unread) result.push({ ...reading, line });
+    if ((reading?.item || reading?.cat) && !reading.unread) {
+      result.push({ ...reading, line });
+    }
   }
   return result;
 }
@@ -1501,6 +1565,7 @@ function readFromBook(
     item,
     level: seen.level,
     unread: anyLevel && seen.level == null ? true : undefined,
+    cat: item ? undefined : reward.cat,
   };
 }
 

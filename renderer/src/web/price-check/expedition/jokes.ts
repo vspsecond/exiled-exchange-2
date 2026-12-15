@@ -2,7 +2,7 @@
 // place, one that suits the item: a unique belt may be a Headhunter, a stack
 // of currency is pocket change. The jokes are in app_i18n.json
 // (expedition.jokes.<kind>), one per line.
-import type { PageReward } from "./page-rewards";
+import { UNIQUE_ROW, type PageReward } from "./page-rewards";
 
 export const JOKE_KINDS = [
   "belt",
@@ -15,16 +15,25 @@ export const JOKE_KINDS = [
 ] as const;
 export type JokeKind = (typeof JOKE_KINDS)[number];
 
-// rows the item data does not know: the tome's random uniques, as the game
-// writes them ("Unique Belt", "Very Rare Unique item", "Уникальный пояс")
-const UNIQUE_ROW = /\bunique\b|уникальн/iu;
 const BELT_ROW = /\bbelt\b|пояс/iu;
 
+// rows the item data does not know, by the tome's category ("Verisium
+// Pile", "Medved's Boon"); the random uniques by their name ("Unique Belt",
+// "Very Rare Unique item", "Уникальный пояс")
+const CAT_KINDS: Record<string, JokeKind> = {
+  Currency: "currency",
+  Runes: "rune",
+  Gems: "gem",
+  Alloys: "alloy",
+};
+
 export function jokeKind(reward: PageReward): JokeKind {
-  const { item, name } = reward;
+  const { item, name, cat } = reward;
   if (!item) {
-    if (!UNIQUE_ROW.test(name)) return "other";
-    return BELT_ROW.test(name) ? "belt" : "unique";
+    if (cat === "Uniques" || UNIQUE_ROW.test(name)) {
+      return BELT_ROW.test(name) ? "belt" : "unique";
+    }
+    return (cat && CAT_KINDS[cat]) || "other";
   }
   if (item.namespace === "UNIQUE") return "unique";
   if (item.namespace === "GEM" || /\bGem\b/u.test(item.refName)) return "gem";
