@@ -605,7 +605,7 @@ async function loadTradeData() {
           name: name,
           refName: name,
           namespace: "GEM",
-          icon: "%NOT_FOUND%",
+          icon: ITEM_ICONS[name] ?? "%NOT_FOUND%",
           tags: [],
           gem: {},
         };
@@ -636,7 +636,7 @@ async function loadTradeData() {
           name: name,
           refName: name,
           namespace: "ITEM",
-          icon: "%NOT_FOUND%",
+          icon: ITEM_ICONS[name] ?? "%NOT_FOUND%",
           tags: [],
           craftable,
         };
