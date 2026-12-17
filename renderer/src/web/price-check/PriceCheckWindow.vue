@@ -214,6 +214,7 @@ export default defineComponent({
         listingType: "securable",
         savedAugments: {},
         expeditionKey: null,
+        showItemCheck: true,
       };
     },
   } satisfies WidgetSpec,

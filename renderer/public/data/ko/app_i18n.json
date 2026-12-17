@@ -173,7 +173,10 @@
     "armour_buckler": "버클러",
     "weapon_talisman": "부적",
     "armour_focus": "집중구",
-    "map_tablet": "석판"
+    "map_tablet": "석판",
+    "armour_towershield": "방패",
+    "armour_crestshield": "방패",
+    "armour_targe": "방패"
   },
   "filters": {
     "selected_some": "{1} 중 {0}개 선택",

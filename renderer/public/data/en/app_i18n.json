@@ -177,7 +177,10 @@
     "weapon_flail": "Flail",
     "armour_buckler": "Buckler",
     "map_tablet": "Tablet",
-    "weapon_talisman": "Talisman"
+    "weapon_talisman": "Talisman",
+    "armour_towershield": "Tower Shield",
+    "armour_crestshield": "Crest Shield",
+    "armour_targe": "Targe"
   },
   "filters": {
     "selected_some": "{0} of {1}, stats",
@@ -481,7 +484,8 @@
     "forget_stat_values": "Forget remembered stat values ({0})",
     "select_rules_hint": "Right-click a stat in the price check to always select it, right-click again to never select it, and once more to remove the rule.",
     "forget_select_rules": "Remove stat rules ({0})",
-    "hotkey_expedition": "Expedition: price the Runeshape Tome on screen"
+    "hotkey_expedition": "Expedition: price the Runeshape Tome on screen",
+    "show_item_check_links": "Show Item Check links"
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",

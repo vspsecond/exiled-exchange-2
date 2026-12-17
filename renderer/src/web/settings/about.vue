@@ -39,7 +39,7 @@
           by kvan7 (MIT License).
         </li>
         <li class="text-gray-400">
-          Price data: pathofexile.com trade, poe.ninja
+          Price data: pathofexile2.com trade, poe.ninja
         </li>
       </ul>
     </div>

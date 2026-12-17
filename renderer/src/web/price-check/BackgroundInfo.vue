@@ -33,6 +33,6 @@ const { t } = useI18n();
 const leagues = useLeagues();
 
 function openCaptcha() {
-  showBrowser(`https://${poeWebApi()}/api/trade2/data/leagues`);
+  showBrowser(`https://${poeWebApi()}/api/trade/data/leagues`);
 }
 </script>

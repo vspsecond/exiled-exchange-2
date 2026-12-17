@@ -71,4 +71,5 @@ export interface PriceCheckWidget extends Widget {
   // Exile Lens: the player's rule per stat ref, "on" always selects it,
   // "off" never does; missing = none
   statSelectRules?: Record<string, "on" | "off">;
+  showItemCheck: boolean;
 }

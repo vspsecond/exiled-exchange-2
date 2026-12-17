@@ -50,7 +50,7 @@ export const useLeagues = createGlobalState(() => {
     try {
       // TODO: swap back to /api/leagues?realm=poe2 when available (allows detection of Hardcore leagues)
       const response = await Host.proxy(
-        `${poeWebApi()}/api/trade2/data/leagues`,
+        `${poeWebApi(false)}/api/trade2/data/leagues`,
       );
       const leagues = await readTradeJson<{ result: TradeLeague[] }>(response);
       tradeLeagues.value = leagues.result.map((league) => {

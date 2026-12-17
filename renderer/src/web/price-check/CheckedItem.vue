@@ -42,6 +42,13 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
+
+    <item-check-links
+      v-if="showItemCheck"
+      class="mt-auto"
+      :item="item"
+      :native="false"
+    />
   </div>
 </template>
 
@@ -74,6 +81,7 @@ import { AppConfig } from "@/web/Config";
 import { FilterPreset } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
+import ItemCheckLinks from "../item-check/ItemCheckLinks.vue";
 
 export default defineComponent({
   name: "CheckedItem",
@@ -87,6 +95,7 @@ export default defineComponent({
     FiltersBlock,
     FilterName,
     StackValue,
+    ItemCheckLinks,
   },
   props: {
     item: {
@@ -296,6 +305,7 @@ export default defineComponent({
           createTradeRequest(itemFilters.value, itemStats.value, props.item),
         );
       },
+      showItemCheck: computed(() => widget.value.showItemCheck),
     };
   },
 });
