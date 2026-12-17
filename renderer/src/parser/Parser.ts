@@ -346,7 +346,12 @@ function findInDatabase(item: ParserState) {
     } else if (item.baseType) {
       const baseInfo = ITEM_BY_TRANSLATED("ITEM", item.baseType);
       if (baseInfo?.length) {
-        info = info.filter((info) => info.unique!.base === baseInfo[0].refName);
+        const onBase = info.filter(
+          (info) => info.unique!.base === baseInfo[0].refName,
+        );
+        // Exile Lens: two bases can share a translated name
+        // (ru "Барьерный боевой посох"); then keep the unique as found
+        if (onBase.length) info = onBase;
       }
     }
   }
