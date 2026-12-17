@@ -10,12 +10,11 @@ export { poeWebApi as getTradeEndpoint } from "@/web/Config";
 /**
  * The trade website, for links. PoE 2 1.0 moved it from
  * www.pathofexile.com/trade2 to pathofexile2.com/trade (the language sites to
- * pathofexile2.com/<lang>/trade, Korea to poe2.kakaogames.com); the API is on
- * getTradeEndpoint(). Taiwan kept the old address. Works from the old host
- * names (poeWebApi(false)).
+ * pathofexile2.com/<lang>/trade, Korea to poe2.kakaogames.com); the API stays
+ * on getTradeEndpoint(). Taiwan kept the old address.
  */
 export function getTradeSite(): string {
-  const host = poeWebApi(false) ?? "www.pathofexile.com";
+  const host = poeWebApi() ?? "www.pathofexile.com";
   if (host === "pathofexile.tw") return `https://${host}/trade2`;
   if (host === "poe.kakaogames.com") return "https://poe2.kakaogames.com/trade";
   const lang = host.split(".")[0];

@@ -703,6 +703,11 @@ export default defineComponent({
 .tag-mutated {
   @apply bg-rose-900 text-yellow-100;
 }
+
+.tag-not {
+  background: rgba(251, 146, 60, 0.16);
+  @apply text-orange-300;
+}
 </style>
 
 <style lang="postcss">

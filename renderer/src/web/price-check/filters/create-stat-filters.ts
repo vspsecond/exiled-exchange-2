@@ -28,6 +28,8 @@ import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
+import { findAndResolveByRef, statToNotFilter } from "./pseudo/utils";
+import { mapProps } from "./pseudo/maps";
 
 // Refs are English in every language file. Matches only stats that add skill
 // levels, not "Grants Skill: Level #" (the level of a granted skill).
@@ -46,7 +48,10 @@ export function createExactStatFilters(
   opts: { searchStatRange: number; defaultAllSelected: boolean },
 ): StatFilter[] {
   performance.mark("create-exact-filters-start");
-  let searchInRange = Math.min(2, opts.searchStatRange);
+  let searchInRange =
+    item.category !== ItemCategory.Map
+      ? Math.min(2, opts.searchStatRange)
+      : opts.searchStatRange;
   if (
     item.category === ItemCategory.Tablet ||
     item.category === ItemCategory.Relic
@@ -93,7 +98,6 @@ export function createExactStatFilters(
   if (
     (item.rarity === ItemRarity.Magic || item.rarity === ItemRarity.Rare) &&
     item.category !== ItemCategory.ClusterJewel &&
-    item.category !== ItemCategory.Map &&
     item.category !== ItemCategory.HeistContract &&
     item.category !== ItemCategory.HeistBlueprint &&
     item.category !== ItemCategory.Sentinel
@@ -112,6 +116,8 @@ export function createExactStatFilters(
     statsByType: statsByType.filter((calc) => keepByType.includes(calc.type)),
   };
 
+  mapProps(ctx);
+
   // want to get "uses remaining" pseudo for tablets
   if (item.category === ItemCategory.Tablet) {
     filterPseudo(ctx);
@@ -123,6 +129,20 @@ export function createExactStatFilters(
       calculatedStatToFilter(mod, ctx.searchInRange, item),
     ),
   );
+
+  if (item.category === ItemCategory.Map) {
+    for (const filter of ctx.filters) {
+      if (
+        filter.tag !== FilterTag.Property &&
+        filter.tag !== FilterTag.Pseudo &&
+        filter.tag !== FilterTag.Desecrated
+      ) {
+        filter.disabled = true;
+        filter.hidden = "filters.hide_for_map";
+      }
+    }
+    return ctx.filters;
+  }
 
   if (item.info.refName === "Chronicle of Atzoatl") {
     applyAtzoatlRules(ctx.filters);
@@ -214,6 +234,8 @@ export function createExactStatFilters(
     applyClusterJewelRules(ctx.filters);
   } else if (item.category === ItemCategory.Flask) {
     applyFlaskRules(ctx.filters);
+  } else if (item.category === ItemCategory.Crossbow) {
+    applyCrossbowRules(ctx, item.info.refName === "Trarthan Cannon", true);
   } else if (
     item.category === ItemCategory.MemoryLine ||
     item.category === ItemCategory.SanctumRelic ||
@@ -317,6 +339,11 @@ export function initUiModFilters(
 
   if (opts.defaultAllSelected) {
     enableAllFilters(ctx.filters);
+  }
+
+  // LAST apply not rule for cannons
+  if (item.category === ItemCategory.Crossbow) {
+    applyCrossbowRules(ctx, item.info.refName === "Trarthan Cannon", false);
   }
 
   return ctx.filters;
@@ -842,6 +869,29 @@ function applyFlaskRules(filters: StatFilter[]) {
       filter.disabled = true;
     }
   }
+}
+
+function applyCrossbowRules(
+  ctx: FiltersCreationContext,
+  isCannon: boolean,
+  exact: boolean,
+) {
+  if (isCannon) return;
+
+  const cannonStat = findAndResolveByRef(
+    "Cannot load or fire Ammunition",
+    ModifierType.Implicit,
+    ctx.item.category,
+  );
+  const filter = statToNotFilter({
+    stat: cannonStat,
+    type: ModifierType.Implicit,
+    disabled: false,
+  });
+  if (!exact) {
+    filter.hidden = "filters.hide_not_cannon";
+  }
+  ctx.filters.push(filter);
 }
 
 function hideAllAugments(filters: StatFilter[]) {

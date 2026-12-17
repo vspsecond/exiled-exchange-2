@@ -270,25 +270,27 @@ interface FilterRange {
   max?: number;
 }
 
+interface TradeStatFilterGroup {
+  type: "and" | "if" | "count" | "not";
+  value?: FilterRange;
+  filters: Array<{
+    id: string;
+    value?: {
+      min?: number;
+      max?: number;
+      option?: number | string;
+    };
+    disabled?: boolean;
+  }>;
+  disabled?: boolean;
+}
+
 interface TradeRequest {
   query: {
     status: { option: "available" | "securable" | "online" | "any" };
     name?: string | { discriminator: string; option: string };
     type?: string | { discriminator: string; option: string };
-    stats: Array<{
-      type: "and" | "if" | "count" | "not";
-      value?: FilterRange;
-      filters: Array<{
-        id: string;
-        value?: {
-          min?: number;
-          max?: number;
-          option?: number | string;
-        };
-        disabled?: boolean;
-      }>;
-      disabled?: boolean;
-    }>;
+    stats: TradeStatFilterGroup[];
     filters: {
       type_filters?: {
         filters: {
@@ -1215,7 +1217,21 @@ export function createTradeRequest(
   // }
 
   const qAnd = query.stats[0];
+  let qNot: TradeStatFilterGroup | null = null;
   for (const stat of stats) {
+    if (stat.not) {
+      if (!qNot) {
+        qNot = {
+          type: "not",
+          disabled: false,
+          filters: [],
+        };
+        query.stats.push(qNot);
+      }
+      qNot.filters.push(tradeIdToQuery(stat.tradeId[0], stat));
+      continue;
+    }
+
     if (stat.statRef === "Only affects Passives in # Ring") {
       const metaSource = stat.roll!;
       const metamorphosisCount = metaSource.bounds!.max;
@@ -1304,7 +1320,7 @@ export async function requestTradeResultList(
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH, signal);
 
     const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade/search/poe2/${leagueId}`,
+      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
       {
         method: "POST",
         headers: {
@@ -1344,7 +1360,7 @@ export async function requestResults(
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal);
 
     const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade/fetch/${resultIds.join(",")}?query=${queryId}`,
+      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
     );
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
     throwIfRefusedFor(response);
