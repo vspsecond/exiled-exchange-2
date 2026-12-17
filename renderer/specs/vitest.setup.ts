@@ -150,6 +150,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     showAttachNotification: true,
     overlayAlwaysClose: false,
     hideOverlayOnBlur: false,
+    newYearTheme: false,
   };
 
   mockConfig = { ...defaultConfig, ...overrides };

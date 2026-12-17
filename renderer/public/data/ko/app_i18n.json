@@ -399,6 +399,7 @@
     "poe_cfg_file": "PoE 설정 파일",
     "restore_clipboard": "클립보드 복사 내용 복구",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
+    "new_year_theme": "새해 테마: 12월 1일부터 1월 14일까지 눈과 조명",
     "debug_hotkeys": "모든 키 스트로크 기록",
     "window_title": "PoE 창 제목",
     "overlay_bg": "오버레이를 클릭할 수 있을 때의 배경",

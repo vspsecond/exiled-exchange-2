@@ -77,6 +77,9 @@
     <ui-checkbox class="mb-4" v-model="showAttachNotification">{{
       t(":show_overlay_ready")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="newYearTheme">{{
+      t(":new_year_theme")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-4" v-model="overlayAlwaysClose">{{
       t(":overlay_always_close")
     }}</ui-checkbox>
@@ -182,6 +185,7 @@ export default defineComponent({
         () => props.config,
         "showAttachNotification",
       ),
+      newYearTheme: configModelValue(() => props.config, "newYearTheme"),
       overlayAlwaysClose: configModelValue(
         () => props.config,
         "overlayAlwaysClose",

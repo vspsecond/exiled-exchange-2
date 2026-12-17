@@ -6,6 +6,7 @@ import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
+import { applyNewYearTheme } from "./ui/new-year";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -23,6 +24,7 @@ export function AppConfig(type?: string) {
 export function updateConfig(updates: Config) {
   _config.value = deepReactive(JSON.parse(JSON.stringify(updates)));
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
+  applyNewYearTheme(_config.value!.newYearTheme);
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {
@@ -140,6 +142,7 @@ export interface Config {
   fontSize: number;
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
+  newYearTheme: boolean;
 }
 
 export const defaultConfig = (): Config => ({
@@ -191,6 +194,7 @@ export const defaultConfig = (): Config => ({
   preferredTradeSite: "default",
   realm: "pc-ggg",
   fontSize: 16,
+  newYearTheme: true,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
     (widgets, { widget }) => {
       const res: widget.Widget[] = [];
@@ -258,6 +262,9 @@ function upgradeConfig(_config: Config): Config {
   }
   if (priceCheck.showItemCheck === undefined) {
     priceCheck.showItemCheck = true;
+  }
+  if (config.newYearTheme === undefined) {
+    config.newYearTheme = true;
   }
 
   for (const widget of config.widgets) {

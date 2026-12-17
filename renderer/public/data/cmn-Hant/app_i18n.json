@@ -393,6 +393,7 @@
     "poe_cfg_file": "PoE 配置文件",
     "restore_clipboard": "恢復剪貼板",
     "show_overlay_ready": "當輔助介面檢測到 PoE 窗口時顯示通知",
+    "new_year_theme": "新年主題：12 月 1 日至 1 月 14 日顯示雪花與燈飾",
     "debug_hotkeys": "記錄所有按鍵",
     "help": "幫助",
     "show_tips_on_startup": "啟動時顯示提示通知",

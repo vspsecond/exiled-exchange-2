@@ -1,5 +1,5 @@
 <template>
-  <div :class="$style.titlebar">
+  <div class="el-titlebar" :class="$style.titlebar">
     <button
       @click="emit('click')"
       :class="$style.brand"
