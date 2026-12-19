@@ -3,6 +3,7 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig, poeWebApi } from "@/web/Config";
 import { readTradeJson } from "@/web/price-check/trade/TradeSiteError";
 import { Host } from "./IPC";
+import { useNotices } from "./notices";
 
 // pc-ggg, pc-garena
 const PERMANENT = ["Standard", "Hardcore", "標準模式", "專家模式"];
@@ -61,12 +62,12 @@ export const useLeagues = createGlobalState(() => {
         (league) => league.id === selectedId.value,
       );
       if (!leagueIsAlive && !isPrivateLeague(selectedId.value ?? "")) {
-        // The trade site has listed the challenge league third, and since
-        // 1.0 first: find it by what it is not.
-        const challenge = tradeLeagues.value.find(
-          ({ id }) => !PERMANENT.includes(id) && !id.startsWith("HC "),
-        );
-        selectedId.value = (challenge ?? tradeLeagues.value[0]).id;
+        const endedId = selectedId.value;
+        const picked = pickLeague(tradeLeagues.value, endedId);
+        if (!picked) throw new Error("The trade site lists no leagues");
+        selectedId.value = picked.id;
+        // every price changes with it: say so, except on the first start
+        if (endedId) useNotices().notify("league_changed", endedId, picked.id);
       }
     } catch (e) {
       error.value = (e as Error).message;
@@ -93,6 +94,30 @@ export const useLeagues = createGlobalState(() => {
     load,
   };
 });
+
+/**
+ * The league to use when the previous one is gone: the challenge league of the
+ * same kind (hardcore or not), else the permanent one. The trade site has
+ * listed the challenge league third, and since 1.0 first: find it by what it
+ * is not.
+ */
+export function pickLeague<T extends { id: string }>(
+  leagues: readonly T[],
+  endedId: string | undefined,
+): T | undefined {
+  const isHardcore = (id: string) => id.startsWith("HC ");
+  const wasHardcore = isHardcore(endedId ?? "");
+  return (
+    leagues.find(
+      ({ id }) =>
+        !PERMANENT.includes(id) &&
+        !isPrivateLeague(id) &&
+        isHardcore(id) === wasHardcore,
+    ) ??
+    leagues.find(({ id }) => id === (wasHardcore ? "Hardcore" : "Standard")) ??
+    leagues[0]
+  );
+}
 
 function isPrivateLeague(id: string) {
   if (id.includes("Ruthless")) {

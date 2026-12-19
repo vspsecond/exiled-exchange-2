@@ -65,6 +65,7 @@ type PriceDatabase = Array<{
   lines: string;
 }>;
 const RETRY_INTERVAL_MS = 4 * 60 * 1000;
+const FAIL_PAUSE_MS = 30 * 1000;
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000;
 const INTEREST_SPAN_MS = 20 * 60 * 1000;
 
@@ -161,6 +162,15 @@ export const usePoeninja = createGlobalState(() => {
   let lastUpdateTime = 0;
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
+  let lastFailTime = 0;
+
+  // the currency that `xchgRate` counts: the rate can fall back to exalted
+  const rateCurrency = computed(
+    () =>
+      availableCoreCurrencies.value.find(
+        (currency) => currency.id === xchgRateCurrency.value,
+      ) ?? selectedCoreCurrency.value,
+  );
 
   let priceCache = new Map<string, CurrencyValue>();
 
@@ -174,9 +184,10 @@ export const usePoeninja = createGlobalState(() => {
     )
       return;
     if (downloadController) downloadController.abort();
+    const controller = new AbortController();
+    downloadController = controller;
     try {
       isLoading.value = true;
-      downloadController = new AbortController();
 
       // TODO(remove-ee2-api): api.exiledexchange2.dev is only a cache that merges
       // poe.ninja's PoE2 per-category overviews (24 requests) into one file.
@@ -205,27 +216,25 @@ export const usePoeninja = createGlobalState(() => {
         await Host.proxy(
           "api.exiledexchange2.dev/proxy/data/namespaceMap.json",
           {
-            signal: downloadController.signal,
+            signal: controller.signal,
           },
-        ).then((r) => r.text()),
+        ).then(readText),
       );
       const response = await Host.proxy(
         `api.exiledexchange2.dev/proxy/${selectedLeagueToUrl(true)}/overviewData.json`,
         {
-          signal: downloadController.signal,
+          signal: controller.signal,
         },
       );
-      const jsonBlob = await response.text();
+      const jsonBlob = await readText(response);
 
       const ninjaXchg = parseXchg(jsonBlob);
 
-      PRICES_DB = splitJsonBlob(jsonBlob, ninjaSchema).concat(
-        await fetchMissingExchanges(
-          league.id,
-          ninjaSchema,
-          downloadController.signal,
-        ),
+      const database = splitJsonBlob(jsonBlob, ninjaSchema).concat(
+        await fetchMissingExchanges(league.id, ninjaSchema, controller.signal),
       );
+      if (!database.length) throw new Error("the price data is empty");
+      PRICES_DB = database;
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
@@ -254,14 +263,19 @@ export const usePoeninja = createGlobalState(() => {
 
       lastUpdateTime = Date.now();
     } catch (e) {
+      // replaced by a newer download (another league or currency)
+      if (downloadController !== controller) return;
+      lastFailTime = Date.now();
       console.warn(e);
     } finally {
-      isLoading.value = false;
+      if (downloadController === controller) isLoading.value = false;
     }
   }
 
   function queuePricesFetch() {
     lastInterestTime = Date.now();
+    // a price check must not restart a running download or repeat a failed one
+    if (isLoading.value || Date.now() - lastFailTime < FAIL_PAUSE_MS) return;
     load();
   }
 
@@ -300,9 +314,16 @@ export const usePoeninja = createGlobalState(() => {
       if (startPos === -1) continue;
       const endPos = lines.indexOf(endSearchString, startPos);
 
-      const info: NinjaDenseExchangeInfo | NinjaDenseStashInfo = JSON.parse(
-        lines.slice(startPos, endPos + endSearchString.length),
-      );
+      let info: NinjaDenseExchangeInfo | NinjaDenseStashInfo;
+      try {
+        info = JSON.parse(
+          lines.slice(startPos, endPos + endSearchString.length),
+        );
+      } catch (e) {
+        // one broken entry must not break the whole price check
+        console.warn(e);
+        return null;
+      }
 
       return {
         ...info,
@@ -322,6 +343,11 @@ export const usePoeninja = createGlobalState(() => {
     value: number | [number, number],
     coreOnly: boolean = false,
   ): CurrencyValue {
+    // no rate: the value is only known in divines
+    if (!xchgRate.value) {
+      const [min, max] = Array.isArray(value) ? value : [value, value];
+      return { min, max, currency: "div" };
+    }
     if (Array.isArray(value)) {
       const coreValue = value.map(divineToCore);
       if (coreValue[0] > (xchgRate.value || 9999) && !coreOnly) {
@@ -331,11 +357,11 @@ export const usePoeninja = createGlobalState(() => {
           currency: "div",
         };
       }
-      if (selectedCoreCurrency.value?.id) {
+      if (rateCurrency.value?.id) {
         return {
           min: coreValue[0],
           max: coreValue[1],
-          currency: selectedCoreCurrency.value.id,
+          currency: rateCurrency.value.id,
         };
       }
       // this should never run, assuming we have loaded a currency
@@ -353,11 +379,11 @@ export const usePoeninja = createGlobalState(() => {
         };
       }
     }
-    if (selectedCoreCurrency.value?.id) {
+    if (rateCurrency.value?.id) {
       return {
         min: coreValue,
         max: coreValue,
-        currency: selectedCoreCurrency.value.id,
+        currency: rateCurrency.value.id,
       };
     }
     // this should never run, assuming we have loaded a currency
@@ -463,21 +489,27 @@ export const usePoeninja = createGlobalState(() => {
   watch(leagues.selectedId, () => {
     xchgRate.value = undefined;
     ratesOfDivine.value = {};
-    PRICES_DB = [];
-    load(true);
+    resetPrices();
   });
 
   watch(selectedCoreCurrencyId, (curr, prev) => {
     if (curr === prev) return;
     xchgRateCurrency.value = curr ?? "exalted";
     xchgRate.value = undefined;
-    PRICES_DB = [];
-    load(true);
+    resetPrices();
   });
+
+  function resetPrices() {
+    PRICES_DB = [];
+    priceCache.clear();
+    // if this download fails, the next price check tries again
+    lastUpdateTime = 0;
+    load(true);
+  }
 
   return {
     xchgRate: readonly(xchgRate),
-    xchgRateCurrency: readonly(selectedCoreCurrency),
+    xchgRateCurrency: readonly(rateCurrency),
     divineRates: readonly(ratesOfDivine),
     findPriceByQuery,
     autoCurrency,
@@ -492,6 +524,11 @@ export const usePoeninja = createGlobalState(() => {
     comparePrice,
   };
 });
+
+async function readText(response: Response): Promise<string> {
+  if (!response.ok) throw new Error(`prices: HTTP ${response.status}`);
+  return await response.text();
+}
 
 function parseXchg(jsonBlob: string): NinjaXchgRates {
   const RATES = '{"rates":';

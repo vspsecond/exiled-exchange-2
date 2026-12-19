@@ -21,19 +21,16 @@ export class TradeSiteError extends Error {
 
 /** The data of an answer; throws the message of the site's own error, or a TradeSiteError. */
 export async function readTradeJson<T>(response: Response): Promise<T> {
+  // its own text is only "Rate limit exceeded"
+  if (response.status === 429) throw new TradeSiteError("limit", 429);
+
   let body: { error?: { message?: string } | null } | null;
   try {
     body = await response.json();
   } catch {
-    if (response.status === 429) throw new TradeSiteError("limit", 429);
     throw new TradeSiteError(response.ok ? "page" : "status", response.status);
   }
   if (body?.error) throw new Error(body.error.message);
-  if (!response.ok) {
-    throw new TradeSiteError(
-      response.status === 429 ? "limit" : "status",
-      response.status,
-    );
-  }
+  if (!response.ok) throw new TradeSiteError("status", response.status);
   return body as T;
 }
