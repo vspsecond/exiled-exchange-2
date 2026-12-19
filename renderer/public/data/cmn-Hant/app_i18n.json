@@ -256,6 +256,8 @@
     "currency_chaos_div": "兩者皆可",
     "currency_exalted_div": "兩者皆可",
     "currency_only_exalted": "崇高石",
+    "max_price": "最高價格",
+    "max_price_title": "隱藏高於此價格的商品。選擇任何通貨或 Ex/Div 時，以崇高石換算比較。",
     "ratio_tooltip": "用於本地排序比例\n官方交易網站默認 7.5:1"
   },
   "widget": {

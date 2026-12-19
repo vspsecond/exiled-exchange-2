@@ -268,6 +268,8 @@
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
     "currency_only_exalted": "Exalted Orbs",
+    "max_price": "Max. price",
+    "max_price_title": "Hides listings above this price. With any currency or Ex/Div it is compared in Exalted Orbs.",
     "ratio_tooltip": "Ratio used for sorting locally\nDefault on trade site is 7.5:1"
   },
   "widget": {

@@ -256,6 +256,8 @@
     "currency_chaos_div": "Les deux orbes",
     "currency_exalted_div": "Orbes Exaltées/Divines",
     "currency_only_exalted": "Orbes exaltées",
+    "max_price": "Prix max.",
+    "max_price_title": "Masque les offres plus chères. Avec toute monnaie ou Ex/Div, la comparaison se fait en Orbes exaltés.",
     "ratio_tooltip": "Ratio utilisé pour le tri local\nLe ratio par défaut sur le site de commerce est de 7,5:1"
   },
   "widget": {

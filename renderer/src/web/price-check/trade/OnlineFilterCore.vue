@@ -1,5 +1,6 @@
 <template>
-  <div class="flex gap-x-8">
+  <!-- the popover closes on mouseleave, without a blur of the field -->
+  <div class="flex gap-x-8" @mouseleave="applyMaxPrice">
     <div class="flex flex-col gap-y-1">
       <template v-if="api === 'trade'">
         <ui-radio v-model="filters.listingType" value="available">{{
@@ -90,18 +91,35 @@
         <ui-radio v-model="filters.currency" value="exalted_divine">{{
           t(":currency_exalted_div")
         }}</ui-radio>
+        <label
+          v-if="context !== 'settings'"
+          class="mt-3 flex items-center gap-2"
+          :title="t(':max_price_title')"
+        >
+          <span>{{ t(":max_price") }}</span>
+          <input
+            v-model="maxPrice"
+            type="text"
+            inputmode="decimal"
+            class="el-input el-num w-16 text-right"
+            @keydown.enter="applyMaxPrice"
+            @blur="applyMaxPrice"
+          />
+          <span class="text-gray-400">{{ maxPriceUnit(filters.currency) }}</span>
+        </label>
       </template>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from "vue";
+import { defineComponent, PropType, ref, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
+import { maxPriceUnit, parseMaxPrice } from "./max-price";
 
 export default defineComponent({
   components: {
@@ -121,11 +139,27 @@ export default defineComponent({
       default: "price-check",
     },
   },
-  setup() {
+  setup(props) {
     const { list: tradeLeagues } = useLeagues();
     const { t } = useI18nNs("online_filter");
 
+    // every change of the filters searches again, so typing only fills this
+    const maxPrice = ref("");
+    const showMaxPrice = () => {
+      maxPrice.value = String(props.filters.maxPrice ?? "");
+    };
+    watch(() => props.filters.maxPrice, showMaxPrice, { immediate: true });
+
     return {
+      maxPrice,
+      maxPriceUnit,
+      applyMaxPrice() {
+        const price = parseMaxPrice(maxPrice.value);
+        if (price !== (props.filters.maxPrice ?? null)) {
+          props.filters.maxPrice = price;
+        }
+        showMaxPrice();
+      },
       tradeLeagues,
       t,
     };

@@ -256,6 +256,8 @@
     "currency_chaos_div": "Beide Kugeln",
     "currency_exalted_div": "Beide Kugeln",
     "currency_only_exalted": "Erhabene Kugeln",
+    "max_price": "Max. Preis",
+    "max_price_title": "Blendet teurere Angebote aus. Bei jeder Währung oder Ex/Div wird in Erhabenen Sphären verglichen.",
     "ratio_tooltip": "Verhältnis zur lokalen Sortierung verwendet\nStandard auf der Handelsseite ist 7.5:1"
   },
   "widget": {

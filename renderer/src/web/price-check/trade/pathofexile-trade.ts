@@ -376,7 +376,7 @@ interface TradeRequest {
         filters: {
           collapse?: FilterBoolean;
           indexed?: { option?: string };
-          price?: FilterRange | { option?: string };
+          price?: FilterRange & { option?: string };
         };
       };
     };
@@ -606,6 +606,14 @@ export function createTradeRequest(
       query.filters,
       "trade_filters.filters.price.option",
       filters.trade.currency,
+    );
+  }
+
+  if (filters.trade.maxPrice) {
+    propSet(
+      query.filters,
+      "trade_filters.filters.price.max",
+      filters.trade.maxPrice,
     );
   }
 

@@ -21,6 +21,10 @@
             )
           }}</span
         >
+        <span v-if="api === 'trade' && filters.trade.maxPrice"
+          >, ≤ {{ filters.trade.maxPrice }}
+          {{ maxPriceUnit(filters.trade.currency) }}</span
+        >
         <span v-if="showLeagueName()">, {{ filters.trade.league }}</span>
       </button>
     </template>
@@ -43,6 +47,7 @@ import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 import OnlineFilterCore from "./OnlineFilterCore.vue";
+import { maxPriceUnit } from "./max-price";
 
 export default defineComponent({
   components: { UiRadio, UiToggle, UiPopover, OnlineFilterCore },
@@ -62,6 +67,7 @@ export default defineComponent({
 
     return {
       t,
+      maxPriceUnit,
       tradeLeagues: leagues.list,
       showLeagueName: () =>
         leagues.selectedId.value !== props.filters.trade.league,
@@ -70,7 +76,8 @@ export default defineComponent({
           (props.filters.trade.listed &&
             ["1day", "3days", "1week"].includes(props.filters.trade.listed)) ||
           (props.filters.trade.currency &&
-            props.filters.trade.currency !== "chaos_divine"),
+            props.filters.trade.currency !== "chaos_divine") ||
+          props.filters.trade.maxPrice,
         ),
     };
   },

@@ -7,6 +7,7 @@ import {
   initUiModFilters,
 } from "@/web/price-check/filters/create-stat-filters";
 import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
+import { parseMaxPrice } from "@/web/price-check/trade/max-price";
 import { createTestCreateOptions } from "@specs/helper";
 import { RareMapFakeAllProps } from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
@@ -65,5 +66,25 @@ describe("the limits a search sends", () => {
       (s) => s.statRef === "# Strength Requirement",
     );
     expect(stat?.roll).toMatchObject({ min: undefined, max: 55 });
+  });
+
+  it("sends the highest price beside the currency, and nothing without one", () => {
+    const item = parse(WITH_REQUIREMENT);
+    const opts = createTestCreateOptions();
+    const filters = createFilters(item, opts);
+    expect(
+      createTradeRequest(filters, [], item).query.filters.trade_filters?.filters
+        .price,
+    ).toBeUndefined();
+
+    filters.trade.currency = "divine";
+    filters.trade.maxPrice = parseMaxPrice("2,5");
+    expect(
+      createTradeRequest(filters, [], item).query.filters.trade_filters?.filters
+        .price,
+    ).toEqual({ option: "divine", max: 2.5 });
+    expect(["", "0", "-3", "abc"].map(parseMaxPrice)).toEqual(
+      Array(4).fill(null),
+    );
   });
 });

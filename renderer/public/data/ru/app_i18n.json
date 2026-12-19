@@ -243,7 +243,9 @@
     "currency_only_div": "Божествен. сфера",
     "currency_chaos_div": "Обе сферы",
     "currency_exalted_div": "Обе сферы",
-    "currency_only_exalted": "Сфера Возвышения"
+    "currency_only_exalted": "Сфера Возвышения",
+    "max_price": "Макс. цена",
+    "max_price_title": "Скрывает предложения дороже. Для любой валюты и Ex/Div цены сравниваются в сферах возвышения."
   },
   "widget": {
     "title": "заголовок виджета",

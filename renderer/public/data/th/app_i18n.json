@@ -237,7 +237,9 @@
     "currency_only_div": "Divine Orb",
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
-    "currency_only_exalted": "Exalted Orbs"
+    "currency_only_exalted": "Exalted Orbs",
+    "max_price": "ราคาสูงสุด",
+    "max_price_title": "ซ่อนรายการที่แพงกว่านี้ เมื่อเลือกทุกสกุลเงินหรือ Ex/Div จะเทียบเป็น Exalted Orb"
   },
   "updates": {
     "maybe_outdated": "เวอร์ชันของคุณอาจล้าสมัยแล้ว",

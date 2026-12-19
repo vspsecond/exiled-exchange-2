@@ -246,6 +246,8 @@
     "currency_chaos_div": "Ambos os orbes",
     "currency_exalted_div": "Ambos os orbes",
     "currency_only_exalted": "Orbes exaltados",
+    "max_price": "Preço máx.",
+    "max_price_title": "Oculta ofertas mais caras. Com qualquer moeda ou Ex/Div, a comparação é em Orbes Exaltados.",
     "ratio_tooltip": "Taxa usada para ordenação local\nPadrão no site de comércio é 7.5:1"
   },
   "widget": {

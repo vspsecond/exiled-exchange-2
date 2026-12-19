@@ -254,6 +254,8 @@
     "currency_chaos_div": "Ambos orbes",
     "currency_exalted_div": "Ambos orbes",
     "currency_only_exalted": "Orbes exaltados",
+    "max_price": "Precio máx.",
+    "max_price_title": "Oculta las ofertas más caras. Con cualquier moneda o Ex/Div se compara en Orbes exaltados.",
     "ratio_tooltip": "Relación utilizada para ordenar localmente\nPredeterminado en el sitio de comercio es 7.5:1"
   },
   "widget": {

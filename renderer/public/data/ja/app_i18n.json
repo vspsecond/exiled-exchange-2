@@ -228,7 +228,9 @@
     "currency_only_div": "神のオーブ",
     "currency_chaos_div": "混沌と神のオーブ",
     "currency_exalted_div": "高貴と神のオーブ",
-    "currency_only_exalted": "高貴のオーブ"
+    "currency_only_exalted": "高貴のオーブ",
+    "max_price": "最高価格",
+    "max_price_title": "これより高い出品を隠します。通貨が「すべて」または Ex/Div のときは高貴なオーブ換算で比べます。"
   },
   "widget": {
     "title": "ウィジェットタイトル",
