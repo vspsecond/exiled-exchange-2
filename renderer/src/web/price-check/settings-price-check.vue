@@ -135,10 +135,6 @@
         }}</ui-radio>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="requestPricePrediction"
-      >{{ t(":show_prediction") }}
-      <span class="el-chip">www.poeprices.info</span></ui-checkbox
-    >
     <ui-checkbox class="mb-4" v-model="showCursor">{{
       t(":cursor_pos")
     }}</ui-checkbox>
@@ -479,7 +475,11 @@ export default defineComponent({
         configWidget.value.statSelectRules = {};
       },
       removeAugmentByName(name: string) {
-        configWidget.value.savedAugments[name] = [];
+        configWidget.value.savedAugments = Object.fromEntries(
+          Object.entries(configWidget.value.savedAugments).filter(
+            ([key]) => key !== name,
+          ),
+        );
       },
       showItemCheck: configModelValue(
         () => configWidget.value,

@@ -45,7 +45,7 @@ module.exports = {
         300: "#CDD2D9",
         400: "#A4ABB6", // --el-text-2
         500: "#878E99",
-        600: "#6B7280", // --el-text-3
+        600: "#808895", // --el-text-3
         700: "#262A32", // raised controls, hairlines
         800: "#16191E", // panel (solid)
         900: "#0E1014", // sunken

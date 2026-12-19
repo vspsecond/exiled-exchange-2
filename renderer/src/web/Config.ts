@@ -23,8 +23,16 @@ export function AppConfig(type?: string) {
 
 export function updateConfig(updates: Config) {
   _config.value = deepReactive(JSON.parse(JSON.stringify(updates)));
+  _config.value!.fontSize = usableFontSize(_config.value!.fontSize);
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
   applyNewYearTheme(_config.value!.newYearTheme);
+}
+
+// an empty or tiny size would leave no readable settings to change it back
+function usableFontSize(size: unknown): number {
+  return typeof size === "number" && size > 0
+    ? Math.min(Math.max(size, 10), 32)
+    : 16;
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {

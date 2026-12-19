@@ -89,6 +89,7 @@ export default {
   widget: {
     type: "saved-searches",
     instances: "single",
+    trNameKey: "saved_searches.title",
     initInstance: (): SavedSearchesWidget => {
       return {
         wmId: 0,

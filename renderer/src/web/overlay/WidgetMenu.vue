@@ -22,7 +22,8 @@
                 [$style.iconOnly]: !widget.title,
               },
             ]"
-            :title="widget.title"
+            :title="widget.name"
+            :aria-label="widget.name"
           >
             <i v-if="widget.icon" class="fas" :class="widget.icon" />
             <template v-if="widget.title">{{ widget.title }}</template>
@@ -30,7 +31,11 @@
         </template>
         <ui-popover v-if="instantiableWidgets.length">
           <template #target>
-            <button class="el-icon-btn">
+            <button
+              class="el-icon-btn"
+              :title="t(':add')"
+              :aria-label="t(':add')"
+            >
               <i class="fas fa-ellipsis-h"></i>
             </button>
           </template>
@@ -117,6 +122,7 @@ export default defineComponent({
   },
   setup(props) {
     const wm = inject<WidgetManager>("wm")!;
+    const { t } = useI18nNs("widget_menu");
 
     const widgets = computed(() => {
       return wm.widgets.value
@@ -129,9 +135,19 @@ export default defineComponent({
           const regexMatch = widget.wmTitle.match(
             /^(?:\{icon=(?<icon>[^}]+)\}\s*)?(?<title>.*)$/,
           );
+          const spec = registry.widgets.find(
+            ({ widget: { type } }) => type === widget.wmType,
+          )?.widget;
           return {
             wmId: widget.wmId,
             wmWants: widget.wmWants,
+            name:
+              regexMatch?.groups!.title ||
+              t(
+                widget.wmType === "settings"
+                  ? "settings.title"
+                  : (spec?.trNameKey ?? widget.wmType),
+              ),
             title:
               regexMatch?.groups!.title ||
               (!regexMatch?.groups!.icon ? `#${widget.wmId}` : undefined),
@@ -139,8 +155,6 @@ export default defineComponent({
           };
         });
     });
-
-    const { t } = useI18nNs("widget_menu");
 
     return {
       t,

@@ -140,12 +140,24 @@ export default defineComponent({
     const selectedComponent = shallowRef<Component>(SettingsHotkeys);
 
     const configClone = shallowRef<Config | null>(null);
+    // these change at once, also before "Save"
+    let saved: Pick<Config, "language" | "preferredTradeSite"> | undefined;
     watch(
       () => props.config.wmWants,
       (wmWants) => {
         if (wmWants === "show") {
           configClone.value = reactive(JSON.parse(JSON.stringify(AppConfig())));
+          const { language, preferredTradeSite } = AppConfig();
+          saved = { language, preferredTradeSite };
         } else {
+          if (
+            saved &&
+            AppConfig().language === configClone.value?.language &&
+            AppConfig().preferredTradeSite ===
+              configClone.value.preferredTradeSite
+          ) {
+            Object.assign(AppConfig(), saved);
+          }
           configClone.value = null;
           if (selectedWmId.value != null) {
             selectedWmId.value = null;
@@ -197,6 +209,7 @@ export default defineComponent({
     return {
       t,
       save() {
+        saved = undefined;
         updateConfig(configClone.value!);
         // saveConfig does nothing while this exclusive widget is shown
         wm.hide(props.config.wmId);

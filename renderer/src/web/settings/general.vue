@@ -44,9 +44,12 @@
         <span>px</span>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="restoreClipboard">{{
+    <ui-checkbox class="mb-1" v-model="restoreClipboard">{{
       t(":restore_clipboard")
     }}</ui-checkbox>
+    <div class="el-hint mb-4 ml-[22px]">
+      {{ t(":restore_clipboard_hint") }}
+    </div>
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":poe_cfg_file") }}</div>
       <input
@@ -90,12 +93,7 @@
       {{ t(":hide_overlay_on_blur_hint") }}
     </div>
     <div class="mb-4">
-      <div class="mb-1 flex-1">
-        {{ t(":window_title") }}
-        <span class="el-chip el-chip-warning ml-1">{{
-          t("Restart required")
-        }}</span>
-      </div>
+      <div class="mb-1 flex-1">{{ t(":window_title") }}</div>
       <input v-model="windowTitle" class="el-input block w-full mb-1" />
     </div>
   </div>

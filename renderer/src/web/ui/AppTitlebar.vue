@@ -18,7 +18,8 @@
         @click.stop="emit('close')"
         tabindex="-1"
         class="el-icon-btn is-danger"
-        title="Close"
+        :title="t('Close')"
+        :aria-label="t('Close')"
       >
         <i class="fas fa-times"></i>
       </button>
@@ -27,6 +28,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+
 defineProps<{
   title?: string;
 }>();
