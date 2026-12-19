@@ -150,12 +150,13 @@ export const useTradeData = createGlobalState(() => {
 
     let foundItems: number = 0;
     let foundStats: number = 0;
+    const controller = new AbortController();
+    downloadController = controller;
 
     try {
       performance.mark("trade-data-load-start");
       isLoading.value = true;
       error.value = null;
-      downloadController = new AbortController();
 
       // grab the data
       const [outItemData, outStatTuple] = await Promise.all([
@@ -166,7 +167,7 @@ export const useTradeData = createGlobalState(() => {
       foundItems = outItemData.size - itemData.value.size;
       foundStats = outStatTuple[1].size - statDataSet.value.size;
       // don't regress
-      if (foundItems > 0 && foundStats > 0) {
+      if (foundItems >= 0 && foundStats >= 0) {
         itemData.value = outItemData;
         statData.value = outStatTuple[0];
         statDataSet.value = outStatTuple[1];
@@ -175,9 +176,12 @@ export const useTradeData = createGlobalState(() => {
       lastUpdateTime = Date.now();
     } catch (e) {
       console.warn(e);
-      error.value = (e as Error).message;
+      // not when a newer download replaced this one
+      if (downloadController === controller) {
+        error.value = (e as Error).message;
+      }
     } finally {
-      isLoading.value = false;
+      if (downloadController === controller) isLoading.value = false;
     }
     performance.mark("trade-data-load-end");
 

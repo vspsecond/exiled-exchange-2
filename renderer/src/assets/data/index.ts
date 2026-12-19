@@ -388,7 +388,9 @@ export async function loadForLang(lang: string) {
   await loadItems(lang);
   await loadStats(lang);
   loadUltraLateItems();
-  await loadTradeData();
+  // the fallback for items newer than our data: the overlay must start without
+  // waiting for the trade site, which can be down
+  loadTradeData();
 }
 
 export function loadUltraLateItems() {
@@ -582,13 +584,10 @@ function groupAugments(augmentList: BaseType[]): AugmentGroup<BaseType> {
   return grouped;
 }
 
-async function loadTradeData() {
+function loadTradeData() {
+  // the lookups read what is loaded at the time, also by a later "Reload"
   const trade = useTradeData();
-  await trade.load(true);
-  if (trade.error.value) {
-    console.error("Failed to load trade data:", trade.error.value);
-    return;
-  }
+  trade.load(true);
 
   TRADE_ITEM_BY_REF = function (
     itemQuery: {
