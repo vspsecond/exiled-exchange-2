@@ -1129,12 +1129,16 @@ export function createTradeRequest(
         propSet(query.filters, "type_filters.filters.rarity.option", "magic");
         break;
 
-      // FIXME: should also 100% include *.max here
       case "item.map_revives":
         propSet(
           query.filters,
           "map_filters.filters.map_revives.min",
           typeof input.min === "number" ? input.min : undefined,
+        );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_revives.max",
+          typeof input.max === "number" ? input.max : undefined,
         );
         break;
       case "item.map_pack_size":
@@ -1143,12 +1147,22 @@ export function createTradeRequest(
           "map_filters.filters.map_packsize.min",
           typeof input.min === "number" ? input.min : undefined,
         );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_packsize.max",
+          typeof input.max === "number" ? input.max : undefined,
+        );
         break;
       case "item.map_magic_monsters":
         propSet(
           query.filters,
           "map_filters.filters.map_magic_monsters.min",
           typeof input.min === "number" ? input.min : undefined,
+        );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_magic_monsters.max",
+          typeof input.max === "number" ? input.max : undefined,
         );
         break;
       case "item.map_rare_monsters":
@@ -1157,12 +1171,22 @@ export function createTradeRequest(
           "map_filters.filters.map_rare_monsters.min",
           typeof input.min === "number" ? input.min : undefined,
         );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_rare_monsters.max",
+          typeof input.max === "number" ? input.max : undefined,
+        );
         break;
       case "item.map_drop_chance":
         propSet(
           query.filters,
           "map_filters.filters.map_bonus.min",
           typeof input.min === "number" ? input.min : undefined,
+        );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_bonus.max",
+          typeof input.max === "number" ? input.max : undefined,
         );
         break;
       case "item.map_item_rarity":
@@ -1171,12 +1195,22 @@ export function createTradeRequest(
           "map_filters.filters.map_iir.min",
           typeof input.min === "number" ? input.min : undefined,
         );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_iir.max",
+          typeof input.max === "number" ? input.max : undefined,
+        );
         break;
       case "item.map_gold":
         propSet(
           query.filters,
           "map_filters.filters.map_gold.min",
           typeof input.min === "number" ? input.min : undefined,
+        );
+        propSet(
+          query.filters,
+          "map_filters.filters.map_gold.max",
+          typeof input.max === "number" ? input.max : undefined,
         );
         break;
       case "item.duplicates":

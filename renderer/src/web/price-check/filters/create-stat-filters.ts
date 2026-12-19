@@ -25,7 +25,12 @@ import { applyRules as applyMirroredTabletRules } from "./pseudo/reflection-rule
 import { applyRules as applyMissingFracturedRules } from "./pseudo/missing-fractured-rules";
 import { filterItemProp, filterBasePercentile } from "./pseudo/item-property";
 import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
-import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
+import {
+  StatBetter,
+  CLIENT_STRINGS,
+  CATALYST_TYPES,
+  type Stat,
+} from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 import { findAndResolveByRef, statToNotFilter } from "./pseudo/utils";
@@ -492,14 +497,15 @@ export function calculatedStatToFilter(
   }
 
   if (roll && (!filter.option || roll.option !== roll.value)) {
+    const usedBetter = betterRoll(stat);
     // Determine goodness first
     let goodness: number | undefined;
-    if (calc.stat.better !== StatBetter.NotComparable) {
+    if (usedBetter !== StatBetter.NotComparable) {
       if (roll.min === roll.max) {
         goodness = 1;
       } else {
         goodness = (roll.value - roll.min) / (roll.max - roll.min);
-        if (calc.stat.better === StatBetter.NegativeRoll) {
+        if (usedBetter === StatBetter.NegativeRoll) {
           goodness = 1 - goodness;
         }
       }
@@ -524,10 +530,8 @@ export function calculatedStatToFilter(
       )
     ) {
       const perfectRoll =
-        (calc.stat.better === StatBetter.PositiveRoll &&
-          roll.value >= roll.max) ||
-        (calc.stat.better === StatBetter.NegativeRoll &&
-          roll.value <= roll.min);
+        (usedBetter === StatBetter.PositiveRoll && roll.value >= roll.max) ||
+        (usedBetter === StatBetter.NegativeRoll && roll.value <= roll.min);
       if (perfectRoll) {
         percent = 0;
       }
@@ -590,14 +594,6 @@ export function calculatedStatToFilter(
       goodness,
     };
 
-    let usedBetter = calc.stat.better;
-    if (
-      stat.trade.ids.pseudo?.length === 1 &&
-      stat.trade.ids.pseudo[0] === "item.reload_time"
-    ) {
-      usedBetter = StatBetter.NegativeRoll;
-    }
-
     filterFillMinMax(filter.roll, usedBetter);
 
     if (translation.negate) {
@@ -621,6 +617,22 @@ export function calculatedStatToFilter(
   hideNotVariableStat(filter, item);
 
   return filter;
+}
+
+// the stat data calls these higher-is-better, but a requirement is a downside
+const REQUIREMENT_REFS = new Set([
+  "# Strength Requirement",
+  "# Dexterity Requirement",
+  "# Intelligence Requirement",
+]);
+
+/** Which direction of a stat is better for the player. */
+export function betterRoll(stat: Stat): StatBetter {
+  return REQUIREMENT_REFS.has(stat.ref) ||
+    (stat.trade.ids.pseudo?.length === 1 &&
+      stat.trade.ids.pseudo[0] === "item.reload_time")
+    ? StatBetter.NegativeRoll
+    : stat.better;
 }
 
 function hideNotVariableStat(filter: StatFilter, item: ParsedItem) {
