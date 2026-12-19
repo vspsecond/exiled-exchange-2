@@ -1,4 +1,5 @@
 {
+  "Close": "關閉",
   "please_wait": "請稍候…",
   "choose_file": "選擇文件",
   "app_is_ready": "已準備就緒並在後台運行",
@@ -238,7 +239,10 @@
     "quick_lit": "已記住此屬性的選擇，點擊即可忘記。",
     "select_rule_none": "右鍵：一律選取此屬性",
     "select_rule_on": "一律選取。右鍵：一律不選",
-    "select_rule_off": "一律不選。右鍵：移除規則"
+    "select_rule_off": "一律不選。右鍵：移除規則",
+    "hidden_toggle_title": "顯示清單中隱藏的詞綴。切換回來之前，清單只會顯示它們。",
+    "hidden_explicit_toggle_title": "顯示地圖的外顯詞綴。切換回來之前，清單只會顯示它們。",
+    "mods_toggle_title": "顯示每個詞綴的來源"
   },
   "online_filter": {
     "offline_toggle": "離線 & 在線",
@@ -405,7 +409,7 @@
     "overlay_always_close": "總是完整關閉輔助介面而不是隱藏",
     "poe_log_file": "PoE 日誌文件",
     "poe_cfg_file": "PoE 配置文件",
-    "restore_clipboard": "恢復剪貼板",
+    "restore_clipboard": "聊天指令和倉庫搜尋後還原剪貼簿",
     "show_overlay_ready": "當輔助介面檢測到 PoE 窗口時顯示通知",
     "new_year_theme": "新年主題：12 月 1 日至 1 月 14 日顯示雪花與燈飾",
     "debug_hotkeys": "記錄所有按鍵",
@@ -423,7 +427,8 @@
     "enable_alphas": "啟用實驗性功能",
     "read_client_log": "允許讀取 Client.txt 檔案",
     "client_log_explain": "Client.txt 日誌檔案包含偵錯資訊和聊天記錄。它用於檢測區域變化和玩家等級提升。",
-    "preferred_trade_site": "主要交易網站"
+    "preferred_trade_site": "主要交易網站",
+    "restore_clipboard_hint": "查價後一律會還原。開啟此選項後，遊戲延遲時可能會把你原本的剪貼簿內容貼到聊天中。"
   },
   "price_check": {
     "name": "價格檢查",
@@ -459,7 +464,9 @@
     "open_editor_above": "在上方開啟符文插槽選擇器",
     "forget_stat_values": "忘記記住的屬性值 ({0})",
     "select_rules_hint": "在查價中對屬性按右鍵即一律選取，再按一次為一律不選，再按一次移除規則。",
-    "forget_select_rules": "移除屬性規則 ({0})"
+    "forget_select_rules": "移除屬性規則 ({0})",
+    "hotkey_expedition": "探險：查詢畫面上 Runeshape Tome 的價格",
+    "default_base_item_on_magic": "魔法物品預設使用「基底物品」篩選"
   },
   "poe2_new": {
     "beta_warning": "這是 POE2 的測試版，某些功能可能無法正常運作。",
@@ -515,5 +522,32 @@
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",
     "exp_inspire": "根據： ",
     "exp_astrict": "*當角色等級高於 95 級、怪物等級高於 70 級，或是在某些情況下經驗值倍率並非 100% 時，顯示的經驗值獲取比例可能尚未經過完整測試，數值僅供參考，未必完全精確。"
+  },
+  "notices": {
+    "no_item_text": "沒有複製到物品。請將游標移到物品上，再按一次快捷鍵。",
+    "clipboard_busy": "其他程式正在使用剪貼簿。請再試一次。",
+    "hotkey_taken": "快捷鍵 {0} 已被其他程式佔用，無法使用。請在設置中選擇其他快捷鍵，或關閉該程式。",
+    "hotkey_duplicate": "快捷鍵 {0} 被指定給多個動作。請在設置中為每個動作指定不同的快捷鍵。",
+    "hotkey_reserved": "快捷鍵 {0} 由遊戲使用，在這裡無法使用。請在設置中選擇其他快捷鍵。",
+    "hotkey_invalid": "快捷鍵 {0} 無法使用。請在設置中選擇其他快捷鍵。",
+    "stash_search_skipped": "遊戲視窗不在最前面，已略過倉庫搜尋。請再試一次。",
+    "config_not_saved": "無法儲存設置。關閉 Exile Lens 後，變更將會遺失。",
+    "config_reset": "無法讀取設置，Exile Lens 已使用預設設置啟動。舊檔案已保留。",
+    "overlay_restarted": "覆蓋介面停止運作，已重新啟動。",
+    "league_changed": "交易網站上已沒有 {0}。現在顯示 {1} 的價格。"
+  },
+  "expedition": {
+    "best": "最佳",
+    "no_price": "沒有價格",
+    "each": "每個",
+    "cursor": "請移開游標",
+    "none": "畫面上沒有找到獎勵。請在遊戲中開啟 Runeshape Tome 頁面，將游標移開文字，再按一次按鍵。",
+    "read_failed": "無法讀取畫面",
+    "error_no_language": "Windows 沒有遊戲語言的文字辨識功能。請到 Windows 設定 > 時間與語言 > 語言與地區 新增該語言及其「光學字元辨識」功能，再按一次按鍵。",
+    "error_capture": "無法擷取遊戲視窗。請使用無邊框視窗模式，再按一次按鍵。",
+    "error_recognize": "Windows 無法讀取遊戲視窗中的文字。請再按一次按鍵。"
+  },
+  "item_editor": {
+    "save_hint": "為插槽全空的同類物品記住這些符文"
   }
 }

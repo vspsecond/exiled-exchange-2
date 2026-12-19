@@ -1,4 +1,5 @@
 {
+  "Close": "닫기",
   "please_wait": "잠시만 기다려주세요…",
   "choose_file": "파일을 선택해주세요",
   "app_is_ready": "가 준비되었고 실행 중입니다.",
@@ -239,7 +240,10 @@
     "quick_lit": "이 스탯에 기억됨. 클릭하면 잊습니다.",
     "select_rule_none": "오른쪽 클릭: 이 속성을 항상 선택",
     "select_rule_on": "항상 선택됨. 오른쪽 클릭: 선택 안 함",
-    "select_rule_off": "선택 안 함. 오른쪽 클릭: 규칙 제거"
+    "select_rule_off": "선택 안 함. 오른쪽 클릭: 규칙 제거",
+    "hidden_toggle_title": "목록에서 숨긴 속성을 표시합니다. 다시 전환할 때까지 숨긴 속성만 보입니다.",
+    "hidden_explicit_toggle_title": "지도의 고유 속성을 표시합니다. 다시 전환할 때까지 해당 속성만 보입니다.",
+    "mods_toggle_title": "각 속성의 출처 표시"
   },
   "online_filter": {
     "offline_toggle": "오프라인 & 온라인",
@@ -411,7 +415,7 @@
     "overlay_bg_focus_game": "배경을 클릭하면 게임 화면으로 돌아갑니다",
     "poe_log_file": "PoE 로그 파일",
     "poe_cfg_file": "PoE 설정 파일",
-    "restore_clipboard": "클립보드 복사 내용 복구",
+    "restore_clipboard": "채팅 명령과 보관함 검색 후 클립보드 되돌리기",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
     "new_year_theme": "새해 테마: 12월 1일부터 1월 14일까지 눈과 조명",
     "debug_hotkeys": "모든 키 스트로크 기록",
@@ -435,7 +439,8 @@
     "read_client_log": "Client.txt 파일 읽기 허용",
     "client_log_explain": "Client.txt 로그 파일에는 디버깅 정보와 대화 기록이 들어 있습니다. 지역 이동과 레벨업을 감지하는 데 사용합니다.",
     "hide_overlay_on_blur": "포커스를 잃으면 오버레이를 투명하게 만들지 않고 완전히 숨깁니다.",
-    "hide_overlay_on_blur_hint": "일부 시스템에서는 성능이 좋아질 수 있지만 화면이 깜박일 수 있습니다."
+    "hide_overlay_on_blur_hint": "일부 시스템에서는 성능이 좋아질 수 있지만 화면이 깜박일 수 있습니다.",
+    "restore_clipboard_hint": "시세 확인은 항상 클립보드를 되돌립니다. 이 옵션을 켜면 게임이 느려질 때 이전 클립보드 내용이 채팅에 붙여넣어질 수 있습니다."
   },
   "price_check": {
     "name": "가격 체크",
@@ -478,7 +483,9 @@
     "show_volume": "시간당 화폐 거래소 거래량 표시:",
     "forget_stat_values": "기억한 스탯 수치 지우기 ({0})",
     "select_rules_hint": "시세 확인에서 속성을 오른쪽 클릭하면 항상 선택, 다시 클릭하면 선택 안 함, 한 번 더 클릭하면 규칙이 제거됩니다.",
-    "forget_select_rules": "속성 규칙 제거 ({0})"
+    "forget_select_rules": "속성 규칙 제거 ({0})",
+    "hotkey_expedition": "탐험: 화면의 Runeshape Tome 시세 확인",
+    "default_base_item_on_magic": "마법 아이템은 기본으로 \"베이스 아이템\" 필터 사용"
   },
   "poe2_new": {
     "beta_warning": "이 버전은 베타버전입니다. 예기치 못한 버그가 있을 수 있습니다.",
@@ -532,6 +539,31 @@
     "all": "기본",
     "save": "저장",
     "confirm": "확인",
-    "clear": "저장 내용 지우기"
+    "clear": "저장 내용 지우기",
+    "save_hint": "소켓이 모두 빈 같은 종류의 아이템에 이 룬을 기억합니다"
+  },
+  "notices": {
+    "no_item_text": "아이템이 복사되지 않았습니다. 아이템 위에 마우스를 올리고 단축키를 다시 누르세요.",
+    "clipboard_busy": "다른 프로그램이 클립보드를 사용 중입니다. 다시 시도하세요.",
+    "hotkey_taken": "{0} 단축키는 다른 프로그램이 사용 중이라 작동하지 않습니다. 설정에서 다른 단축키를 고르거나 해당 프로그램을 닫으세요.",
+    "hotkey_duplicate": "{0} 단축키가 여러 동작에 지정되어 있습니다. 설정에서 동작마다 다른 단축키를 지정하세요.",
+    "hotkey_reserved": "{0} 키는 게임에서 사용하므로 여기서는 작동하지 않습니다. 설정에서 다른 단축키를 고르세요.",
+    "hotkey_invalid": "{0} 단축키가 작동하지 않습니다. 설정에서 다른 단축키를 고르세요.",
+    "stash_search_skipped": "게임 창이 활성 상태가 아니어서 보관함 검색을 건너뛰었습니다. 다시 시도하세요.",
+    "config_not_saved": "설정을 저장하지 못했습니다. Exile Lens를 닫으면 변경 사항이 사라집니다.",
+    "config_reset": "설정을 읽지 못해 Exile Lens가 기본 설정으로 시작했습니다. 이전 파일은 보관되어 있습니다.",
+    "overlay_restarted": "오버레이가 멈춰서 다시 시작했습니다.",
+    "league_changed": "{0} 리그가 거래소에 더 이상 없습니다. 이제 {1} 리그의 시세를 표시합니다."
+  },
+  "expedition": {
+    "best": "최고",
+    "no_price": "시세 없음",
+    "each": "개당",
+    "cursor": "커서를 치워 주세요",
+    "none": "화면에서 보상을 찾지 못했습니다. 게임에서 Runeshape Tome 페이지를 열고, 커서를 글자에서 치운 뒤 키를 다시 누르세요.",
+    "read_failed": "화면을 읽지 못했습니다",
+    "error_no_language": "Windows에 게임 언어의 텍스트 인식 기능이 없습니다. Windows 설정 > 시간 및 언어 > 언어 및 지역에서 해당 언어와 \"광학 문자 인식\" 기능을 추가한 뒤 키를 다시 누르세요.",
+    "error_capture": "게임 창을 캡처하지 못했습니다. 전체 창 모드로 플레이하고 키를 다시 누르세요.",
+    "error_recognize": "Windows가 게임 창의 글자를 읽지 못했습니다. 키를 다시 누르세요."
   }
 }

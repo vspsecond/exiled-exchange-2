@@ -1,4 +1,5 @@
 {
+  "Close": "Fermer",
   "please_wait": "Veuillez patienter…",
   "choose_file": "Choisir un fichier",
   "app_is_ready": "Est prêt et fonctionne en arrière-plan",
@@ -238,7 +239,10 @@
     "quick_lit": "Mémorisé pour cette stat. Cliquer pour oublier.",
     "select_rule_none": "Clic droit : toujours sélectionner cette statistique",
     "select_rule_on": "Toujours sélectionnée. Clic droit : ne jamais la sélectionner",
-    "select_rule_off": "Jamais sélectionnée. Clic droit : supprimer la règle"
+    "select_rule_off": "Jamais sélectionnée. Clic droit : supprimer la règle",
+    "hidden_toggle_title": "Affiche les propriétés masquées. La liste ne montre qu'elles jusqu'à ce que vous reveniez en arrière.",
+    "hidden_explicit_toggle_title": "Affiche les propriétés explicites de la carte. La liste ne montre qu'elles jusqu'à ce que vous reveniez en arrière.",
+    "mods_toggle_title": "Afficher l'origine de chaque propriété"
   },
   "online_filter": {
     "offline_toggle": "Hors ligne et en ligne",
@@ -417,7 +421,7 @@
     "overlay_always_close": "Toujours fermer complètement la superposition au lieu de la masquer",
     "poe_log_file": "Fichier journal PoE",
     "poe_cfg_file": "Fichier de configuration PoE",
-    "restore_clipboard": "Restaurer le presse-papiers",
+    "restore_clipboard": "Restaurer le presse-papiers après les commandes de chat et les recherches dans le coffre",
     "show_overlay_ready": "Afficher une notification lorsque la superposition détecte une fenêtre PoE",
     "new_year_theme": "Thème du Nouvel An : neige et guirlande du 1er décembre au 14 janvier",
     "debug_hotkeys": "Enregistrer toutes les pressions de touches",
@@ -436,7 +440,8 @@
     "tips_header": "Parcourir toutes les astuces :",
     "tip_number_header": "Astuce n°{0}",
     "read_client_log": "Autoriser la lecture du fichier Client.txt",
-    "client_log_explain": "Le fichier Client.txt contient des informations de débogage et des journaux de chat. Il est utilisé pour détecter les changements de zone et les montées de niveau."
+    "client_log_explain": "Le fichier Client.txt contient des informations de débogage et des journaux de chat. Il est utilisé pour détecter les changements de zone et les montées de niveau.",
+    "restore_clipboard_hint": "Une vérification de prix le restaure toujours. Avec cette option, si le jeu rame, il peut coller votre ancien presse-papiers dans le chat."
   },
   "price_check": {
     "name": "Vérification du prix",
@@ -481,7 +486,9 @@
     "travel_option_row": "Ctrl‑clic",
     "forget_stat_values": "Oublier les valeurs de stats mémorisées ({0})",
     "select_rules_hint": "Clic droit sur une statistique dans la vérification de prix pour toujours la sélectionner, à nouveau pour ne jamais la sélectionner, et encore une fois pour supprimer la règle.",
-    "forget_select_rules": "Supprimer les règles de statistiques ({0})"
+    "forget_select_rules": "Supprimer les règles de statistiques ({0})",
+    "hotkey_expedition": "Expédition : prix du Runeshape Tome à l'écran",
+    "default_base_item_on_magic": "Filtrer par « Objet de base » par défaut pour les objets magiques"
   },
   "poe2_new": {
     "beta_warning": "Ceci est en BETA pour POE2, les choses ne fonctionneront pas toujours comme prévu.",
@@ -541,5 +548,32 @@
     "output_folder": "Dossier de sortie",
     "output_file_help": "Quelques informations",
     "record_count": "Jets de session :"
+  },
+  "notices": {
+    "no_item_text": "Aucun objet n'a été copié. Pointez un objet et appuyez à nouveau sur le raccourci.",
+    "clipboard_busy": "Un autre programme utilise le presse-papiers. Réessayez.",
+    "hotkey_taken": "Le raccourci {0} ne fonctionne pas car un autre programme l'utilise. Choisissez-en un autre dans les paramètres ou fermez ce programme.",
+    "hotkey_duplicate": "Le raccourci {0} est attribué à plusieurs actions. Donnez à chaque action son propre raccourci dans les paramètres.",
+    "hotkey_reserved": "Le raccourci {0} appartient au jeu et ne fonctionne pas ici. Choisissez-en un autre dans les paramètres.",
+    "hotkey_invalid": "Le raccourci {0} ne fonctionne pas. Choisissez-en un autre dans les paramètres.",
+    "stash_search_skipped": "La recherche dans le coffre a été ignorée car le jeu n'était pas au premier plan. Réessayez.",
+    "config_not_saved": "Vos paramètres n'ont pas pu être enregistrés. Les modifications seront perdues à la fermeture d'Exile Lens.",
+    "config_reset": "Vos paramètres n'ont pas pu être lus : Exile Lens a démarré avec les valeurs par défaut. L'ancien fichier a été conservé.",
+    "overlay_restarted": "La superposition a cessé de fonctionner et a été redémarrée.",
+    "league_changed": "{0} n'est plus sur le site d'échange. Les prix concernent maintenant {1}."
+  },
+  "expedition": {
+    "best": "meilleur",
+    "no_price": "pas de prix",
+    "each": "l'unité",
+    "cursor": "écartez le curseur",
+    "none": "Aucune récompense trouvée à l'écran. Ouvrez la page du Runeshape Tome dans le jeu, écartez le curseur du texte et appuyez à nouveau sur la touche.",
+    "read_failed": "Impossible de lire l'écran",
+    "error_no_language": "Windows n'a pas de reconnaissance de texte pour la langue du jeu. Ajoutez cette langue dans Paramètres Windows > Heure et langue > Langue et région, avec sa fonctionnalité « Reconnaissance optique de caractères », puis appuyez à nouveau sur la touche.",
+    "error_capture": "La fenêtre du jeu n'a pas pu être capturée. Jouez en plein écran fenêtré, puis appuyez à nouveau sur la touche.",
+    "error_recognize": "Windows n'a pas pu lire le texte de la fenêtre du jeu. Appuyez à nouveau sur la touche."
+  },
+  "item_editor": {
+    "save_hint": "Mémoriser ces runes pour les objets de ce type dont toutes les châsses sont vides"
   }
 }

@@ -1,4 +1,5 @@
 {
+  "Close": "Schließen",
   "please_wait": "Bitte warten…",
   "choose_file": "Datei auswählen",
   "app_is_ready": "Bereit und läuft im Hintergrund",
@@ -238,7 +239,10 @@
     "quick_lit": "Für diesen Wert gemerkt. Zum Vergessen klicken.",
     "select_rule_none": "Rechtsklick: diesen Wert immer auswählen",
     "select_rule_on": "Immer ausgewählt. Rechtsklick: nie auswählen",
-    "select_rule_off": "Nie ausgewählt. Rechtsklick: Regel entfernen"
+    "select_rule_off": "Nie ausgewählt. Rechtsklick: Regel entfernen",
+    "hidden_toggle_title": "Die ausgeblendeten Werte zeigen. Die Liste zeigt nur diese, bis du zurückschaltest.",
+    "hidden_explicit_toggle_title": "Die expliziten Werte der Karte zeigen. Die Liste zeigt nur diese, bis du zurückschaltest.",
+    "mods_toggle_title": "Zeigen, woher jeder Wert stammt"
   },
   "online_filter": {
     "offline_toggle": "Offline & Online",
@@ -410,7 +414,7 @@
     "overlay_always_close": "Overlay immer vollständig schließen anstatt es zu verstecken",
     "poe_log_file": "PoE-Protokolldatei",
     "poe_cfg_file": "PoE-Konfigurationsdatei",
-    "restore_clipboard": "Zwischenablage wiederherstellen",
+    "restore_clipboard": "Zwischenablage nach Chatbefehlen und Truhensuchen wiederherstellen",
     "show_overlay_ready": "Benachrichtigung anzeigen, wenn Overlay ein PoE-Fenster erkennt",
     "new_year_theme": "Neujahrs-Design: Schnee und Lichterkette vom 1. Dezember bis 14. Januar",
     "debug_hotkeys": "Alle Tastenanschläge aufzeichnen",
@@ -430,7 +434,8 @@
     "overlay_bg_none": "Transparent",
     "enable_alphas": "Experimentelle Funktionen aktivieren",
     "alpha_library": "Gegenstandsdatenerfassung",
-    "read_client_log": "Lesen der Client.txt-Datei erlauben"
+    "read_client_log": "Lesen der Client.txt-Datei erlauben",
+    "restore_clipboard_hint": "Nach einer Preisprüfung geschieht das immer. Wenn das Spiel hängt, kann damit deine alte Zwischenablage im Chat landen."
   },
   "price_check": {
     "name": "Preisprüfung",
@@ -474,7 +479,9 @@
     "travel_option_row": "Strg-Klick",
     "forget_stat_values": "Gemerkte Statwerte vergessen ({0})",
     "select_rules_hint": "Rechtsklick auf einen Wert in der Preisprüfung wählt ihn immer aus, ein weiterer Rechtsklick nie, ein dritter entfernt die Regel.",
-    "forget_select_rules": "Wertregeln entfernen ({0})"
+    "forget_select_rules": "Wertregeln entfernen ({0})",
+    "hotkey_expedition": "Expedition: Preise des Runeshape Tome auf dem Bildschirm",
+    "default_base_item_on_magic": "Bei magischen Gegenständen standardmäßig nach dem Basistyp filtern"
   },
   "poe2_new": {
     "beta_warning": "Dies ist eine BETA für POE2, es wird nicht immer wie erwartet funktionieren.",
@@ -537,5 +544,32 @@
     "output_file_help": "Ein paar Informationen",
     "output_folder": "—Ausgabeordner",
     "record_count": "Sitzungswürfe:"
+  },
+  "notices": {
+    "no_item_text": "Es wurde kein Gegenstand kopiert. Zeige auf einen Gegenstand und drücke den Hotkey erneut.",
+    "clipboard_busy": "Ein anderes Programm verwendet gerade die Zwischenablage. Versuche es erneut.",
+    "hotkey_taken": "Der Hotkey {0} funktioniert nicht, weil ein anderes Programm ihn verwendet. Wähle in den Einstellungen einen anderen oder schließe das Programm.",
+    "hotkey_duplicate": "Der Hotkey {0} ist mehreren Aktionen zugewiesen. Gib jeder Aktion in den Einstellungen einen eigenen Hotkey.",
+    "hotkey_reserved": "Der Hotkey {0} gehört zum Spiel und funktioniert hier nicht. Wähle in den Einstellungen einen anderen.",
+    "hotkey_invalid": "Der Hotkey {0} funktioniert nicht. Wähle in den Einstellungen einen anderen.",
+    "stash_search_skipped": "Die Truhensuche wurde übersprungen, weil das Spiel nicht im Vordergrund war. Versuche es erneut.",
+    "config_not_saved": "Deine Einstellungen konnten nicht gespeichert werden. Änderungen gehen verloren, wenn Exile Lens beendet wird.",
+    "config_reset": "Deine Einstellungen konnten nicht gelesen werden. Exile Lens wurde mit den Standardeinstellungen gestartet, die alte Datei bleibt erhalten.",
+    "overlay_restarted": "Das Overlay hat nicht mehr funktioniert und wurde neu gestartet.",
+    "league_changed": "{0} gibt es auf der Handelsseite nicht mehr. Die Preise gelten jetzt für {1}."
+  },
+  "expedition": {
+    "best": "am besten",
+    "no_price": "kein Preis",
+    "each": "pro Stück",
+    "cursor": "Mauszeiger wegbewegen",
+    "none": "Auf dem Bildschirm wurden keine Belohnungen gefunden. Öffne im Spiel die Seite des Runeshape Tome, bewege den Mauszeiger vom Text weg und drücke die Taste erneut.",
+    "read_failed": "Der Bildschirm konnte nicht gelesen werden",
+    "error_no_language": "Windows hat keine Texterkennung für die Sprache des Spiels. Füge diese Sprache unter Windows-Einstellungen > Zeit und Sprache > Sprache und Region mit der Funktion \"Optische Zeichenerkennung\" hinzu und drücke die Taste erneut.",
+    "error_capture": "Das Spielfenster konnte nicht erfasst werden. Spiele im randlosen Fenstermodus und drücke die Taste erneut.",
+    "error_recognize": "Windows konnte den Text im Spielfenster nicht lesen. Drücke die Taste erneut."
+  },
+  "item_editor": {
+    "save_hint": "Diese Runen für Gegenstände dieses Typs merken, deren Fassungen alle leer sind"
   }
 }

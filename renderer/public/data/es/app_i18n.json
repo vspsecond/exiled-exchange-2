@@ -1,4 +1,5 @@
 {
+  "Close": "Cerrar",
   "please_wait": "Por favor, espera…",
   "choose_file": "Seleccionar archivo",
   "app_is_ready": "Listo y funcionando en segundo plano",
@@ -236,7 +237,10 @@
     "quick_lit": "Memorizado para esta estadística. Clic para olvidar.",
     "select_rule_none": "Clic derecho: seleccionar siempre esta estadística",
     "select_rule_on": "Siempre seleccionada. Clic derecho: no seleccionarla nunca",
-    "select_rule_off": "Nunca seleccionada. Clic derecho: quitar la regla"
+    "select_rule_off": "Nunca seleccionada. Clic derecho: quitar la regla",
+    "hidden_toggle_title": "Muestra las propiedades ocultas. La lista solo muestra esas hasta que vuelvas a cambiar.",
+    "hidden_explicit_toggle_title": "Muestra las propiedades explícitas del mapa. La lista solo muestra esas hasta que vuelvas a cambiar.",
+    "mods_toggle_title": "Mostrar de dónde viene cada propiedad"
   },
   "online_filter": {
     "offline_toggle": "Desconectado & En línea",
@@ -409,7 +413,7 @@
     "overlay_always_close": "Cerrar siempre completamente la superposición en lugar de ocultarla",
     "poe_log_file": "Archivo de log de PoE",
     "poe_cfg_file": "Archivo de configuración de PoE",
-    "restore_clipboard": "Restaurar portapapeles",
+    "restore_clipboard": "Restaurar el portapapeles tras los comandos de chat y las búsquedas en el alijo",
     "show_overlay_ready": "Mostrar una notificación cuando la Superposición detecte una ventana de PoE",
     "new_year_theme": "Tema de Año Nuevo: nieve y luces del 1 de diciembre al 14 de enero",
     "debug_hotkeys": "Registrar todas las teclas presionadas",
@@ -428,7 +432,8 @@
     "tips_header": "Revisa todos los consejos:",
     "tip_number_header": "Consejo #{0}",
     "read_client_log": "Permitir la lectura del archivo Client.txt",
-    "client_log_explain": "El archivo de registro Client.txt contiene información de depuración y registros de chat. Se utiliza para detectar cambios de zona y subidas de nivel de los jugadores."
+    "client_log_explain": "El archivo de registro Client.txt contiene información de depuración y registros de chat. Se utiliza para detectar cambios de zona y subidas de nivel de los jugadores.",
+    "restore_clipboard_hint": "Al consultar un precio siempre se restaura. Con esta opción, si el juego va lento, puede pegar tu portapapeles anterior en el chat."
   },
   "price_check": {
     "name": "Comprobación de precios",
@@ -469,7 +474,9 @@
     "show_volume": "Mostrar volumen de cambio de divisas por hora:",
     "forget_stat_values": "Olvidar valores de estadísticas memorizados ({0})",
     "select_rules_hint": "Haz clic derecho en una estadística de la comprobación de precio para seleccionarla siempre, otra vez para no seleccionarla nunca y una vez más para quitar la regla.",
-    "forget_select_rules": "Quitar reglas de estadísticas ({0})"
+    "forget_select_rules": "Quitar reglas de estadísticas ({0})",
+    "hotkey_expedition": "Expedición: precios del Runeshape Tome en pantalla",
+    "default_base_item_on_magic": "Filtrar por \"Objeto base\" de forma predeterminada en objetos mágicos"
   },
   "poe2_new": {
     "beta_warning": "Esto está en BETA para POE2, las cosas no siempre funcionarán como se espera.",
@@ -536,5 +543,32 @@
     "output_folder": "Carpeta de salida",
     "output_file_help": "Texto informativo",
     "record_count": "Lista de participantes de la sesión:"
+  },
+  "notices": {
+    "no_item_text": "No se copió ningún objeto. Apunta a un objeto y pulsa la tecla de nuevo.",
+    "clipboard_busy": "Otro programa está usando el portapapeles. Inténtalo de nuevo.",
+    "hotkey_taken": "El atajo {0} no funciona porque lo usa otro programa. Elige otro en la configuración o cierra ese programa.",
+    "hotkey_duplicate": "El atajo {0} está asignado a varias acciones. Asigna un atajo distinto a cada acción en la configuración.",
+    "hotkey_reserved": "El atajo {0} pertenece al juego y no funciona aquí. Elige otro en la configuración.",
+    "hotkey_invalid": "El atajo {0} no funciona. Elige otro en la configuración.",
+    "stash_search_skipped": "Se omitió la búsqueda en el alijo porque el juego no estaba en primer plano. Inténtalo de nuevo.",
+    "config_not_saved": "No se pudo guardar la configuración. Los cambios se perderán al cerrar Exile Lens.",
+    "config_reset": "No se pudo leer la configuración, así que Exile Lens se inició con los valores predeterminados. Se conservó el archivo anterior.",
+    "overlay_restarted": "La superposición dejó de funcionar y se ha reiniciado.",
+    "league_changed": "{0} ya no está en el sitio de comercio. Ahora los precios son de {1}."
+  },
+  "expedition": {
+    "best": "lo mejor",
+    "no_price": "sin precio",
+    "each": "c/u",
+    "cursor": "aparta el cursor",
+    "none": "No se encontraron recompensas en la pantalla. Abre la página del Runeshape Tome en el juego, aparta el cursor del texto y pulsa la tecla de nuevo.",
+    "read_failed": "No se pudo leer la pantalla",
+    "error_no_language": "Windows no tiene reconocimiento de texto para el idioma del juego. Agrega ese idioma en Configuración de Windows > Hora e idioma > Idioma y región, con su función \"Reconocimiento óptico de caracteres\", y pulsa la tecla de nuevo.",
+    "error_capture": "No se pudo capturar la ventana del juego. Juega en pantalla completa en ventana y pulsa la tecla de nuevo.",
+    "error_recognize": "Windows no pudo leer el texto de la ventana del juego. Pulsa la tecla de nuevo."
+  },
+  "item_editor": {
+    "save_hint": "Recordar estas runas para objetos de este tipo con todos los engarces vacíos"
   }
 }

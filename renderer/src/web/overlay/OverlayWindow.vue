@@ -35,6 +35,9 @@
         <span class="el-kbd">{{ overlayKey }}</span>
       </i18n-t>
     </div>
+    <notice-toasts
+      :style="{ top: showEditingNotification ? '7rem' : '1.5rem' }"
+    />
     <!-- <template v-if="isDev">
       <dev-widget text="DEV" />
     </template> -->
@@ -61,9 +64,11 @@ import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
+import NoticeToasts from "./NoticeToasts.vue";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
+import { useNotices } from "@/web/background/notices";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -71,6 +76,7 @@ type WMID = Widget["wmId"];
 export default defineComponent({
   components: {
     LoadingAnimation,
+    NoticeToasts,
     DevWidget,
   },
   setup() {
@@ -81,6 +87,13 @@ export default defineComponent({
     const gameFocused = shallowRef(false);
     const hideUI = shallowRef(false);
     const showEditingNotification = shallowRef(false);
+
+    const { notices, setOnScreen } = useNotices();
+    if (Host.isElectron) {
+      watch([active, gameFocused], (visible) => {
+        setOnScreen(visible.includes(true));
+      });
+    }
 
     watch(active, (active) => {
       if (active) {
@@ -282,6 +295,7 @@ export default defineComponent({
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
+      if (gameFocused.value && notices.value.length) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });

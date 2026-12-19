@@ -1,4 +1,5 @@
 {
+  "Close": "Close",
   "please_wait": "Please wait…",
   "choose_file": "Choose File",
   "app_is_ready": "Is ready and running in background",
@@ -430,7 +431,7 @@
     "overlay_always_close": "Always fully close the overlay instead of hiding it",
     "poe_log_file": "PoE log file",
     "poe_cfg_file": "PoE config file",
-    "restore_clipboard": "Restore clipboard",
+    "restore_clipboard": "Put back the clipboard after chat commands and stash searches",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
     "new_year_theme": "New Year theme: snow and lights from 1 December to 14 January",
     "debug_hotkeys": "Record all key presses",
@@ -452,7 +453,8 @@
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
-    "alpha_beta_coe": "Use beta.craftofexile.com"
+    "alpha_beta_coe": "Use beta.craftofexile.com",
+    "restore_clipboard_hint": "A price check always puts it back. With this on, a lagging game can paste your old clipboard into the chat."
   },
   "price_check": {
     "name": "Price check",
@@ -598,5 +600,18 @@
     "error_no_language": "Windows has no text recognition for the game's language. Add that language in Windows Settings > Time & language > Language & region, with its \"Optical character recognition\" feature, then press the key again.",
     "error_capture": "The game window could not be copied. Play in windowed fullscreen, then press the key again.",
     "error_recognize": "Windows could not read the text of the game window. Press the key again."
+  },
+  "notices": {
+    "no_item_text": "No item was copied. Point at an item and press the hotkey again.",
+    "clipboard_busy": "Another program is using the clipboard. Try again.",
+    "hotkey_taken": "The hotkey {0} does not work because another program uses it. Choose another one in the settings, or close that program.",
+    "hotkey_duplicate": "The hotkey {0} is set for more than one action. Give each action its own hotkey in the settings.",
+    "hotkey_reserved": "The hotkey {0} belongs to the game and does not work here. Choose another one in the settings.",
+    "hotkey_invalid": "The hotkey {0} does not work. Choose another one in the settings.",
+    "stash_search_skipped": "The stash search was skipped because the game was not in front. Try again.",
+    "config_not_saved": "Your settings could not be saved. Changes will be lost when Exile Lens closes.",
+    "config_reset": "Your settings could not be read, so Exile Lens started with the defaults. The old file was kept.",
+    "overlay_restarted": "The overlay stopped working and was started again.",
+    "league_changed": "{0} is no longer on the trade site. Prices are now for {1}."
   }
 }

@@ -68,7 +68,8 @@ export type IpcEvent =
   | IpcOcrText
   | IpcConfigChanged
   | IpcUserAction
-  | IpcOpenBrowser;
+  | IpcOpenBrowser
+  | IpcNotice;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -211,6 +212,13 @@ type IpcUserAction = Event<
 
 // Exile Lens only: show a page in the built-in trade browser window.
 type IpcOpenBrowser = Event<"CLIENT->MAIN::open-browser", { url: string }>;
+
+// Exile Lens only: something failed or changed without the player seeing it.
+// The text is `notices.<code>` in app_i18n.json, `detail` its {0}.
+type IpcNotice = Event<
+  "MAIN->CLIENT::notice",
+  { code: string; detail: string | null }
+>;
 
 interface Event<TName extends string, TPayload = undefined> {
   name: TName;

@@ -1,4 +1,5 @@
 {
+  "Close": "Fechar",
   "please_wait": "Por favor, aguarde…",
   "choose_file": "Selecionar arquivo",
   "app_is_ready": "Pronto e funcionando em segundo plano",
@@ -228,7 +229,10 @@
     "quick_lit": "Memorizado para esta estatística. Clique para esquecer.",
     "select_rule_none": "Clique direito: sempre selecionar este atributo",
     "select_rule_on": "Sempre selecionado. Clique direito: nunca selecionar",
-    "select_rule_off": "Nunca selecionado. Clique direito: remover a regra"
+    "select_rule_off": "Nunca selecionado. Clique direito: remover a regra",
+    "hidden_toggle_title": "Mostra as propriedades ocultas. A lista mostra só essas até você voltar.",
+    "hidden_explicit_toggle_title": "Mostra as propriedades explícitas do mapa. A lista mostra só essas até você voltar.",
+    "mods_toggle_title": "Mostrar de onde vem cada propriedade"
   },
   "online_filter": {
     "offline_toggle": "Desconectado & Online",
@@ -398,7 +402,7 @@
     "overlay_always_close": "Sempre fechar completamente a sobreposição em vez de ocultá-la",
     "poe_log_file": "Arquivo de log do PoE",
     "poe_cfg_file": "Arquivo de configuração do PoE",
-    "restore_clipboard": "Restaurar área de transferência",
+    "restore_clipboard": "Restaurar a área de transferência após comandos de chat e buscas no baú",
     "show_overlay_ready": "Mostrar uma notificação quando a Sobreposição detectar uma janela do PoE",
     "new_year_theme": "Tema de Ano Novo: neve e luzes de 1º de dezembro a 14 de janeiro",
     "debug_hotkeys": "Registrar todas as teclas pressionadas",
@@ -415,7 +419,8 @@
     "tips_header": "Alternar entre todas as dicas:",
     "tip_number_header": "Dica #{0}",
     "read_client_log": "Permitir leitura do arquivo Client.txt",
-    "client_log_explain": "O arquivo de log Client.txt contém informações de depuração e registros de chat. Ele é usado para detectar mudanças de zona e aumentos de nível do jogador."
+    "client_log_explain": "O arquivo de log Client.txt contém informações de depuração e registros de chat. Ele é usado para detectar mudanças de zona e aumentos de nível do jogador.",
+    "restore_clipboard_hint": "Ao consultar um preço ela é sempre restaurada. Com esta opção, se o jogo travar, ele pode colar seu conteúdo antigo no chat."
   },
   "price_check": {
     "name": "Verificação de preços",
@@ -443,7 +448,9 @@
     "default_all_selected": "Por padrão, todos os filtros habilitados",
     "forget_stat_values": "Esquecer valores de estatísticas memorizados ({0})",
     "select_rules_hint": "Clique com o botão direito em um atributo na verificação de preço para sempre selecioná-lo, de novo para nunca selecioná-lo e mais uma vez para remover a regra.",
-    "forget_select_rules": "Remover regras de atributos ({0})"
+    "forget_select_rules": "Remover regras de atributos ({0})",
+    "hotkey_expedition": "Expedição: preços do Runeshape Tome na tela",
+    "default_base_item_on_magic": "Filtrar por \"Item base\" por padrão em itens mágicos"
   },
   "poe2_new": {
     "beta_warning": "Isto está em BETA para o POE2, nem sempre as coisas funcionarão como esperado.",
@@ -494,5 +501,32 @@
     "exp_tracking_help": "O widget de rastreamento de XP mostra o seu nível atual, o multiplicador de experiência atual e o quão próximo você está de ficar abaixo do nível. A penalidade de EXP é aplicada imediatamente se você estiver acima do nível e quando estiver abaixo do nível por ⌊ nível/16 + 3 ⌋. O ‘Over’ é quantos níveis o seu nível atual está acima da parte inferior da ‘zona de segurança’, geralmente 0 ou 1 significa que você está matando os monstros de nível mais alto que pode sem penalidade de subnível",
     "exp_inspire": "Baseado em ",
     "exp_astrict": "*As porcentagens de ganho de experiência, quando acima do nível 95, ou do nível de monstro acima de 70, ou potencialmente quando não estiver com 100% de ganho de experiência, podem não ser totalmente testadas e precisas."
+  },
+  "notices": {
+    "no_item_text": "Nenhum item foi copiado. Aponte para um item e pressione o atalho de novo.",
+    "clipboard_busy": "Outro programa está usando a área de transferência. Tente de novo.",
+    "hotkey_taken": "O atalho {0} não funciona porque outro programa o usa. Escolha outro nas configurações ou feche esse programa.",
+    "hotkey_duplicate": "O atalho {0} está definido para mais de uma ação. Defina um atalho diferente para cada ação nas configurações.",
+    "hotkey_reserved": "O atalho {0} pertence ao jogo e não funciona aqui. Escolha outro nas configurações.",
+    "hotkey_invalid": "O atalho {0} não funciona. Escolha outro nas configurações.",
+    "stash_search_skipped": "A busca no baú foi ignorada porque o jogo não estava em primeiro plano. Tente de novo.",
+    "config_not_saved": "Não foi possível salvar as configurações. As alterações serão perdidas quando o Exile Lens fechar.",
+    "config_reset": "Não foi possível ler as configurações, então o Exile Lens iniciou com os valores padrão. O arquivo antigo foi mantido.",
+    "overlay_restarted": "A sobreposição parou de funcionar e foi reiniciada.",
+    "league_changed": "{0} não está mais no site de trocas. Agora os preços são de {1}."
+  },
+  "expedition": {
+    "best": "melhor",
+    "no_price": "sem preço",
+    "each": "cada",
+    "cursor": "afaste o cursor",
+    "none": "Nenhuma recompensa foi encontrada na tela. Abra a página do Runeshape Tome no jogo, afaste o cursor do texto e pressione a tecla de novo.",
+    "read_failed": "Não foi possível ler a tela",
+    "error_no_language": "O Windows não tem reconhecimento de texto para o idioma do jogo. Adicione esse idioma em Configurações do Windows > Hora e idioma > Idioma e região, com o recurso \"Reconhecimento óptico de caracteres\", e pressione a tecla de novo.",
+    "error_capture": "Não foi possível capturar a janela do jogo. Jogue em tela cheia em janela e pressione a tecla de novo.",
+    "error_recognize": "O Windows não conseguiu ler o texto da janela do jogo. Pressione a tecla de novo."
+  },
+  "item_editor": {
+    "save_hint": "Lembrar estas runas para itens deste tipo com todos os encaixes vazios"
   }
 }
