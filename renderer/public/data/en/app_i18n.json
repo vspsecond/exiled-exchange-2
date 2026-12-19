@@ -390,7 +390,8 @@
     "median_title": "Median of the listings shown ({0}). The cheapest listings can be price fixing.",
     "copied": "Copied",
     "copy_link_hint": "Right-click to copy the link",
-    "load_more": "Load {0} more"
+    "load_more": "Load {0} more",
+    "compared": "{0} better, {1} worse than your item"
   },
   "settings": {
     "title": "Settings",

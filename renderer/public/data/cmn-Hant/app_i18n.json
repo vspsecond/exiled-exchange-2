@@ -365,7 +365,8 @@
     "median_title": "所示 {0} 件商品的中位數。最便宜的商品可能是操縱價格。",
     "copied": "已複製",
     "copy_link_hint": "按右鍵複製連結",
-    "load_more": "再載入 {0} 筆"
+    "load_more": "再載入 {0} 筆",
+    "compared": "{0} 優於、{1} 劣於你的物品"
   },
   "settings": {
     "title": "設置",

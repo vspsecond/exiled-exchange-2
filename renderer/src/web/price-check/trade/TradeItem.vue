@@ -100,7 +100,7 @@
   </tr>
   <div ref="content">
     <!-- isHovered is mostly used here to prevent tooltip from rendering on initial load, tooltip is kinda expensive to mount -->
-    <tooltip-item :result="result" v-if="isHovered" />
+    <tooltip-item :result="result" :checked-item="item" v-if="isHovered" />
   </div>
 </template>
 

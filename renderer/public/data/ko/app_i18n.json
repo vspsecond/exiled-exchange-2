@@ -365,6 +365,7 @@
     "copied": "복사됨",
     "copy_link_hint": "오른쪽 클릭으로 링크 복사",
     "load_more": "{0}개 더 보기",
+    "compared": "내 아이템보다 {0} 좋음, {1} 나쁨",
     "normalized": "환산가",
     "getting_price_from": "poe.ninja에서 가져오는 중 …",
     "results_warn_tooltip": "온라인 필터에서 '엑잘트만'을 켜십시오. 이 경고는 설정에서 끌 수 있습니다.",

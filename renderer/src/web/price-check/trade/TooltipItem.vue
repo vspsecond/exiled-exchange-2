@@ -48,6 +48,12 @@
                   :class="$style[`number-color-${mod.color}`]"
                   >{{ mod.value }}</span
                 >
+                <span
+                  v-if="differences.has(mod)"
+                  class="ml-1 text-xs"
+                  :class="differenceOf(mod).class"
+                  >{{ differenceOf(mod).text }}</span
+                >
               </span>
               <span
                 v-if="mod.tier"
@@ -75,6 +81,12 @@
             />
           </template>
         </template>
+        <div v-if="differences.size" class="mt-1 text-xs text-gray-400">
+          <i18n-t keypath="trade_result.compared">
+            <span class="text-positive">▲</span>
+            <span class="text-negative">▼</span>
+          </i18n-t>
+        </div>
       </div>
     </div>
   </div>
@@ -82,7 +94,9 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import { PricingResult } from "./pathofexile-trade";
+import type { ParsedItem } from "@/parser";
+import { DisplayItemLine, PricingResult } from "./pathofexile-trade";
+import { compareWithItem } from "./listing-comparison";
 import { useI18n } from "vue-i18n";
 import UiDetailedItemImg from "@/web/ui/UiDetailedItemImg.vue";
 
@@ -105,10 +119,34 @@ export default defineComponent({
       type: Object as PropType<PricingResult>,
       required: true,
     },
+    // the checked item the listing is compared with
+    checkedItem: {
+      type: Object as PropType<ParsedItem>,
+      default: undefined,
+    },
   },
   setup(props) {
     const item = props.result.displayItem;
     const { t } = useI18n();
+    // mounted on hover, so this runs for one listing at a time
+    const differences: ReturnType<typeof compareWithItem> =
+      item && props.checkedItem
+        ? compareWithItem(item, props.checkedItem)
+        : new Map();
+
+    function differenceOf(line: DisplayItemLine) {
+      const { amount, isBetter } = differences.get(line)!;
+      if (amount === 0) return { text: "=", class: "text-gray-400" };
+      if (isBetter === undefined) {
+        return {
+          text: amount > 0 ? `+${amount}` : String(amount),
+          class: "text-gray-400",
+        };
+      }
+      return isBetter
+        ? { text: `▲${Math.abs(amount)}`, class: "text-positive" }
+        : { text: `▼${Math.abs(amount)}`, class: "text-negative" };
+    }
 
     function translateMod(key: string): string {
       const translated = t(key);
@@ -170,6 +208,8 @@ export default defineComponent({
       t,
       translateMod,
       item,
+      differences,
+      differenceOf,
       sections,
       dividerVisible,
     };

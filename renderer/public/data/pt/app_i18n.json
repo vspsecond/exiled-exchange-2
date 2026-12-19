@@ -358,7 +358,8 @@
     "median_title": "Mediana dos anúncios exibidos ({0}). Os anúncios mais baratos podem ser manipulação de preços.",
     "copied": "Copiado",
     "copy_link_hint": "Clique com o botão direito para copiar o link",
-    "load_more": "Carregar mais {0}"
+    "load_more": "Carregar mais {0}",
+    "compared": "{0} melhor, {1} pior que o seu item"
   },
   "settings": {
     "title": "Configurações",
