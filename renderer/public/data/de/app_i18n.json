@@ -369,7 +369,8 @@
     "outlier_title": "Unter der Hälfte des üblichen Angebotspreises: wahrscheinlich Preismanipulation",
     "median_title": "Median der angezeigten Angebote ({0}). Die günstigsten Angebote können Preismanipulation sein.",
     "copied": "Kopiert",
-    "copy_link_hint": "Rechtsklick kopiert den Link"
+    "copy_link_hint": "Rechtsklick kopiert den Link",
+    "load_more": "{0} weitere laden"
   },
   "settings": {
     "title": "Einstellungen",

@@ -366,7 +366,8 @@
     "outlier_title": "Menos de la mitad del precio habitual de venta: probable manipulación de precios",
     "median_title": "Mediana de los anuncios mostrados ({0}). Los anuncios más baratos pueden ser manipulación de precios.",
     "copied": "Copiado",
-    "copy_link_hint": "Clic derecho para copiar el enlace"
+    "copy_link_hint": "Clic derecho para copiar el enlace",
+    "load_more": "Cargar {0} más"
   },
   "settings": {
     "title": "Configuración",

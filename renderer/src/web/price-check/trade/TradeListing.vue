@@ -89,6 +89,23 @@
           </template>
         </tbody>
       </table>
+      <div v-if="nextPageSize" class="mt-2 flex items-center gap-2 px-2">
+        <button
+          class="btn btn-sm shrink-0"
+          :disabled="loadingMore"
+          @click="loadMore"
+        >
+          {{ t(":load_more", [nextPageSize]) }}
+          <span
+            v-if="loadingMore"
+            class="el-spinner"
+            style="width: 10px; height: 10px"
+          />
+        </button>
+        <span v-if="loadMoreError" class="text-xs text-negative" role="alert">{{
+          loadMoreErrorText
+        }}</span>
+      </div>
       <!-- LIKELY PRICE FIXED -->
       <div v-if="isLikelyPriceFixed" class="el-card p-2 mt-2">
         <div class="flex items-center text-gray-400 leading-tight">
@@ -176,6 +193,8 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
+import { RateLimitWaitError } from "./RateLimitWaitError";
+import { TradeSiteError } from "./TradeSiteError";
 import { usePoeninja } from "@/web/background/Prices";
 import { summarizeListings } from "./listing-summary";
 import { rememberListingIcon } from "./listing-icon";
@@ -226,6 +245,10 @@ export default defineComponent({
       siteError,
       searchResult,
       groupedResults,
+      nextPageSize,
+      loadingMore,
+      loadMoreError,
+      loadMore,
       search,
     } = useTradeApi();
 
@@ -292,6 +315,19 @@ export default defineComponent({
             ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
             : []),
         ];
+      }),
+      nextPageSize,
+      loadingMore,
+      loadMore,
+      loadMoreError,
+      loadMoreErrorText: computed(() => {
+        const err = loadMoreError.value;
+        if (err instanceof RateLimitWaitError) {
+          return t(":wait_countdown", [err.seconds]);
+        }
+        return err instanceof TradeSiteError
+          ? t(`:site_${err.kind}`, [err.status])
+          : err?.message;
       }),
       execSearch: () => {
         search(props.filters, props.stats, props.item);

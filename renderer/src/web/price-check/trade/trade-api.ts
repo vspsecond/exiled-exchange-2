@@ -15,6 +15,7 @@ import { TradeSiteError } from "./TradeSiteError";
 const API_FETCH_LIMIT = 100;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
+const PAGE_SIZE = 10;
 
 export function useTradeApi() {
   let searchId = 0;
@@ -24,6 +25,17 @@ export function useTradeApi() {
   const siteError = shallowRef<TradeSiteError | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
+  // listings requested so far; 0 while a search runs
+  const loaded = shallowRef(0);
+  const loadingMore = shallowRef(false);
+  const loadMoreError = shallowRef<Error | null>(null);
+
+  /** How many listings the next page has. */
+  const nextPageSize = computed(() => {
+    if (!loaded.value || !searchResult.value) return 0;
+    const total = Math.min(searchResult.value.result.length, API_FETCH_LIMIT);
+    return Math.max(0, Math.min(total - loaded.value, PAGE_SIZE));
+  });
 
   const groupedResults = computed(() => {
     const out: Array<PricingResult & { listedTimes: number }> = [];
@@ -69,6 +81,9 @@ export function useTradeApi() {
       rateLimitWait.value = null;
       siteError.value = null;
       searchResult.value = null;
+      loaded.value = 0;
+      loadingMore.value = false;
+      loadMoreError.value = null;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -135,6 +150,7 @@ export function useTradeApi() {
         }
       }
       await fetchMore();
+      if (_searchId === searchId) loaded.value = fetched;
     } catch (err) {
       if (_searchId === searchId) {
         error.value = (err as Error).message;
@@ -144,12 +160,41 @@ export function useTradeApi() {
     }
   }
 
+  /** Requests the next page only: one click, one request. */
+  async function loadMore() {
+    if (!nextPageSize.value || loadingMore.value) return;
+    const _searchId = searchId;
+    const from = loaded.value;
+    const { id, result } = searchResult.value!;
+    loadingMore.value = true;
+    loadMoreError.value = null;
+    try {
+      const results = await requestResults(
+        id,
+        result.slice(from, from + nextPageSize.value),
+        { accountName: AppConfig().accountName, signal: controller.signal },
+      );
+      if (_searchId !== searchId) return;
+      fetchResults.value.push(...results);
+      loaded.value = from + PAGE_SIZE;
+    } catch (err) {
+      // the listings already shown stay
+      if (_searchId === searchId) loadMoreError.value = err as Error;
+    } finally {
+      if (_searchId === searchId) loadingMore.value = false;
+    }
+  }
+
   return {
     error,
     rateLimitWait,
     siteError,
     searchResult,
     groupedResults,
+    nextPageSize,
+    loadingMore,
+    loadMoreError,
+    loadMore,
     search,
   };
 }

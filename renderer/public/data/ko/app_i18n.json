@@ -362,6 +362,7 @@
     "median_title": "표시된 매물 {0}개의 중앙값. 가장 저렴한 매물은 가격 조작일 수 있습니다.",
     "copied": "복사됨",
     "copy_link_hint": "오른쪽 클릭으로 링크 복사",
+    "load_more": "{0}개 더 보기",
     "normalized": "환산가",
     "getting_price_from": "poe.ninja에서 가져오는 중 …",
     "results_warn_tooltip": "온라인 필터에서 '엑잘트만'을 켜십시오. 이 경고는 설정에서 끌 수 있습니다.",

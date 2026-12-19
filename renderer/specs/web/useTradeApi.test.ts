@@ -77,4 +77,44 @@ describe("useTradeApi", () => {
       expect(requestResults).toHaveBeenCalledTimes(expectedCalls);
     },
   );
+
+  it("loads one more page per click and keeps the listings when it fails", async () => {
+    vi.mocked(createTradeRequest).mockReturnValue(
+      {} as ReturnType<typeof createTradeRequest>,
+    );
+    vi.mocked(requestTradeResultList).mockResolvedValue({
+      id: "test",
+      result: Array.from({ length: 33 }, (_, i) => `test-${i}`),
+      total: 33,
+      inexact: false,
+    });
+    vi.mocked(requestResults).mockImplementation(async (_, ids) =>
+      ids.map((id) => ({ id, accountName: id }) as PricingResult),
+    );
+    const api = composableResult;
+
+    await api.search(
+      { trade: { league: "test" } } as ItemFilters,
+      [],
+      {} as ParsedItem,
+    );
+    expect(requestResults).toHaveBeenCalledTimes(2);
+    expect(api.nextPageSize.value).toBe(10);
+
+    vi.mocked(requestResults).mockRejectedValueOnce(new Error("limit"));
+    await api.loadMore();
+    expect(api.loadMoreError.value?.message).toBe("limit");
+    expect(api.error.value).toBeNull();
+    expect(api.groupedResults.value).toHaveLength(20);
+
+    // a second click while the page loads sends nothing
+    await Promise.all([api.loadMore(), api.loadMore()]);
+    expect(requestResults).toHaveBeenCalledTimes(4);
+    expect(api.groupedResults.value).toHaveLength(30);
+    expect(api.nextPageSize.value).toBe(3);
+
+    await api.loadMore();
+    expect(api.groupedResults.value).toHaveLength(33);
+    expect(api.nextPageSize.value).toBe(0);
+  });
 });

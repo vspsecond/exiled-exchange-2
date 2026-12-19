@@ -387,7 +387,8 @@
     "outlier_title": "Under half the typical asking price: likely price fixing",
     "median_title": "Median of the listings shown ({0}). The cheapest listings can be price fixing.",
     "copied": "Copied",
-    "copy_link_hint": "Right-click to copy the link"
+    "copy_link_hint": "Right-click to copy the link",
+    "load_more": "Load {0} more"
   },
   "settings": {
     "title": "Settings",
