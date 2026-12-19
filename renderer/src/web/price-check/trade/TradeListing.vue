@@ -14,6 +14,15 @@
       </div>
       <online-filter v-if="list" :filters="filters" api="trade" />
       <div class="flex-1"></div>
+      <button
+        v-if="list"
+        class="el-icon-btn mr-1"
+        :class="{ 'is-active': savedSearch }"
+        :title="t(savedSearch ? 'saved_searches.remove' : 'saved_searches.save')"
+        @click="toggleSaved"
+      >
+        <i class="fa-star" :class="savedSearch ? 'fas' : 'far'" />
+      </button>
       <trade-links v-if="list" :get-link="makeTradeLink" />
     </div>
 
@@ -198,6 +207,11 @@ import { TradeSiteError } from "./TradeSiteError";
 import { usePoeninja } from "@/web/background/Prices";
 import { summarizeListings } from "./listing-summary";
 import { rememberListingIcon } from "./listing-icon";
+import {
+  addSavedSearch,
+  findSavedSearch,
+  removeSavedSearch,
+} from "@/web/saved-searches/saved-searches";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
@@ -276,6 +290,29 @@ export default defineComponent({
       );
     }
 
+    const searchBody = computed(() =>
+      searchResult.value
+        ? createTradeRequest(props.filters, props.stats, props.item)
+        : null,
+    );
+    const savedSearch = computed(
+      () =>
+        searchBody.value &&
+        findSavedSearch(props.filters.trade.league, searchBody.value),
+    );
+    function toggleSaved() {
+      if (savedSearch.value) {
+        removeSavedSearch(savedSearch.value.id);
+      } else if (searchBody.value) {
+        addSavedSearch(
+          props.filters.trade.league,
+          searchBody.value,
+          props.item,
+          props.stats,
+        );
+      }
+    }
+
     // Shift Key Detection
     const isShiftPressed = ref(false);
 
@@ -347,6 +384,8 @@ export default defineComponent({
       }),
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
+      savedSearch,
+      toggleSaved,
       async openTradeLink() {
         showBrowser(await makeTradeLink());
       },

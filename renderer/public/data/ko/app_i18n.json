@@ -295,6 +295,16 @@
     "toggle_key": "시작 그리고 정지",
     "reset_key": "시간초기화"
   },
+  "saved_searches": {
+    "title": "저장한 검색",
+    "empty": "시세 확인에서 거래 버튼 옆의 별을 누르면 그 검색이 여기에 저장됩니다.",
+    "check": "가격 확인",
+    "save": "이 검색 저장",
+    "remove": "저장한 검색에서 제거",
+    "no_listings": "매물 없음",
+    "matched": "매물 {0}개",
+    "was": "이전 {0}"
+  },
   "stash_search": {
     "name": "보관함 검색",
     "search_text": "단어 혹은 Regex를 검색하세요",

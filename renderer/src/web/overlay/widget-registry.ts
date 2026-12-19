@@ -4,6 +4,7 @@ import WidgetMenu from "./WidgetMenu.vue";
 import PriceCheckWindow from "@/web/price-check/PriceCheckWindow.vue";
 import WidgetSettings from "../settings/SettingsWindow.vue";
 import WidgetStashSearch from "../stash-search/WidgetStashSearch.vue";
+import WidgetSavedSearches from "../saved-searches/WidgetSavedSearches.vue";
 import WidgetItemCheck from "@/web/item-check/WidgetItemCheck.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
@@ -20,4 +21,5 @@ registry.widgets.push(WidgetMenu as unknown as WidgetComponent);
 registry.widgets.push(WidgetSettings as unknown as WidgetComponent);
 registry.widgets.push(PriceCheckWindow as unknown as WidgetComponent);
 registry.widgets.push(WidgetStashSearch as unknown as WidgetComponent);
+registry.widgets.push(WidgetSavedSearches as unknown as WidgetComponent);
 registry.widgets.push(WidgetItemCheck as unknown as WidgetComponent);

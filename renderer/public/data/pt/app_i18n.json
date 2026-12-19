@@ -284,6 +284,16 @@
     "toggle_key": "Iniciar e Pausar",
     "reset_key": "Reiniciar"
   },
+  "saved_searches": {
+    "title": "Buscas salvas",
+    "empty": "Clique na estrela ao lado de Trade em uma consulta de preço para guardar a busca aqui.",
+    "check": "Ver preço",
+    "save": "Salvar esta busca",
+    "remove": "Remover das buscas salvas",
+    "no_listings": "Nenhuma oferta",
+    "matched": "{0} à venda",
+    "was": "antes {0}"
+  },
   "stash_search": {
     "enable_keys": "Teclas",
     "name": "Busca no Baú",

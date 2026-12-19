@@ -294,6 +294,16 @@
     "toggle_key": "Starten und Anhalten",
     "reset_key": "Zurücksetzen"
   },
+  "saved_searches": {
+    "title": "Gespeicherte Suchen",
+    "empty": "Klicke in einer Preisprüfung auf den Stern neben „Trade“, um die Suche hier zu behalten.",
+    "check": "Preis prüfen",
+    "save": "Diese Suche speichern",
+    "remove": "Aus gespeicherten Suchen entfernen",
+    "no_listings": "Keine Angebote",
+    "matched": "{0} gelistet",
+    "was": "vorher {0}"
+  },
   "stash_search": {
     "enable_keys": "Tasten aktivieren",
     "name": "Lager-Suche",

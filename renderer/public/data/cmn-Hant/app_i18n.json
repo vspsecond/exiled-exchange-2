@@ -294,6 +294,16 @@
     "toggle_key": "開始和暫停",
     "reset_key": "重置"
   },
+  "saved_searches": {
+    "title": "已儲存的搜尋",
+    "empty": "在查價視窗按「Trade」旁的星號，即可把該搜尋保留在這裡。",
+    "check": "查詢價格",
+    "save": "儲存此搜尋",
+    "remove": "從已儲存的搜尋移除",
+    "no_listings": "沒有商品",
+    "matched": "上架 {0} 筆",
+    "was": "先前 {0}"
+  },
   "stash_search": {
     "enable_keys": "按鍵",
     "name": "倉庫搜尋",

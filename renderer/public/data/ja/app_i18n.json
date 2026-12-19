@@ -266,6 +266,16 @@
     "toggle_key": "開始と一時停止",
     "reset_key": "リセット"
   },
+  "saved_searches": {
+    "title": "保存した検索",
+    "empty": "価格チェックの「Trade」の横の星を押すと、その検索がここに残ります。",
+    "check": "価格を確認",
+    "save": "この検索を保存",
+    "remove": "保存した検索から削除",
+    "no_listings": "出品なし",
+    "matched": "出品 {0} 件",
+    "was": "前回 {0}"
+  },
   "stash_search": {
     "enable_keys": "キー",
     "name": "スタッシュ検索",

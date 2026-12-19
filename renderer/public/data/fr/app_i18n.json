@@ -299,6 +299,16 @@
     "placeholder": "Saisissez vos notes ici…",
     "width": "Largeur :"
   },
+  "saved_searches": {
+    "title": "Recherches enregistrées",
+    "empty": "Cliquez sur l'étoile à côté de Trade dans une estimation pour garder la recherche ici.",
+    "check": "Voir le prix",
+    "save": "Enregistrer cette recherche",
+    "remove": "Retirer des recherches enregistrées",
+    "no_listings": "Aucune offre",
+    "matched": "{0} en vente",
+    "was": "avant {0}"
+  },
   "stash_search": {
     "enable_keys": "Touches",
     "name": "Recherche dans le coffre",

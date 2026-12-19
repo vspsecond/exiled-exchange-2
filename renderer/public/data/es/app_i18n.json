@@ -292,6 +292,16 @@
     "toggle_key": "Iniciar y Pausar",
     "reset_key": "Reiniciar"
   },
+  "saved_searches": {
+    "title": "Búsquedas guardadas",
+    "empty": "Pulsa la estrella junto a Trade en una consulta de precio para guardar esa búsqueda aquí.",
+    "check": "Ver precio",
+    "save": "Guardar esta búsqueda",
+    "remove": "Quitar de las búsquedas guardadas",
+    "no_listings": "Sin ofertas",
+    "matched": "{0} en venta",
+    "was": "antes {0}"
+  },
   "stash_search": {
     "enable_keys": "Claves",
     "name": "Búsqueda en el Alijo",

@@ -311,6 +311,16 @@
     "placeholder": "Type your notes here…",
     "width": "Width:"
   },
+  "saved_searches": {
+    "title": "Saved searches",
+    "empty": "Press the star next to Trade in a price check to keep that search here.",
+    "check": "Check price",
+    "save": "Save this search",
+    "remove": "Remove from saved searches",
+    "no_listings": "No listings",
+    "matched": "{0} listed",
+    "was": "was {0}"
+  },
   "stash_search": {
     "enable_keys": "Keys",
     "name": "Stash search",

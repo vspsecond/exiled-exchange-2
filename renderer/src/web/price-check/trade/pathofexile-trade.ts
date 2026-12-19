@@ -285,7 +285,7 @@ interface TradeStatFilterGroup {
   disabled?: boolean;
 }
 
-interface TradeRequest {
+export interface TradeRequest {
   query: {
     status: { option: "available" | "securable" | "online" | "any" };
     name?: string | { discriminator: string; option: string };
