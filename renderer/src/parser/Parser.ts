@@ -239,6 +239,13 @@ function itemTextToSections(text: string) {
   return sections.filter((section) => section.length);
 }
 
+// Exile Lens: some bases start like a blighted map but are none
+// (ru "Irradiated Tablet"), so their name has to stay whole
+function isNonMapBase(name: string) {
+  const info = ITEM_BY_REF("ITEM", name) ?? ITEM_BY_TRANSLATED("ITEM", name);
+  return info?.some((i) => i.craftable?.category !== ItemCategory.Map) ?? false;
+}
+
 function normalizeName(item: ParserState) {
   performance.mark("normalizeName");
   if (item.rarity === ItemRarity.Magic) {
@@ -248,7 +255,10 @@ function normalizeName(item: ParserState) {
     }
   }
 
-  if (item.rarity === ItemRarity.Normal || item.rarity === ItemRarity.Rare) {
+  if (
+    (item.rarity === ItemRarity.Normal || item.rarity === ItemRarity.Rare) &&
+    !isNonMapBase(item.baseType ?? item.name)
+  ) {
     if (item.baseType) {
       if (_$REF.MAP_BLIGHTED.test(item.baseType)) {
         item.baseType = _$REF.MAP_BLIGHTED.exec(item.baseType)![1];

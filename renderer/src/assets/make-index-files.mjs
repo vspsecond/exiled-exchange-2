@@ -96,6 +96,10 @@ export function makeIndexFiles() {
   for (const lang of LANGUAGES) {
     /** @type{Array<{ hashName: number, hashRefName: number, start: number }>} */
     let lineStarts;
+    // Exile Lens: an item can have two translated names (ru "Ascetic Garb"),
+    // the name index needs both, the refName index only the first
+    /** @type{typeof lineStarts} */
+    let refLineStarts;
     {
       const ndjson = fs.readFileSync(
         path.join(__dirname, `../../public/data/${lang}/items.ndjson`),
@@ -104,13 +108,16 @@ export function makeIndexFiles() {
       let start = 0;
       /** @type{Map<string, typeof lineStarts[number]>} */
       const startsByName = new Map();
+      /** @type{typeof startsByName} */
+      const startsByRefName = new Map();
       while (start !== ndjson.length) {
         const end = ndjson.indexOf("\n", start);
         /** @type {import('./data/interfaces').BaseType} */
         const item = JSON.parse(ndjson.slice(start, end));
-        const key = `${item.namespace}::${item.refName}`;
+        const refKey = `${item.namespace}::${item.refName}`;
+        const key = `${refKey}::${item.name}`;
         if (!startsByName.has(key)) {
-          startsByName.set(key, {
+          const entry = {
             hashName: Number(
               fnv1a(`${item.namespace}::${item.name}`, { size: 32 }),
             ),
@@ -118,11 +125,14 @@ export function makeIndexFiles() {
               fnv1a(`${item.namespace}::${item.refName}`, { size: 32 }),
             ),
             start: start,
-          });
+          };
+          startsByName.set(key, entry);
+          if (!startsByRefName.has(refKey)) startsByRefName.set(refKey, entry);
         }
         start = end + 1;
       }
       lineStarts = Array.from(startsByName.values());
+      refLineStarts = Array.from(startsByRefName.values());
     }
 
     {
@@ -139,11 +149,11 @@ export function makeIndexFiles() {
     }
 
     {
-      const indexData = new Uint32Array(lineStarts.length * 2);
-      lineStarts.sort((a, b) => a.hashRefName - b.hashRefName);
-      for (let i = 0; i < lineStarts.length; i += 1) {
-        indexData[i * 2 + 0] = lineStarts[i].hashRefName;
-        indexData[i * 2 + 1] = lineStarts[i].start;
+      const indexData = new Uint32Array(refLineStarts.length * 2);
+      refLineStarts.sort((a, b) => a.hashRefName - b.hashRefName);
+      for (let i = 0; i < refLineStarts.length; i += 1) {
+        indexData[i * 2 + 0] = refLineStarts[i].hashRefName;
+        indexData[i * 2 + 1] = refLineStarts[i].start;
       }
       fs.writeFileSync(
         path.join(__dirname, "../../public/data", lang, "items-ref.index.bin"),
