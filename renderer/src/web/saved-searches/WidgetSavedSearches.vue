@@ -67,7 +67,10 @@
             <template v-if="entry.previous"
               >{{ t(":was", [entry.previous]) }} ·
             </template>
-            {{ t(":matched", [entry.last.total]) }} · {{ ago(entry.last.time) }}
+            {{ t(":matched", [entry.last.total]) }}
+            <template v-if="ago(entry.last.time)"
+              >· {{ ago(entry.last.time) }}</template
+            >
             <template v-if="entry.league !== league">
               · {{ entry.league }}</template
             >
@@ -159,6 +162,8 @@ async function openSite(entry: SavedSearch) {
 }
 
 function ago(time: number) {
+  // right after a check luxon would say "in 0 sec."
+  if (Date.now() - time < 60_000) return "";
   return DateTime.fromMillis(time).toRelative({ style: "short" }) ?? "";
 }
 </script>
