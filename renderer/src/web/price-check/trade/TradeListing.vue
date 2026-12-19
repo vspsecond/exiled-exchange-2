@@ -259,6 +259,7 @@ export default defineComponent({
       siteError,
       searchResult,
       groupedResults,
+      firstPagesLoaded,
       nextPageSize,
       loadingMore,
       loadMoreError,
@@ -272,7 +273,9 @@ export default defineComponent({
     const { divineRates } = usePoeninja();
     // reads the rates too, so the line fills in when the price data arrives
     const summary = computed(() =>
-      summarizeListings(groupedResults.value, divineRates.value),
+      firstPagesLoaded.value
+        ? summarizeListings(groupedResults.value, divineRates.value)
+        : null,
     );
     watch(groupedResults, (results) => {
       rememberListingIcon(

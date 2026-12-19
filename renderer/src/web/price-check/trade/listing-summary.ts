@@ -31,6 +31,9 @@ function counted(group: Group): boolean {
   );
 }
 
+/** The currencies that poe.ninja gives a rate for. */
+const RATED = ["divine", "exalted", "chaos"];
+
 /** The value in divines, or null when the currency or its rate is unknown. */
 function inDivines(group: Group, rates: DivineRates): number | null {
   const per =
@@ -56,18 +59,22 @@ export function summarizeListings(
   rates: DivineRates,
 ): ListingSummary | null {
   const seen = new Set<string>();
-  const sellers: Group[] = [];
+  const first: Group[] = [];
   for (const group of groups) {
-    if (sellers.length === MAX_SELLERS) break;
+    if (first.length === MAX_SELLERS) break;
     if (!counted(group) || seen.has(group.accountName)) continue;
     seen.add(group.accountName);
-    sellers.push(group);
+    first.push(group);
   }
+  const isSame = (list: Group[]) =>
+    list.every((s) => s.priceCurrency === list[0].priceCurrency);
+  // a few prices in odd currencies cannot be compared: leave them out
+  const sellers = isSame(first)
+    ? first
+    : first.filter((s) => RATED.includes(s.priceCurrency));
   if (sellers.length < MIN_SELLERS) return null;
 
-  const sameCurrency = sellers.every(
-    (s) => s.priceCurrency === sellers[0].priceCurrency,
-  );
+  const sameCurrency = isSame(sellers);
   const values = sellers.map((s) =>
     sameCurrency ? s.priceAmount : inDivines(s, rates),
   );

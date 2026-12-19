@@ -27,6 +27,8 @@ export function useTradeApi() {
   const fetchResults = shallowRef<PricingResult[]>([]);
   // listings requested so far; 0 while a search runs
   const loaded = shallowRef(0);
+  // the first two pages arrive one after the other
+  const firstPagesLoaded = shallowRef(false);
   const loadingMore = shallowRef(false);
   const loadMoreError = shallowRef<Error | null>(null);
 
@@ -82,6 +84,7 @@ export function useTradeApi() {
       siteError.value = null;
       searchResult.value = null;
       loaded.value = 0;
+      firstPagesLoaded.value = false;
       loadingMore.value = false;
       loadMoreError.value = null;
       const _fetchResults: PricingResult[] = shallowReactive([]);
@@ -123,6 +126,7 @@ export function useTradeApi() {
               })
             : Promise.resolve();
         await Promise.all([r1, r2]);
+        if (_searchId === searchId) firstPagesLoaded.value = true;
       }
 
       let fetched = 20;
@@ -191,6 +195,7 @@ export function useTradeApi() {
     siteError,
     searchResult,
     groupedResults,
+    firstPagesLoaded,
     nextPageSize,
     loadingMore,
     loadMoreError,
