@@ -66,14 +66,16 @@
             </th>
             <th class="trade-table-heading">
               <div class="pl-1 pr-2 flex">
-                <span class="w-8 inline-block text-right -ml-px mr-px">{{
+                <span
+                  class="min-w-[2.5rem] inline-block text-right -ml-px mr-px"
+                  >{{
                   selectedCurr === "xchgExalted"
                     ? "exalt"
                     : selectedCurr === "xchgChaos"
                       ? "chaos"
                       : "div"
                 }}</span><span>{{ "\u2009" }}/{{ "\u2009" }}</span
-                ><span class="inline-block w-8">{{ t(":bulk") }}</span>
+                ><span class="inline-block min-w-[2rem]">{{ t(":bulk") }}</span>
               </div>
             </th>
             <th class="trade-table-heading">
@@ -106,7 +108,7 @@
                 }}
               </td>
               <td class="whitespace-nowrap pl-1">
-                <span class="inline-block w-8 text-right">{{
+                <span class="inline-block min-w-[2.5rem] text-right">{{
                   result.exchangeAmount
                 }}</span><span>{{ "\u2009" }}/{{ "\u2009" }}</span
                 ><span class="inline-block w-8">{{ result.itemAmount }}</span>
