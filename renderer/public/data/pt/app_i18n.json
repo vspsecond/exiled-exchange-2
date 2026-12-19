@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "Recarregar dados do site de comércio",
+  "Retry Item": "Verificar o item de novo",
+  "Loading...": "Carregando...",
   "Close": "Fechar",
   "please_wait": "Por favor, aguarde…",
   "choose_file": "Selecionar arquivo",
@@ -460,7 +463,10 @@
     "parse_error": "Por alguma motivo, as estatísticas deste item não foram analisadas.",
     "parse_error2": "Provavelmente possui um modificador que ainda não é compatível.",
     "parse_error3": "(Possivelmente um novo termo ou palavra modificada do poe1)",
-    "bulk_exchange": "As taxas de troca em lote ainda não foram implementadas"
+    "bulk_exchange": "As taxas de troca em lote ainda não foram implementadas",
+    "found_data": "{0} itens e {1} atributos encontrados",
+    "no_data": "Nenhum dado novo encontrado",
+    "failed_to_load": "Não foi possível carregar os dados, tente mais tarde"
   },
   "tips": {
     "tip_1": "Você pode adicionar suas próprias imagens ao widget da folha de dicas pressionando \"editar\"",

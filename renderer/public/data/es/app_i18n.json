@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "Recargar datos del sitio de comercio",
+  "Retry Item": "Volver a comprobar el objeto",
+  "Loading...": "Cargando...",
   "Close": "Cerrar",
   "please_wait": "Por favor, espera…",
   "choose_file": "Seleccionar archivo",
@@ -486,7 +489,10 @@
     "parse_error": "Por alguna razón, las estadísticas de este objeto no se analizaron.",
     "parse_error2": "Probablemente tenga un modificador que aún no es compatible.",
     "parse_error3": "(Posiblemente un nuevo término o palabra modificada de poe1)",
-    "bulk_exchange": "Las tasas de cambio a granel aún no están implementadas"
+    "bulk_exchange": "Las tasas de cambio a granel aún no están implementadas",
+    "found_data": "Se encontraron {0} objetos y {1} estadísticas",
+    "no_data": "No hay datos nuevos",
+    "failed_to_load": "No se pudieron cargar los datos, inténtalo más tarde"
   },
   "map.mods.heist": "robo",
   "Superior": "Avanzado",

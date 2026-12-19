@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "Daten der Handelsseite neu laden",
+  "Retry Item": "Gegenstand erneut prüfen",
+  "Loading...": "Wird geladen...",
   "Close": "Schließen",
   "please_wait": "Bitte warten…",
   "choose_file": "Datei auswählen",
@@ -491,7 +494,10 @@
     "parse_error": "Aus irgendeinem Grund konnten die Werte dieses Gegenstands nicht analysiert werden.",
     "parse_error2": "Er hat wahrscheinlich einen Mod, der noch nicht unterstützt wird.",
     "parse_error3": "(Möglicherweise neuer oder geänderter Wortlaut aus PoE1)",
-    "bulk_exchange": "Sammelumtauschraten sind noch nicht implementiert"
+    "bulk_exchange": "Sammelumtauschraten sind noch nicht implementiert",
+    "found_data": "{0} Gegenstände und {1} Werte gefunden",
+    "no_data": "Keine neuen Daten gefunden",
+    "failed_to_load": "Die Daten konnten nicht geladen werden, versuche es später erneut"
   },
   "tips": {
     "tip_1": "Du kannst eigene Bilder zur Cheat-Sheet-Ansicht hinzufügen, indem du auf \"Bearbeiten\" klickst.",

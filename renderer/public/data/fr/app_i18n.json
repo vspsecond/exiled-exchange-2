@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "Recharger les données du site d'échange",
+  "Retry Item": "Revérifier l'objet",
+  "Loading...": "Chargement...",
   "Close": "Fermer",
   "please_wait": "Veuillez patienter…",
   "choose_file": "Choisir un fichier",
@@ -498,7 +501,10 @@
     "parse_error": "Pour une raison quelconque, les statistiques de cet objet n'ont pas été analysées.",
     "parse_error2": "Il possède probablement un mod qui n'est pas encore pris en charge.",
     "parse_error3": "(Potentiellement une nouvelle formulation ou une formulation modifiée de poe1)",
-    "bulk_exchange": "Les taux d'échange en vrac ne sont pas encore implémentés"
+    "bulk_exchange": "Les taux d'échange en vrac ne sont pas encore implémentés",
+    "found_data": "{0} objets et {1} statistiques trouvés",
+    "no_data": "Aucune nouvelle donnée",
+    "failed_to_load": "Impossible de charger les données, réessayez plus tard"
   },
   "tips": {
     "tip_1": "Vous pouvez ajouter vos propres images au widget aide‑mémoire en cliquant sur « modifier »",

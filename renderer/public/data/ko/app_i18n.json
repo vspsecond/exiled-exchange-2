@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "거래소 데이터 다시 불러오기",
+  "Retry Item": "아이템 다시 확인",
+  "Loading...": "불러오는 중...",
   "Close": "닫기",
   "please_wait": "잠시만 기다려주세요…",
   "choose_file": "파일을 선택해주세요",

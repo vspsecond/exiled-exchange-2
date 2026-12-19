@@ -1,4 +1,7 @@
 {
+  "Reload fallback data": "重新載入交易網站資料",
+  "Retry Item": "重新查詢物品",
+  "Loading...": "載入中...",
   "Close": "關閉",
   "please_wait": "請稍候…",
   "choose_file": "選擇文件",
@@ -476,7 +479,10 @@
     "parse_error": "由於某些原因，此物品的屬性無法解析。",
     "parse_error2": "可能包含尚未支援的詞綴。",
     "parse_error3": "（可能是來自 POE1 的新詞綴或修改後的措辭）",
-    "bulk_exchange": "尚未實現大量交易匯率功能"
+    "bulk_exchange": "尚未實現大量交易匯率功能",
+    "found_data": "找到 {0} 個物品和 {1} 個屬性",
+    "no_data": "沒有新資料",
+    "failed_to_load": "無法載入資料，請稍後再試"
   },
   "tips": {
     "tip_1": "可以通過點擊 \"編輯\" 來為小部件添加自己的圖片。",
