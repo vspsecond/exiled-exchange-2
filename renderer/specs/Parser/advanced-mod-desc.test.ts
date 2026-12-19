@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTestModInfo } from "./mods";
 import { parseModInfoLine, parseModType } from "@/parser/advanced-mod-desc";
 import { setupTests } from "@specs/vitest.setup";
-import { init } from "@/assets/data";
+import { CLIENT_STRINGS as _$, init } from "@/assets/data";
 import { ModifierType } from "@/parser/modifiers";
+import { parseClipboard } from "@/parser";
+import { AppConfig } from "@/web/Config";
 
 describe("parseModType", () => {
   beforeEach(async () => {
@@ -70,4 +72,65 @@ describe("parseModInfoLine", () => {
 
     expect(modInfo.tier).toBe(mod.tier);
   });
+});
+
+describe("Fractured, desecrated and crafted in other languages", () => {
+  const useLanguage = async (lang: string) => {
+    setupTests();
+    (AppConfig() as { language: string }).language = lang;
+    await init(lang);
+  };
+
+  // the Thai game writes the word after the name
+  const ThaiAmulet = `ชนิดไอเทม: สร้อย
+ความหายาก: แรร์
+Empyrean Idol
+Stellar Amulet
+--------
+{ ม็อดพรีฟิกซ์ "Spectre's" แตกร้าว (อันดับ: 5) — การหลบหลีก }
+เพิ่มอัตราการหลบหลีก 23(21-26)%
+{ ม็อดพรีฟิกซ์ "Protective" (อันดับ: 7) — โล่พลังงาน }
+เพิ่มโล่พลังงานสูงสุด 11(10-14)%
+{ ม็อดซัฟฟิกซ์ "of Disaster" สามานย์ (อันดับ: 4) — คริติคอล }
+เพิ่มโอกาสปะทะคริติคอล 24(20-24)%
+--------
+ไอเทมแตกร้าว
+`;
+
+  it("reads a Thai item", async () => {
+    await useLanguage("th");
+    const item = parseClipboard(ThaiAmulet)._unsafeUnwrap();
+    expect(item.isFractured).toBe(true);
+    expect(
+      item.newMods.map(({ info }) => [info.type, info.name, info.tier]),
+    ).toEqual([
+      [ModifierType.Fractured, "Spectre's", 5],
+      [ModifierType.Explicit, "Protective", 7],
+      [ModifierType.Desecrated, "of Disaster", 4],
+    ]);
+  });
+
+  it.each(["en", "ru", "cmn-Hant", "ko", "ja", "de", "es", "pt", "th"])(
+    "%s: the word can stand before or after the name",
+    async (lang) => {
+      await useLanguage(lang);
+      const words = {
+        [_$.FRACTURED_MODIFIER]: ModifierType.Fractured,
+        [_$.DESECRATED_MODIFIER]: ModifierType.Desecrated,
+        [_$.CRAFTED_MODIFIER]: ModifierType.Crafted,
+      };
+      for (const [word, type] of Object.entries(words)) {
+        for (const line of [
+          `{ ${word} ${_$.SUFFIX_MODIFIER} "X" }`,
+          `{ ${_$.SUFFIX_MODIFIER} "X" ${word} }`,
+        ]) {
+          expect(parseModInfoLine(line, ModifierType.Explicit)).toMatchObject({
+            type,
+            generation: "suffix",
+            name: "X",
+          });
+        }
+      }
+    },
+  );
 });

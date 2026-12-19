@@ -29,6 +29,17 @@ export interface ModifierInfo {
   hybridWithRef?: Set<string>;
 }
 
+// Exile Lens: a language can write "fractured", "desecrated" or "crafted"
+// after the name (th), where its MODIFIER_LINE does not expect any words
+function matchWordsAfterName(modText: string) {
+  const parts = /^([^"]+"[^"]*")\s*([^"(]+?)\s*(\(.*)?$/.exec(modText);
+  const match = parts
+    ? `${parts[1]} ${parts[3] ?? ""}`.trim().match(_$.MODIFIER_LINE)
+    : null;
+  if (match) match.groups!.type2 = parts![2];
+  return match;
+}
+
 export function parseModInfoLine(
   line: string,
   type: ModifierType,
@@ -68,7 +79,8 @@ export function parseModInfoLine(
         break;
     }
   } else {
-    const match = modText.match(_$.MODIFIER_LINE);
+    const match =
+      modText.match(_$.MODIFIER_LINE) ?? matchWordsAfterName(modText);
     if (!match) {
       throw new Error("Invalid regex for mod info line");
     }
