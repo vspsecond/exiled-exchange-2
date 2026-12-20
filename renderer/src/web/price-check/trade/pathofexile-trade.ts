@@ -2063,6 +2063,9 @@ function buildMageBloodNotFilter(
     filters: [],
   };
 
+  // Exile Lens: a wording we cannot read must not break the search
+  if (!legacyOfStats.length) return;
+
   // {
   //   type: "not",
   //   filters: [],
