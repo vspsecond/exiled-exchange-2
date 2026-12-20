@@ -71,7 +71,7 @@ export default defineComponent({
   background: var(--el-bg-raised);
   border: 1px solid var(--el-border);
   color: var(--el-text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.15rem;
   transition: border-color var(--el-dur) var(--el-ease);
 

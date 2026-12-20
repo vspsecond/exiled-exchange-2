@@ -47,14 +47,14 @@ const emit = defineEmits<{
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  height: 2.25rem;
   flex-shrink: 0;
   padding: 0 4px 0 12px;
   background: var(--el-bg-raised);
   border-bottom: 1px solid var(--el-border);
   box-shadow: var(--el-highlight);
   color: var(--el-text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   user-select: none;
 }
 
@@ -63,7 +63,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 28px;
+  height: 1.75rem;
   padding-right: 6px;
   border-radius: var(--el-radius-control);
   text-align: left;

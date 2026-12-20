@@ -108,7 +108,7 @@
           </ui-popover>
           <i
             v-else-if="selectRule"
-            class="fas text-[10px] leading-none"
+            class="fas text-[0.625rem] leading-none"
             :class="
               selectRule === 'on'
                 ? 'fa-thumbtack text-accent'
@@ -512,7 +512,7 @@ export default defineComponent({
 
 .rollInput {
   width: 3rem;
-  height: 24px;
+  height: 1.5rem;
   padding: 0 4px;
   background: var(--el-bg-sunken);
   border: 1px solid var(--el-border);
@@ -553,7 +553,7 @@ export default defineComponent({
   border: 1px solid var(--el-border);
   border-radius: var(--el-radius-chip);
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 
@@ -589,7 +589,7 @@ export default defineComponent({
 .tag {
   padding: 1px 5px;
   border-radius: var(--el-radius-chip);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.2;
   letter-spacing: 0.02em;
 }

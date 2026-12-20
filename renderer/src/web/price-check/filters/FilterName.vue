@@ -147,8 +147,8 @@ export default defineComponent({
   border-radius: var(--el-radius-control);
   border: 1px solid transparent;
   color: var(--el-text);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   text-align: left;
   transition:
     background-color var(--el-dur) var(--el-ease),

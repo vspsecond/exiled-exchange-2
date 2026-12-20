@@ -364,7 +364,7 @@ export default defineComponent({
   border: 1px solid var(--el-border);
   box-shadow: var(--el-highlight), var(--el-shadow-sm);
   color: var(--el-text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .action {

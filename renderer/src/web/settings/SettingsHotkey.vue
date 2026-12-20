@@ -82,7 +82,7 @@ const { t } = useI18n();
   }
 
   & > button {
-    height: 28px;
+    height: 1.75rem;
     padding: 0 8px;
     border-radius: var(--el-radius-control);
     background: var(--el-bg-sunken);

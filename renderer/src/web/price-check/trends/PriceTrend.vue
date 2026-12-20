@@ -62,11 +62,11 @@
           >
             <i
               v-if="priceData.change.forecast === 'down'"
-              class="fas fa-arrow-down text-[10px]"
+              class="fas fa-arrow-down text-[0.625rem]"
             ></i>
             <i
               v-if="priceData.change.forecast === 'up'"
-              class="fas fa-arrow-up text-[10px]"
+              class="fas fa-arrow-up text-[0.625rem]"
             ></i>
             <span v-if="priceData.change.forecast === 'const'">±</span>
             <span>{{ priceData.change.text }}</span>
@@ -304,7 +304,7 @@ function deltaFromGraph(graphPoints: Array<number | null>) {
 }
 
 .price {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.2;
   color: var(--el-text);

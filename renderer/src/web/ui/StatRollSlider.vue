@@ -187,7 +187,7 @@ export default defineComponent({
   line-height: none;
   z-index: 1;
   color: var(--el-text-3);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;

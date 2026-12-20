@@ -290,7 +290,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  height: 2rem;
   padding: 0 10px;
   border-radius: var(--el-radius-control);
   color: var(--el-text-2);
@@ -333,7 +333,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  height: 2rem;
   margin-top: auto;
   padding: 0 10px;
   border-radius: var(--el-radius-control);

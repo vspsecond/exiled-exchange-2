@@ -105,7 +105,7 @@ export default defineComponent({
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: 1.625rem;
   margin: 0 12px;
   padding: 0 10px;
   border-radius: 999px;
@@ -113,7 +113,7 @@ export default defineComponent({
   border: 1px solid var(--el-border);
   box-shadow: var(--el-highlight), var(--el-shadow-sm);
   color: var(--el-text-3);
-  font-size: 12px;
+  font-size: 0.75rem;
   transition:
     color var(--el-dur) var(--el-ease),
     border-color var(--el-dur) var(--el-ease);

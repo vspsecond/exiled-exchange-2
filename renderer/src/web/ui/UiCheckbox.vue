@@ -60,7 +60,7 @@ export default defineComponent({
   border-radius: 4px;
   background: var(--el-bg-sunken);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: 9px;
+  font-size: 0.5625rem;
   transition:
     background-color var(--el-dur) var(--el-ease),
     border-color var(--el-dur) var(--el-ease);

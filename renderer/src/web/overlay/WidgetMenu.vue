@@ -215,7 +215,7 @@ export default defineComponent({
   margin-right: auto;
   padding-right: 8px;
   color: var(--el-text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   user-select: none;
@@ -226,7 +226,7 @@ export default defineComponent({
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 28px;
+  height: 1.75rem;
   padding: 0 10px;
   border-radius: 999px;
   color: var(--el-text-2);
@@ -252,8 +252,8 @@ export default defineComponent({
 }
 
 .paste {
-  height: 30px;
-  line-height: 22px;
-  font-size: 13px;
+  height: 1.875rem;
+  line-height: 1.375rem;
+  font-size: 0.8125rem;
 }
 </style>

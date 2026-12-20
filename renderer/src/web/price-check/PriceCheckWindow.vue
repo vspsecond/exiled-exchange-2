@@ -491,13 +491,13 @@ export default defineComponent({
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
+  height: 1.5rem;
   padding: 0 8px;
   border-radius: 999px;
   background: var(--el-bg-sunken);
   border: 1px solid var(--el-border);
   color: var(--el-text);
-  font-size: 12px;
+  font-size: 0.75rem;
   transition: border-color var(--el-dur) var(--el-ease);
 
   &:hover {
@@ -513,7 +513,7 @@ export default defineComponent({
   background: var(--el-bg-sunken);
   border: 1px solid var(--el-border);
   color: var(--el-text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
   white-space: pre-wrap;
 }
 </style>

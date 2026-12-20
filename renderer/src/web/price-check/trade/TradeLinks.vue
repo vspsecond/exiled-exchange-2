@@ -15,7 +15,7 @@
         :title="t('trade_result.copy_link_hint')"
         class="btn btn-sm rounded-l-none"
       >
-        <i class="fas fa-external-link-alt text-[10px] text-gray-400" />
+        <i class="fas fa-external-link-alt text-[0.625rem] text-gray-400" />
       </button>
     </template>
     <button
@@ -26,7 +26,7 @@
       class="btn btn-sm"
     >
       {{ copied ? t("trade_result.copied") : t(text) }}
-      <i class="fas fa-external-link-alt text-[10px] text-gray-400" />
+      <i class="fas fa-external-link-alt text-[0.625rem] text-gray-400" />
     </button>
   </div>
 </template>

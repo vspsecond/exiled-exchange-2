@@ -91,7 +91,7 @@ const stats = computed(() => {
 <style lang="postcss" module>
 .modinfo {
   color: var(--el-text-3);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-style: italic;
 }
 

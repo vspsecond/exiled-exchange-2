@@ -38,7 +38,7 @@
               :title="t('Browser')"
               @click="openSite(entry)"
             >
-              <i class="fas fa-external-link-alt text-[10px]" />
+              <i class="fas fa-external-link-alt text-[0.625rem]" />
             </button>
             <button
               class="el-icon-btn is-danger"

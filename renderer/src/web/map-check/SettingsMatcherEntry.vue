@@ -149,7 +149,7 @@ export default defineComponent({
   padding: 2px 6px;
   border-radius: var(--el-radius-chip);
   border: 1px solid var(--el-border);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1;
 }
 .tag-heist {
