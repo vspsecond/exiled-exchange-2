@@ -165,18 +165,28 @@ function* _statPlaceholderGenerator(stat: string) {
     }
   }
 
-  // Exile Lens: some stats keep the plus in their text ("Skills have +# to
-  // Limit", "Mark Skills have +# to Limit"); the placeholders above drop it
-  if (matches.some((m) => m.rollStr.startsWith("+"))) {
+  // Exile Lens: some stats keep the sign in their text ("Skills have +# to
+  // Limit", "-# seconds to base Energy Shield Recharge delay"); the placeholders
+  // above drop it. The value of such a stat has no sign.
+  if (matches.some((m) => /^[+-]/.test(m.rollStr))) {
     let idx = -1;
     yield {
       stat: withPlaceholders.replace(/#/gm, () => {
         idx += 1;
-        return matches[idx]?.rollStr.startsWith("+") ? "+#" : "#";
+        return (/^[+-]/.exec(matches[idx]?.rollStr)?.[0] ?? "") + "#";
       }),
-      values: matches as Array<
-        Pick<(typeof matches)[number], "roll" | "bounds" | "decimal">
-      >,
+      values: matches.map(({ roll, rollStr, decimal, bounds }) =>
+        rollStr.startsWith("-")
+          ? {
+              roll: Math.abs(roll),
+              decimal,
+              bounds: bounds && {
+                min: Math.abs(bounds.min),
+                max: Math.abs(bounds.max),
+              },
+            }
+          : { roll, decimal, bounds },
+      ),
     };
   }
 
