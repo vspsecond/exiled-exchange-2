@@ -85,9 +85,12 @@
       <span v-if="result.isMine" class="el-chip el-chip-accent">{{
         t("You")
       }}</span>
-      <span v-else class="text-xs text-gray-300">{{
-        showSeller === "ign" ? result.ign : result.accountName
-      }}</span>
+      <span
+        v-else
+        class="inline-block max-w-[7.5rem] truncate align-bottom text-xs text-gray-300"
+        :title="showSeller === 'ign' ? result.ign : result.accountName"
+        >{{ showSeller === "ign" ? result.ign : result.accountName }}</span
+      >
       <span v-if="result.inDemand" class="el-chip el-chip-warning ml-1">{{
         t("in demand")
       }}</span>
