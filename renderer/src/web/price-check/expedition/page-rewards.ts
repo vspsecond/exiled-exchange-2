@@ -193,10 +193,13 @@ function findFuzzy(name: string): BaseType | undefined {
   // chat and other long text is not an item name
   if (key.length < 4 || key.length > 60) return;
   const max = key.length <= 12 ? 1 : 2;
+  // a letter more or less makes a short word another one: "Spear", "Spar"
+  const sameLength = key.length <= 6;
   let best: (typeof fuzzyNames)[number] | undefined;
   let bestDist = max + 1;
   let tie = false;
   for (const entry of fuzzyIndex()) {
+    if (sameLength && entry.key.length !== key.length) continue;
     const dist = distance(key, entry.key, max);
     if (dist < bestDist) {
       best = entry;
@@ -253,13 +256,17 @@ function readRow(text: string): Omit<Row, "line"> | undefined {
 // Pile", "5x Random Currency"), by their names as the book and the game
 // write them: rows without a price. From the book given to readPageRewards.
 let itemless = new Map<string, { count: number; cat: string }>();
+// the items the book gives, without their levels
+let bookNames = new Set<string>();
 let itemlessSource: TomeBook | undefined;
 
 function indexItemless(book: TomeBook | undefined) {
   if (book === itemlessSource) return;
   itemlessSource = book;
   itemless = new Map();
+  bookNames = new Set();
   for (const reward of book?.flat() ?? []) {
+    bookNames.add(reward.refName.replace(LEVEL_END, ""));
     if (bookItem(reward)) continue;
     // "5x Random Currency": the count is part of the reward's name
     const counted = COUNT_FIRST.exec(reward.refName);
@@ -489,9 +496,14 @@ export function readPageRewards(
   const countAtEnd =
     rows.filter((row) => row.countAtEnd).length >
     rows.filter((row) => row.counted && !row.countAtEnd).length;
-  // the page is found by the rows the cursor leaves alone
-  const clear = rows.filter((row) => !nearCursor(row.line));
-  const page = toEdge(pickColumn(clear.length ? clear : rows, cursor));
+  // the page is found by the rows the cursor leaves alone; on a page of two or
+  // three rows, by those its disc does not cover
+  const clear = [radius + 2 * height, radius]
+    .map((reach) =>
+      rows.filter((row) => !cursor || !touches(row.line, cursor, reach)),
+    )
+    .find((left) => left.length);
+  const page = toEdge(pickColumn(clear ?? rows, cursor));
   const result: Row[] = cursor
     ? readUnderCursor(joined, rows, page, cursor, height, countAtEnd)
     : [...page];
@@ -808,10 +820,21 @@ function readUnderCursor(
     const [cut] = withoutFrame([line], right, height);
     return cut.x + cut.width;
   };
+  // a longer row than the page's others, which the disc cuts in two
+  const endsAtDisc = (line: TextLine) => {
+    const half = halfChord(line, cursor, radius);
+    const letter = line.width / Math.max(1, line.text.length);
+    const end = line.x + line.width;
+    return (
+      half > 0 &&
+      end <= cursor.x + half &&
+      end >= cursor.x - half - (PAST_DISC + 1) * letter
+    );
+  };
   const onPage = (line: TextLine) =>
     right === undefined ||
     (lineEnd(line) <= right + height &&
-      line.x >= right - widest - 2 * radius &&
+      (line.x >= right - widest - 2 * radius || endsAtDisc(line)) &&
       line.y >= tops[0] - reach &&
       line.y <= tops[tops.length - 1] + reach);
   // a count next to the disc may be lost with it: "4x" read as nothing
@@ -883,7 +906,9 @@ function readUnderCursor(
 
     // read whole despite the cursor: as read
     const whole = parts.length === 1 ? readRow(first.text) : undefined;
-    if (whole?.item && !endHidden && !startHidden) {
+    // a reward the item data does not know, next to the disc, not under it
+    const beside = whole?.cat && !touches(first, cursor, radius);
+    if (whole && !endHidden && (beside || (whole.item && !startHidden))) {
       result.push({ ...whole, line: first });
       continue;
     }
@@ -1136,7 +1161,13 @@ function seenText(
   // "(Level 12)": a word (or hidden letters) and a number
   let level: number | undefined;
   match = / ?\((?=[^)]*[\p{L}\uE000])\D*?(\d{1,2})\D*\)$/u.exec(chars.join(""));
-  if (match) {
+  // a digit of it may be hidden: "(Level 19)" with the "1" covered
+  const digits = match ? match.index + match[0].search(/\d/u) : -1;
+  if (
+    match &&
+    chars[digits - 1] !== HIDDEN &&
+    chars[digits + match[1].length] !== HIDDEN
+  ) {
     level = Number(match[1]);
     nameEnd = xs[chars.length - match[0].length];
     cut(chars.length - match[0].length, chars.length);
@@ -1178,9 +1209,17 @@ function seenText(
 function readHidden(seen: SeenText): Omit<Row, "line"> | undefined {
   // too little was read clearly to tell items apart
   if (seen.clear < 3) return;
-  const best = bestName(seen, foldedIndex(), MAX_COST);
-  const item = best && ITEM_BY_TRANSLATED(best.ns, best.name)?.[0];
+  const best = bestName(seen, [...foldedIndex(), ...foldedItemless()], MAX_COST);
+  const item = best?.ns && ITEM_BY_TRANSLATED(best.ns, best.name)?.[0];
   if (!best || !item) return;
+  // not a reward of the tome: a likely mistake ("Perfect Flux", "Perfidy")
+  if (bookNames.size && !bookNames.has(item.refName.replace(LEVEL_END, ""))) {
+    return;
+  }
+  // a level the cursor hid: "Uncut Spirit Gem (Le"
+  if (seen.chars.some((ch) => /[()]/u.test(ch)) && !best.folded.includes("(")) {
+    return;
+  }
   // a gem row has no count
   if (item.namespace === "GEM") {
     return { count: 1, name: best.name, item, level: seen.level };
@@ -1216,7 +1255,15 @@ function bestName<T extends { key: string; folded: string }>(
   return best.entry;
 }
 
-let folded: Array<(typeof fuzzyNames)[number] & { folded: string }> = [];
+interface FoldedName {
+  key: string;
+  name: string;
+  // none: a reward the item data does not know
+  ns?: Namespace;
+  folded: string;
+}
+
+let folded: FoldedName[] = [];
 let foldedSource: unknown;
 
 function foldedIndex() {
@@ -1226,6 +1273,14 @@ function foldedIndex() {
     folded = index.map((entry) => ({ ...entry, folded: fold(entry.name) }));
   }
   return folded;
+}
+
+function foldedItemless(): FoldedName[] {
+  return Array.from(itemless.keys(), (name) => ({
+    key: name,
+    name,
+    folded: name,
+  }));
 }
 
 // edit distance between what was read and a name: `costs` per letter read,
