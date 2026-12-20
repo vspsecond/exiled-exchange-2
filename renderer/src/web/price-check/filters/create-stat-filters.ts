@@ -53,14 +53,13 @@ export function createExactStatFilters(
   opts: { searchStatRange: number; defaultAllSelected: boolean },
 ): StatFilter[] {
   performance.mark("create-exact-filters-start");
+  // Exile Lens: tablets search with the range of the settings like maps, so
+  // that similar tablets match too (upstream: at least their own full rolls)
   let searchInRange =
-    item.category !== ItemCategory.Map
+    item.category !== ItemCategory.Map && item.category !== ItemCategory.Tablet
       ? Math.min(2, opts.searchStatRange)
       : opts.searchStatRange;
-  if (
-    item.category === ItemCategory.Tablet ||
-    item.category === ItemCategory.Relic
-  ) {
+  if (item.category === ItemCategory.Relic) {
     searchInRange = 0;
   }
 
