@@ -90,6 +90,7 @@ const SITE = JSON.parse(read("trade-site.json")) as {
   reduced: Record<string, string>;
   types: string[];
   names: string[];
+  bases: Record<string, string[]>;
   tags: string[];
   filters: Record<string, Record<string, Array<string | null> | null>>;
 };
@@ -102,6 +103,8 @@ const STAT_IDS = new Set(
 export const REDUCED_WORDINGS = SITE.reduced;
 export const TRADE_TYPES = new Set(SITE.types);
 export const TRADE_NAMES = new Set(SITE.names);
+/** Uniques with several bases */
+export const TRADE_BASES = SITE.bases;
 const TRADE_TAGS = new Set(SITE.tags);
 
 /** Trade site stat, with or without a chosen option ("stat_1|3") */

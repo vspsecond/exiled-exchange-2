@@ -48,6 +48,20 @@ fs.writeFileSync(
       reduced,
       types: unique(items.map((item) => item.type)),
       names: unique(items.map((item) => item.name)),
+      // uniques that have several bases, like "Runemastered Iron Crown"
+      bases: Object.fromEntries(
+        unique(items.map((item) => item.name))
+          .filter((name) => name !== "INCOMPLETE")
+          .map((name) => [
+            name,
+            unique(
+              items
+                .filter((item) => item.name === name)
+                .map((item) => item.type),
+            ),
+          ])
+          .filter(([, types]) => types.length > 1),
+      ),
       tags: unique(list("static").flatMap((g) => g.entries.map((e) => e.id))),
       filters,
     },

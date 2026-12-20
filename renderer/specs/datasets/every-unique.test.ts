@@ -4,8 +4,11 @@ import {
   isOnTradeSite,
   loadGame,
   parse,
-  testData,
+  presetsOf,
   roll,
+  searchOf,
+  testData,
+  TRADE_BASES,
 } from "./helper";
 
 interface Lines {
@@ -68,5 +71,43 @@ describe("every unique item", () => {
     }
     expect(uniques.length).toBeGreaterThan(250);
     expect(problems).toEqual([]);
+  });
+
+  it("is searched on the base it has", () => {
+    const problems = Object.entries(TRADE_BASES)
+      .flatMap(([name, bases]) => bases.map((base) => ({ name, base })))
+      .filter(({ name, base }) => {
+        const text = { name, base, skills: [], implicits: [], mods: [] };
+        const item = parse(itemText(text));
+        return presetsOf(item).some((preset) => {
+          const { query } = searchOf(item, preset) as {
+            query: { name?: string; type?: string };
+          };
+          return query.name !== name || query.type !== base;
+        });
+      });
+    expect(problems).toEqual([]);
+  });
+
+  // the trade site finds worse items than yours when this is the wrong way round
+  it.each([
+    ["-10(-10--5) Physical Damage taken from Attack Hits", "max"],
+    ["Lose 5(4-6)% of maximum Life per second", "max"],
+    ["+50(40-60) to maximum Life", "min"],
+    ["+150(100-200) Strength Requirement", "max"],
+  ])("is searched for a better %s", (line, side) => {
+    const item = parse(
+      itemText({
+        name: "Bramblejack",
+        base: "Rusted Cuirass",
+        skills: [],
+        implicits: [],
+        mods: [],
+      }) + `--------\n{ Unique Modifier }\n${line}\n`,
+    );
+    const roll = presetsOf(item)[0].stats.find((stat) =>
+      stat.tag.includes("explicit"),
+    )!.roll!;
+    expect([roll.min ? "min" : "", roll.max ? "max" : ""].join("")).toBe(side);
   });
 });
