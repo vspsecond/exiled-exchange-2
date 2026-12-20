@@ -7,6 +7,7 @@ import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { applyNewYearTheme } from "./ui/new-year";
+import { translateReadyMade } from "./stash-search/ready-made";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -26,6 +27,11 @@ export function updateConfig(updates: Config) {
   _config.value!.fontSize = usableFontSize(_config.value!.fontSize);
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
   applyNewYearTheme(_config.value!.newYearTheme);
+  for (const widget of _config.value!.widgets) {
+    if (widget.wmType === "stash-search") {
+      translateReadyMade(widget as StashSearchWidget, _config.value!.language);
+    }
+  }
 }
 
 // an empty or tiny size would leave no readable settings to change it back

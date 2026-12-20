@@ -56,7 +56,7 @@ export default {
           entries: [
             { id: 1, name: "", text: '"Increased Pack Size"', hotkey: null },
             { id: 2, name: "", text: '"Additional Packs"', hotkey: null },
-            { id: 3, name: "", text: '"Burning Ground"', hotkey: null },
+            { id: 3, name: "", text: '"Ignited Ground"', hotkey: null },
             { id: 4, name: "", text: '"Less Recovery Rate"', hotkey: null },
           ],
         },
@@ -97,7 +97,8 @@ export default {
 import { inject, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { MainProcess } from "@/web/background/IPC";
-import { pushHostConfig } from "@/web/Config";
+import { AppConfig, pushHostConfig } from "@/web/Config";
+import { translateReadyMade } from "./ready-made";
 import type { WidgetManager } from "../overlay/interfaces.js";
 
 import Widget from "../overlay/Widget.vue";
@@ -125,6 +126,7 @@ if (props.config.wmFlags[0] === "uninitialized") {
       hotkey: null,
     },
   ];
+  translateReadyMade(props.config, AppConfig().language);
   wm.show(props.config.wmId);
 }
 
