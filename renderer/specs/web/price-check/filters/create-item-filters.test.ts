@@ -1,4 +1,4 @@
-import { ItemRarity, ParsedItem } from "@/parser/ParsedItem";
+import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import {
   areaLevelByAscendancyPoints,
   ascendancyPointsByAreaLevel,
@@ -45,38 +45,49 @@ describe("unidentified item tests", () => {
     expect(res.unidentifiedTier!.value).toBe(4);
   });
 
-  it.each([
-    [ItemRarity.Magic, true],
-    [ItemRarity.Rare, true],
-    [ItemRarity.Unique, false],
-  ])("#. Should be enabled by default only on uniques", (rarity, disabled) => {
+  // Exile Lens: identified items are no comparison for an unidentified one
+  it.each([ItemRarity.Magic, ItemRarity.Rare, ItemRarity.Unique])(
+    "%s: the unidentified filter should be enabled by default",
+    (rarity) => {
+      const item: ParsedItem = {
+        ...createTestItem(),
+        isUnidentified: true,
+        rarity,
+      };
+
+      const res = createFilters(item, createTestCreateOptions());
+
+      expect(res.unidentified?.disabled).toBe(false);
+    },
+  );
+
+  it.each([2, 3, 4, 5])(
+    "T%i: the unidentified tier filter should be enabled by default",
+    (tier) => {
+      const item: ParsedItem = {
+        ...createTestItem(),
+        isUnidentified: true,
+        unidentifiedTier: tier,
+      };
+
+      const res = createFilters(item, createTestCreateOptions());
+
+      expect(res.unidentifiedTier!.value).toBe(tier);
+      expect(res.unidentifiedTier!.disabled).toBe(false);
+    },
+  );
+
+  it("should not limit a plain map to unidentified ones", () => {
     const item: ParsedItem = {
       ...createTestItem(),
+      category: ItemCategory.Map,
+      rarity: ItemRarity.Rare,
       isUnidentified: true,
-      rarity,
     };
 
     const res = createFilters(item, createTestCreateOptions());
 
-    expect(res.unidentified?.disabled).toBe(disabled);
-  });
-
-  it.each([
-    [2, true],
-    [3, true],
-    [4, true],
-    [5, false],
-  ])("#. Should be enabled by default only on T5", (tier, disabled) => {
-    const item: ParsedItem = {
-      ...createTestItem(),
-      isUnidentified: true,
-      unidentifiedTier: tier,
-    };
-
-    const res = createFilters(item, createTestCreateOptions());
-
-    expect(res.unidentifiedTier!.value).toBe(tier);
-    expect(res.unidentifiedTier!.disabled).toBe(disabled);
+    expect(res.unidentified?.disabled).toBe(true);
   });
 });
 

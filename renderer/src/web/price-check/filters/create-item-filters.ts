@@ -466,15 +466,19 @@ export function createFilters(
   }
 
   if (item.isUnidentified) {
+    // Exile Lens: compare with other unidentified items (plain maps are
+    // sold by tier)
+    const disabled =
+      item.category === ItemCategory.Map && item.rarity !== ItemRarity.Unique;
     if (item.unidentifiedTier) {
       filters.unidentifiedTier = {
         value: item.unidentifiedTier,
-        disabled: item.unidentifiedTier < 5,
+        disabled,
       };
     } else {
       filters.unidentified = {
         value: true,
-        disabled: item.rarity !== ItemRarity.Unique,
+        disabled,
       };
     }
   }
