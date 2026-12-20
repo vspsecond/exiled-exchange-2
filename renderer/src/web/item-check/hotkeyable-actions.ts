@@ -2,7 +2,7 @@ import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
 import { ItemRarity, ParsedItem, parseClipboard } from "@/parser";
 import { ItemCheckWidget } from "./widget";
-import { ARMOUR, ItemCategory } from "@/parser/meta";
+import { ItemCategory } from "@/parser/meta";
 
 const POEDB_LANGS = {
   "en": "us",
@@ -74,12 +74,14 @@ const POE2DB_CONVERSIONS = new Map([
   ["Tapestry Relic", "Tapestry_Relic"],
   ["Incense Relic", "Incense_Relic"],
   // Tablet
-  ["Breach Precursor Tablet", "Breach_Precursor_Tablet"],
-  ["Expedition Precursor Tablet", "Expedition_Precursor_Tablet"],
-  ["Delirium Precursor Tablet", "Delirium_Precursor_Tablet"],
-  ["Ritual Precursor Tablet", "Ritual_Precursor_Tablet"],
-  ["Precursor Tablet", "Precursor_Tablet"],
-  ["Overseer Precursor Tablet", "Overseer_Precursor_Tablet"],
+  ["Abyss Tablet", "Abyss_Tablet"],
+  ["Breach Tablet", "Breach_Tablet"],
+  ["Delirium Tablet", "Delirium_Tablet"],
+  ["Expedition Tablet", "Expedition_Tablet"],
+  ["Irradiated Tablet", "Irradiated_Tablet"],
+  ["Overseer Tablet", "Overseer_Tablet"],
+  ["Ritual Tablet", "Ritual_Tablet"],
+  ["Temple Tablet", "Temple_Tablet"],
   // Waystones
   ["Waystones(Low)", "Waystones_low_tier"],
   ["Waystones(Mid)", "Waystones_mid_tier"],
@@ -120,7 +122,9 @@ export function registerActions() {
 }
 
 export function openWiki(item: ParsedItem) {
-  window.open(`https://www.poe2wiki.net/wiki/${item.info.refName}`);
+  // Exile Lens: the wiki has one page for all levels of an uncut gem
+  const page = item.info.refName.replace(/^(Uncut .+) \(.+\)$/, "$1");
+  window.open(`https://www.poe2wiki.net/wiki/${page}`);
 }
 export function openPoedb(item: ParsedItem) {
   const path = getPoe2dbPath(item);
@@ -167,7 +171,13 @@ export function findSamePricedItems(item: ParsedItem) {
 }
 
 function encodePoe2dbUri(text: string) {
-  return text.replaceAll(/ /g, "_").replaceAll(/'/g, "");
+  return (
+    text
+      .replaceAll(/ /g, "_")
+      .replaceAll(/'/g, "")
+      // Exile Lens: the site does not find pages with these as they are
+      .replace(/[():]/g, (char) => `%${char.charCodeAt(0).toString(16)}`)
+  );
 }
 
 function getPoe2dbPath(item: ParsedItem) {
@@ -182,6 +192,12 @@ function getPoe2dbPath(item: ParsedItem) {
   if (POE2DB_CONVERSIONS.has(refName)) {
     return POE2DB_CONVERSIONS.get(refName)! + "#ModifiersCalc";
   }
+  // Exile Lens: one page for each colour of waystones
+  if (category === ItemCategory.Map && item.mapTier) {
+    const color =
+      item.mapTier <= 5 ? "Low" : item.mapTier <= 10 ? "Mid" : "Top";
+    return POE2DB_CONVERSIONS.get(`Waystones(${color})`)! + "#ModifiersCalc";
+  }
   // if we don't have a known modifiers page for an item category
   if (!POE2DB_CONVERSIONS.has(category)) {
     return encodePoe2dbUri(refName);
@@ -189,8 +205,13 @@ function getPoe2dbPath(item: ParsedItem) {
 
   let path = POE2DB_CONVERSIONS.get(category)!;
   if (
-    ARMOUR.has(category) &&
-    !(category === ItemCategory.Buckler || category === ItemCategory.Focus)
+    // Exile Lens: only these have a page for each kind of armour
+    [
+      ItemCategory.BodyArmour,
+      ItemCategory.Boots,
+      ItemCategory.Gloves,
+      ItemCategory.Helmet,
+    ].includes(category)
   ) {
     if (item.armourAR) {
       path += "_str";
