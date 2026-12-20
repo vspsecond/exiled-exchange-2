@@ -214,8 +214,8 @@
       </div>
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
-          v-for="filter of filteredStats"
-          :key="filter.tag + '/' + filter.text"
+          v-for="(filter, index) of filteredStats"
+          :key="filterKey(filter, index)"
           :filter="filter"
           :item="item"
           :show-sources="showFilterSources"
@@ -427,6 +427,14 @@ export default defineComponent({
 
     const { t } = useI18n();
 
+    const filteredStats = computed(() => {
+      if (showHidden.value) {
+        return props.stats.filter((s) => s.hidden);
+      } else {
+        return props.stats.filter((s) => !s.hidden);
+      }
+    });
+
     return {
       t,
       RARITY_CHOICES,
@@ -438,13 +446,15 @@ export default defineComponent({
       totalSelectedMods: computed(() => {
         return props.stats.filter((stat) => !stat.disabled).length;
       }),
-      filteredStats: computed(() => {
-        if (showHidden.value) {
-          return props.stats.filter((s) => s.hidden);
-        } else {
-          return props.stats.filter((s) => !s.hidden);
-        }
-      }),
+      filteredStats,
+      // Exile Lens: a Mageblood can have the same row twice
+      filterKey(filter: StatFilter, index: number) {
+        const key = `${filter.tag}/${filter.text}`;
+        const before = filteredStats.value
+          .slice(0, index)
+          .filter((s) => `${s.tag}/${s.text}` === key).length;
+        return before ? `${key}/${before}` : key;
+      },
       showUnknownMods,
       hasStats: computed(
         () =>

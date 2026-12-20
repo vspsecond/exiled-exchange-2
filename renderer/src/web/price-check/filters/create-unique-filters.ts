@@ -92,6 +92,8 @@ function createMagebloodFilters(
     (s) => s.type === ModifierType.Explicit && s.stat.ref.startsWith("Legacy"),
   );
 
+  // Exile Lens: the rows below say which Legacy is there twice; this one, when
+  // selected, finds any duplicate instead
   const duplicates = 4 - legacies.length;
   const dupFilter = propToFilter(
     {
@@ -103,8 +105,8 @@ function createMagebloodFilters(
         value: duplicates,
       },
       sources: legacies.flatMap((s) => s.sources),
-      disabled: false,
-      hidden: "dont_hide_me",
+      disabled: true,
+      hidden: "filters.hide_duplicates",
     },
     ctx,
   );
@@ -116,31 +118,31 @@ function createMagebloodFilters(
   ctx.filters.push(dupFilter);
 
   ctx.filters.push(
-    ...legacies.map((mod) => {
-      // copy to not modify original, causing infinite refEffect loop
-      const copiedMod = JSON.parse(JSON.stringify(mod));
-      const source = copiedMod.sources[0];
-      source.contributes = {
-        value: 0,
-        min: 0,
-        max: 0,
-        option: source.contributes?.option,
-      };
+    // Exile Lens: a row for every Legacy of the belt, also for equal ones
+    ...legacies
+      .flatMap((mod) => mod.sources.map((_, index) => ({ mod, index })))
+      .map(({ mod, index }) => {
+        // copy to not modify original, causing infinite refEffect loop
+        const copiedMod = JSON.parse(JSON.stringify(mod));
+        const source = copiedMod.sources[index];
+        source.contributes = {
+          value: 0,
+          min: 0,
+          max: 0,
+          option: source.contributes?.option,
+        };
 
-      copiedMod.sources = [source];
-      const f = calculatedStatToFilter(copiedMod, ctx.searchInRange, item);
-      f.roll = undefined;
+        copiedMod.sources = [source];
+        const f = calculatedStatToFilter(copiedMod, ctx.searchInRange, item);
+        f.roll = undefined;
 
-      return f;
-    }),
+        return f;
+      }),
   );
 
   for (const filter of ctx.filters) {
     if (!filter.hidden) {
       filter.disabled = false;
-    }
-    if (filter.hidden === "dont_hide_me") {
-      filter.hidden = undefined;
     }
   }
 

@@ -137,7 +137,6 @@ filters.preset_pseudo: {"name":"Ingenuity","type":"Utility Belt","filters":{"mis
 filters.preset_exact: {"name":"Mageblood","type":"Utility Belt","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"}}}}}
  [x] Has # Charm Slots 2.. (implicit.stat_1416292992)
  [x] All Mage's Legacies have #% increased effect per duplicate Mage's Legacy you have 38.. (explicit.stat_3874491706)
- [x] Duplicates: # (item.duplicates)
  [x] Legacy of Gold (explicit.stat_264262054)
  [x] Legacy of Silver (explicit.stat_264262054)
  [x] Legacy of Quicksilver (explicit.stat_264262054)

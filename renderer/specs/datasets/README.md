@@ -7,6 +7,7 @@ chosen examples. Nothing here goes into the app.
 |---|---|---|
 | `every-modifier` | all modifiers items can roll, on every kind of item | read, searched by its own trade id, searched for better rolls |
 | `every-unique` | all uniques with all their variants | read, named and searched as the trade site knows them |
+| `every-mageblood` | all 2380 Magebloods, English and Russian | the search finds the belts with the same Legacies only, equal ones counted |
 | `every-stat` | all stats the app knows, English and Russian | the text is read back; wording, direction and ids fit the trade site |
 | `every-item` | all items the app knows, English and Russian | recognised; the search has nothing the trade site does not know |
 | `every-price` | all items with a price in the price list | the item gets its own price |

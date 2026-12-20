@@ -1228,20 +1228,25 @@ export function createTradeRequest(
           }
           // make a NOT and put all legacies in there
           // then disable ones found on this item
+          // Exile Lens: only when selected; else the belt's own Legacies
+          // are searched, each as often as the belt has it (mergeLegacies)
           const bmFilter = buildMageBloodNotFilter(
             stat,
-            stats.filter((s) => s.statRef.startsWith("Legacy of")),
+            mergeLegacies(stats, 1).filter(isLegacy),
             query.stats[0],
           );
           if (bmFilter) {
             query.stats.push(bmFilter);
           }
+          stats = stats.filter((s) => !isLegacy(s));
         }
         break;
     }
   }
 
-  stats = stats.filter((stat) => !INTERNAL_TRADE_IDS.includes(stat.tradeId[0]));
+  stats = mergeLegacies(
+    stats.filter((stat) => !INTERNAL_TRADE_IDS.includes(stat.tradeId[0])),
+  );
 
   // if (filters.influences) {
   //   for (const influence of filters.influences) {
@@ -2028,6 +2033,46 @@ function buildFilterWithValue(
     },
   };
   return tradeIdToQuery(newFilter.tradeId[0], newFilter);
+}
+
+const isLegacy = (stat: StatFilter) => stat.statRef.startsWith("Legacy of");
+
+/**
+ * Exile Lens: a Mageblood can have the same Legacy more than once. The trade
+ * site keeps their number as the value of the stat ("Legacy of Gold", min 2);
+ * two equal filters would both match a single one.
+ */
+function mergeLegacies(stats: StatFilter[], most = 4): StatFilter[] {
+  const merged = new Map<unknown, StatFilter[]>();
+  for (const stat of stats) {
+    if (!isLegacy(stat)) continue;
+    const same = merged.get(stat.option?.value);
+    if (same) same.push(stat);
+    else merged.set(stat.option?.value, [stat]);
+  }
+  return stats.flatMap((stat) => {
+    if (!isLegacy(stat)) return [stat];
+    const same = merged.get(stat.option?.value)!;
+    if (same[0] !== stat) return [];
+    const count = Math.min(same.filter((s) => !s.disabled).length, most);
+    return [
+      {
+        ...stat,
+        disabled: count === 0,
+        roll:
+          count > 1
+            ? {
+                value: count,
+                min: count,
+                max: undefined,
+                default: { min: count, max: count },
+                dp: false,
+                isNegated: false,
+              }
+            : undefined,
+      },
+    ];
+  });
 }
 
 function buildMageBloodNotFilter(
