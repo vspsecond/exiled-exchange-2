@@ -31,11 +31,19 @@ export const useMapTimer = createGlobalState(() => {
       : others;
   });
 
+  // neither the game nor the overlay is in front: nobody sees the seconds
+  let onScreen = true;
+  Host.onEvent("MAIN->OVERLAY::focus-change", ({ overlay, game }) => {
+    const was = onScreen;
+    onScreen = overlay || game;
+    if (onScreen !== was) tick();
+  });
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   function tick() {
     now.value = Date.now();
     clearTimeout(timer);
-    if (state.value.running && current.value) {
+    if (onScreen && state.value.running && current.value) {
       // right after the next full second
       timer = setTimeout(tick, 1010 - (current.value.ms % 1000));
     }
@@ -47,11 +55,16 @@ export const useMapTimer = createGlobalState(() => {
     tick();
   });
   Host.onEvent("MAIN->CLIENT::map-runs", ({ reset, runs }) => {
-    const all = new Map(
-      reset ? [] : stored.value.map((run) => [run.start, run]),
-    );
-    for (const run of runs) all.set(run.start, run);
-    stored.value = Array.from(all.values()).sort((a, b) => a.start - b.start);
+    const all = reset ? [] : stored.value.slice();
+    for (const run of runs) {
+      // nearly always the last one, or a new one after it
+      let i = all.length;
+      while (i > 0 && all[i - 1].start > run.start) i -= 1;
+      const known = i > 0 && all[i - 1].start === run.start;
+      if (known) all[i - 1] = run;
+      else all.splice(i, 0, run);
+    }
+    stored.value = all;
   });
 
   const ask = (action: "get" | "clear") => {
