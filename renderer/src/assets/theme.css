@@ -521,7 +521,8 @@ select.el-input option {
     7px 0,
     0 0,
     31px 13px;
-  animation: el-snowfall 9s linear infinite;
+  /* falls for a while, then lies still: no redrawing while you play */
+  animation: el-snowfall 9s linear 2;
 }
 /* a string of lights on the bottom edge */
 .el-new-year .el-titlebar::after {
@@ -565,7 +566,7 @@ select.el-input option {
     18px 0,
     36px 0,
     54px 0;
-  animation: el-garland 2.4s steps(4) infinite;
+  animation: el-garland 2.4s steps(4) 8;
 }
 /* a Santa hat on the lens mark */
 .el-new-year .el-lens::before {
