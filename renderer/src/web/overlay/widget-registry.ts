@@ -6,6 +6,8 @@ import WidgetSettings from "../settings/SettingsWindow.vue";
 import WidgetStashSearch from "../stash-search/WidgetStashSearch.vue";
 import WidgetSavedSearches from "../saved-searches/WidgetSavedSearches.vue";
 import WidgetItemCheck from "@/web/item-check/WidgetItemCheck.vue";
+import WidgetMapTimer from "@/web/map-timer/WidgetMapTimer.vue";
+import MapStatsWindow from "@/web/map-timer/MapStatsWindow.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -23,3 +25,5 @@ registry.widgets.push(PriceCheckWindow as unknown as WidgetComponent);
 registry.widgets.push(WidgetStashSearch as unknown as WidgetComponent);
 registry.widgets.push(WidgetSavedSearches as unknown as WidgetComponent);
 registry.widgets.push(WidgetItemCheck as unknown as WidgetComponent);
+registry.widgets.push(WidgetMapTimer as unknown as WidgetComponent);
+registry.widgets.push(MapStatsWindow as unknown as WidgetComponent);

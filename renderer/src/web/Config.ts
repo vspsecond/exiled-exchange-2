@@ -5,6 +5,7 @@ import { HostConfig, ShortcutAction } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
+import type { MapTimerWidget } from "./map-timer/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { applyNewYearTheme } from "./ui/new-year";
 import { translateReadyMade } from "./stash-search/ready-made";
@@ -400,5 +401,6 @@ function getConfigForHost(): HostConfig {
     language: config.language,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
+    mapTimer: AppConfig<MapTimerWidget>("map-timer")!.enabled,
   };
 }

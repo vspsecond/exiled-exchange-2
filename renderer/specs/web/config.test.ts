@@ -185,3 +185,13 @@ describe("the hotkeys sent to the app", () => {
     expect(new Set(used).size).toBe(used.length);
   });
 });
+
+it("has the game's log read only after the map timer was turned on", async () => {
+  const saved = await start();
+  expect(hotkeys().mapTimer).toBe(false);
+  Object.assign(saved.widgets.find((w) => w.wmType === "map-timer")!, {
+    enabled: true,
+  });
+  await start(JSON.stringify(saved));
+  expect(hotkeys().mapTimer).toBe(true);
+});

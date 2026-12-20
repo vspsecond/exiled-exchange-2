@@ -89,6 +89,7 @@ import SettingsDebug from "./debug.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsItemcheck from "../item-check/settings-item-check.vue";
 import SettingsMaps from "../map-check/settings-maps.vue";
+import SettingsMapTimer from "../map-timer/settings-map-timer.vue";
 
 // presentation only: sidebar icons per settings page
 const MENU_ICONS: Record<string, string> = {
@@ -96,6 +97,7 @@ const MENU_ICONS: Record<string, string> = {
   "settings.chat": "fa-comment-dots",
   "settings.general": "fa-sliders-h",
   "price_check.name": "fa-coins",
+  "map_timer.title": "fa-stopwatch",
   "settings.debug": "fa-bug",
   "settings.about": "fa-info-circle",
 };
@@ -241,6 +243,7 @@ function menuByType(type?: string) {
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
         [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
+        [SettingsMapTimer],
         [SettingsDebug, SettingsAbout],
       ];
   }
