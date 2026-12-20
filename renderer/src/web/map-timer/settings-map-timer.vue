@@ -17,6 +17,7 @@
           {{ t(":move_back") }}
         </button>
       </div>
+      <SettingsTimerLook v-if="onScreen" class="mb-4" :config="config" />
     </template>
     <div
       v-if="status === 'no-log'"
@@ -53,6 +54,7 @@ import { useMapTimer } from "./map-timer";
 import type { MapTimerWidget } from "./widget";
 
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import SettingsTimerLook from "./settings-timer-look.vue";
 
 const props = defineProps(configProp());
 

@@ -5,7 +5,7 @@ import { HostConfig, ShortcutAction } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
-import type { MapTimerWidget } from "./map-timer/widget";
+import { upgradeLook, type MapTimerWidget } from "./map-timer/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { applyNewYearTheme } from "./ui/new-year";
 import { translateReadyMade } from "./stash-search/ready-made";
@@ -285,6 +285,10 @@ function upgradeConfig(_config: Config): Config {
   for (const widget of config.widgets) {
     if (widget.wmType === "stash-search") {
       (widget as StashSearchWidget).enableHotkeys ??= true;
+    }
+    // Exile Lens: the timer's look, since 0.18
+    if (widget.wmType === "map-timer") {
+      upgradeLook(widget);
     }
   }
   /* eslint-enable */
