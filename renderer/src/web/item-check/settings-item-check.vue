@@ -31,7 +31,7 @@
         <label class="flex-1">Open item in FilterBlade.xyz</label>
         <hotkey-input v-model="filterBladeKey" class="w-48" />
       </div>
-      <div class="el-hint mt-1">
+      <div v-if="isEnglish" class="el-hint mt-1">
         Note: will open your selected startup filter in FilterBlade
       </div>
     </div>

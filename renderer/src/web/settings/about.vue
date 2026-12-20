@@ -6,7 +6,7 @@
         <h2 class="text-xl font-semibold text-gray-100 leading-tight">
           Exile Lens
         </h2>
-        <p class="text-gray-400">Price checking overlay for Path of Exile 2</p>
+        <p class="text-gray-400">{{ t("app.about_text") }}</p>
         <p class="mt-1">
           <span class="el-chip el-num">{{ t("app.version", [version]) }}</span>
         </p>
@@ -15,31 +15,28 @@
 
     <div class="el-card p-3 mb-3 text-gray-300 flex items-start gap-2">
       <i class="fas fa-info-circle text-accent mt-0.5"></i>
-      <p>Not affiliated with or endorsed by Grinding Gear Games.</p>
+      <p>{{ t("app.not_affiliated") }}</p>
     </div>
 
     <div class="el-card mb-3">
-      <div class="el-card-header">Credits</div>
+      <div class="el-card-header">{{ t("app.credits") }}</div>
       <ul class="p-3 flex flex-col gap-1.5 text-gray-300">
-        <li>
-          Based on
+        <i18n-t keypath="app.based_on" tag="li">
           <a
             class="text-accent hover:underline"
             href="https://github.com/SnosMe/awakened-poe-trade"
             target="_blank"
             >Awakened PoE Trade</a
           >
-          by SnosMe and
           <a
             class="text-accent hover:underline"
             href="https://github.com/Kvan7/exiled-exchange-2"
             target="_blank"
             >Exiled Exchange 2</a
           >
-          by kvan7 (MIT License).
-        </li>
+        </i18n-t>
         <li class="text-gray-400">
-          Price data: pathofexile.com trade, poe.ninja
+          {{ t("app.price_data", ["pathofexile.com trade, poe.ninja"]) }}
         </li>
       </ul>
     </div>

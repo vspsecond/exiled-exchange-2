@@ -5,7 +5,7 @@
       style="min-width: 5rem"
     >
       <div class="flex items-center justify-between gap-4 p-1 text-gray-100">
-        <span class="truncate">{{ config.wmTitle || "Untitled" }}</span>
+        <span class="truncate">{{ config.wmTitle || t("Untitled") }}</span>
         <ui-toggle v-if="hasHotkeys" v-model="config.enableHotkeys">{{
           t("stash_search.enable_keys")
         }}</ui-toggle>

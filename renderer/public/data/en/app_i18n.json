@@ -20,7 +20,12 @@
     "release_notes": "Release notes",
     "report_bug": "Report a bug on GitHub",
     "quit": "Quit",
-    "deprecated": "This feature is deprecated and will be removed in update {0}"
+    "deprecated": "This feature is deprecated and will be removed in update {0}",
+    "about_text": "Price checking overlay for Path of Exile 2",
+    "not_affiliated": "Not affiliated with or endorsed by Grinding Gear Games.",
+    "credits": "Credits",
+    "based_on": "Based on {0} by SnosMe and {1} by kvan7 (MIT License).",
+    "price_data": "Price data: {0}"
   },
   "map.mods.heist": "heist",
   "map.mods.uber": "T17",
@@ -126,8 +131,8 @@
     "victorious": "Victorious",
     "cowardly": "Cowardly",
     "deadly": "Deadly",
-    "wrong_language": "POE2 language doesn't match EE2",
-    "wrong_language_help": "POE2 is set to {0} but EE2 is currently set to {1}",
+    "wrong_language": "The game's language is not the one set in Exile Lens",
+    "wrong_language_help": "The game is in {0}, but Exile Lens is set to {1}. Change the language in the settings.",
     "duplicates": "Duplicates: {0}"
   },
   "item_category": {
@@ -402,7 +407,13 @@
     "copied": "Copied",
     "copy_link_hint": "Right-click to copy the link",
     "load_more": "Load {0} more",
-    "compared": "{0} better, {1} worse than your item"
+    "compared": "{0} better, {1} worse than your item",
+    "rate_limits": "Rate limiting",
+    "rate_policy": "Policy: {0}",
+    "rate_rule": "{0} / {1} over {2}s",
+    "rate_queue": "(queue: {0})",
+    "error_text": "Error: {0}",
+    "per_hour": "/hr"
   },
   "settings": {
     "title": "Settings",

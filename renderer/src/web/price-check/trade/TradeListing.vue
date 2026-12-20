@@ -162,7 +162,7 @@
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
     <trade-site-error-text v-if="siteError" :error="siteError" />
-    <p v-else>Error: {{ error }}</p>
+    <p v-else>{{ t(":error_text", [error]) }}</p>
     <div v-if="error && errorFix" class="el-card px-2 py-1 text-gray-300">
       {{ errorFix }}
     </div>

@@ -5,7 +5,7 @@
     v-bind="$attrs"
   >
     <i class="fas fa-tachometer-alt text-xs"></i>
-    Rate limiting
+    {{ t(":rate_limits") }}
   </button>
   <div
     v-if="showRateLimitState"
@@ -18,14 +18,16 @@
         class="font-semibold text-gray-200"
         :class="{ 'text-warning': limit.hasQueue }"
       >
-        Policy: {{ limit.policy }}
+        {{ t(":rate_policy", [limit.policy]) }}
       </div>
       <div>
         <div v-for="(rule, idx) in limit.rules" :key="idx">
-          <span
-            >{{ rule.active }} / {{ rule.max }} over {{ rule.window }}s</span
-          >
-          <span v-if="rule.queue" class="pl-1">(queue: {{ rule.queue }})</span>
+          <span>{{
+            t(":rate_rule", [rule.active, rule.max, rule.window])
+          }}</span>
+          <span v-if="rule.queue" class="pl-1">{{
+            t(":rate_queue", [rule.queue])
+          }}</span>
         </div>
       </div>
     </div>
@@ -37,6 +39,7 @@ import { computed, defineComponent } from "vue";
 import { RATE_LIMIT_RULES } from "./common";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { AppConfig } from "@/web/Config";
+import { useI18nNs } from "@/web/i18n";
 
 export default defineComponent({
   inheritAttrs: false,
@@ -89,7 +92,10 @@ export default defineComponent({
       },
     });
 
+    const { t } = useI18nNs("trade_result");
+
     return {
+      t,
       limits,
       showRateLimitState,
       isLimited,

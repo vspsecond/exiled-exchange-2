@@ -1,5 +1,6 @@
 import { createI18n, Composer as I18n, useI18n } from "vue-i18n";
 import { nextTick } from "vue";
+import { Settings as TimeSettings } from "luxon";
 
 let _global: I18n;
 
@@ -36,6 +37,8 @@ export async function loadLang(lang: string): Promise<void> {
   }
 
   document.documentElement.lang = lang;
+  // Exile Lens: "10 sec. ago" in the language of the window, not of Windows
+  TimeSettings.defaultLocale = lang;
 
   await nextTick();
 }

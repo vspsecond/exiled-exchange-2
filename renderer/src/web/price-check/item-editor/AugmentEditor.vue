@@ -134,7 +134,7 @@
         <div class="text-gray-400">{{ t(":save_type") }}</div>
         <select v-model="saveType" class="el-input w-28">
           <option value="class">
-            {{ item.category ?? "Unknown" }}
+            {{ categoryName }}
           </option>
           <option
             v-if="item.category === 'Wand' || item.category === 'Staff'"
@@ -205,6 +205,7 @@ import { AugmentSaveType } from "./item-editor";
 import { useI18nNs } from "@/web/i18n";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { ARMOUR, MARTIAL_WEAPON } from "@/parser/meta";
+import { CATEGORY_TO_TRADE_ID } from "../trade/pathofexile-trade";
 
 export default defineComponent({
   props: {
@@ -346,6 +347,12 @@ export default defineComponent({
       handleClear,
       savedNames,
       justSaved,
+      categoryName: computed(() => {
+        const id = CATEGORY_TO_TRADE_ID.get(props.item!.category!);
+        return id
+          ? t(`item_category.${id.replace(".", "_")}`)
+          : (props.item!.category ?? "Unknown");
+      }),
       isMartialWeapon: computed(
         () =>
           props.item &&

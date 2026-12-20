@@ -7,7 +7,7 @@
         @click="updateTab(tab)"
         :class="{ 'is-active': modelValue === tab }"
       >
-        {{ tab }}
+        {{ t(tab) }}
       </button>
     </div>
 
@@ -17,6 +17,7 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
+import { useI18n } from "vue-i18n";
 
 export default defineComponent({
   name: "UiTabs",
@@ -32,7 +33,9 @@ export default defineComponent({
   },
   emits: ["update:modelValue"],
   setup(_, { emit }) {
+    const { t } = useI18n();
     return {
+      t,
       updateTab(tab: string) {
         emit("update:modelValue", tab);
       },
