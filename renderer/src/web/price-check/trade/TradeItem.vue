@@ -81,24 +81,32 @@
         >{{ t("Gone") }}</span
       >
     </td>
-    <td v-if="showSeller" class="px-2 whitespace-nowrap">
-      <span v-if="result.isMine" class="el-chip el-chip-accent">{{
-        t("You")
-      }}</span>
-      <span
-        v-else
-        class="inline-block max-w-[7.5rem] truncate align-bottom text-xs text-gray-300"
-        :title="showSeller === 'ign' ? result.ign : result.accountName"
-        >{{ showSeller === "ign" ? result.ign : result.accountName }}</span
-      >
-      <span v-if="result.inDemand" class="el-chip el-chip-warning ml-1">{{
-        t("in demand")
-      }}</span>
-      <span
-        v-if="!showSeller && result.gone"
-        class="el-chip el-chip-negative ml-1"
-        >{{ t("Gone") }}</span
-      >
+    <!-- Exile Lens: max-w-0 = only the width the other columns leave, so a
+         long name ends with "…"; the label goes below it when it must -->
+    <td v-if="showSeller" class="max-w-0 px-2 whitespace-nowrap">
+      <div class="flex flex-wrap items-center gap-x-1">
+        <span v-if="result.isMine" class="el-chip el-chip-accent">{{
+          t("You")
+        }}</span>
+        <span
+          v-else
+          class="truncate text-xs text-gray-300"
+          :class="result.inDemand ? 'max-w-[min(7.5rem,100%)]' : 'max-w-full'"
+          :title="showSeller === 'ign' ? result.ign : result.accountName"
+          >{{ showSeller === "ign" ? result.ign : result.accountName }}</span
+        >
+        <span
+          v-if="result.inDemand"
+          class="el-chip el-chip-warning max-w-full"
+          :title="t('in demand')"
+          ><span class="truncate">{{ t("in demand") }}</span></span
+        >
+        <span
+          v-if="!showSeller && result.gone"
+          class="el-chip el-chip-negative"
+          >{{ t("Gone") }}</span
+        >
+      </div>
     </td>
   </tr>
   <div ref="content">

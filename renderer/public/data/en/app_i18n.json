@@ -413,7 +413,8 @@
     "rate_rule": "{0} / {1} over {2}s",
     "rate_queue": "(queue: {0})",
     "error_text": "Error: {0}",
-    "per_hour": "/hr"
+    "per_hour": "/hr",
+    "sockets": "Sockets"
   },
   "settings": {
     "title": "Settings",

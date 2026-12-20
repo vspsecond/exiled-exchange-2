@@ -57,16 +57,20 @@
               v-if="isGem || item.category === ItemCategory.UncutGem"
               class="trade-table-heading"
             >
-              <div class="px-2">{{ t(":gem_level") }}</div>
+              <!-- a gem has the most columns: less space around the titles and a
+                   short one leave room for the seller -->
+              <div :class="isGem ? 'pl-2' : 'px-2'">{{ t(":gem_level") }}</div>
             </th>
             <th v-if="isGem || grantsSkill" class="trade-table-heading">
-              <div class="px-2">{{ t(":gem_sockets") }}</div>
+              <div :class="isGem ? 'pl-2' : 'px-2'">
+                {{ t(isGem ? ":sockets" : ":gem_sockets") }}
+              </div>
             </th>
             <th
               v-if="(filters.quality && !filters.quality.disabled) || isGem"
               class="trade-table-heading"
             >
-              <div class="px-2">{{ t(":quality") }}</div>
+              <div :class="isGem ? 'pl-2' : 'px-2'">{{ t(":quality") }}</div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
               <div class="pl-4 pr-2">

@@ -397,7 +397,7 @@
     "seller": "Продавец",
     "item_level": "Ур.",
     "rank": "Ранг",
-    "gem_level": "Уровень",
+    "gem_level": "Ур.",
     "quality": "К-во",
     "base_item": "База предмета",
     "graph_7d": "За неделю",
@@ -434,7 +434,8 @@
     "gem_sockets": "Гнёзда камней",
     "likely_price_fixed": "В основном необычная валюта: ",
     "filter_exalt_divine": "Только возвышения и божественные",
-    "highest_volume": "Наибольший объём:"
+    "highest_volume": "Наибольший объём:",
+    "sockets": "Гнёзда"
   },
   "settings": {
     "title": "Настройки",

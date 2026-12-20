@@ -137,13 +137,19 @@
                   >{{ t("You") }}</span
                 >
               </td>
-              <td v-if="showSeller" class="px-2 whitespace-nowrap">
+              <td v-if="showSeller" class="max-w-0 px-2 whitespace-nowrap">
                 <span v-if="result.isMine" class="el-chip el-chip-accent">{{
                   t("You")
                 }}</span>
-                <span v-else class="text-xs text-gray-300">{{
-                  showSeller === "ign" ? result.ign : result.accountName
-                }}</span>
+                <div
+                  v-else
+                  class="truncate text-xs text-gray-300"
+                  :title="
+                    showSeller === 'ign' ? result.ign : result.accountName
+                  "
+                >
+                  {{ showSeller === "ign" ? result.ign : result.accountName }}
+                </div>
               </td>
             </tr>
           </template>
