@@ -1,0 +1,52 @@
+== Normal Body Armour: Golden Mail
+filters.preset_exact: {"type":"Golden Mail","filters":{"type_filters":{"filters":{"rarity":{"option":"normal"},"ilvl":{"min":80}}},"equipment_filters":{"filters":{"rune_sockets":{"min":3}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+
+== Rare Boots: Daggerfoot Shoes
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"option":"armour.boots"},"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}},"equipment_filters":{"filters":{"ev":{"min":142},"es":{"min":54}}}}}
+ [x] Evasion Rating: # 142.. (item.evasion_rating)
+ [x] Energy Shield: # 54.. (item.energy_shield)
+ [x] Всего #% сопротивления стихиям  41.. (pseudo.pseudo_total_elemental_resistance)
+ [x] Всего +# к максимуму здоровья  100.. (pseudo.pseudo_total_life)
+ [ ] Всего +# к максимуму маны  105.. (pseudo.pseudo_total_mana)
+ [x] #% повышение скорости передвижения 35.. (pseudo.pseudo_increased_movement_speed)
+ [ ] #% повышение редкости найденных предметов 19.. (explicit.stat_3917489142)
+ [ ] Дарует отклонение урона в размере #% от уклонения 15.. (explicit.stat_3033371881)
+filters.preset_base_item: {"type":"Daggerfoot Shoes","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"ilvl":{"min":82}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+ [x] # к максимуму маны 109.. (explicit.stat_1050105434)
+ [x] # к максимуму здоровья 100.. (explicit.stat_3299347043)
+ [ ] #% повышение скорости передвижения 35.. (desecrated.stat_2250533757)
+ [x] #% повышение редкости найденных предметов 19.. (explicit.stat_3917489142)
+ [x] #% к сопротивлению холоду 42.. (explicit.stat_4220027924)
+ [ ] Дарует отклонение урона в размере #% от уклонения 16.. (explicit.stat_3033371881)
+
+== Unique Boots: Gamblesprint
+filters.preset_pseudo: {"name":"Gamblesprint","type":"Embossed Boots","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+ [ ] #% увеличение уклонения 114.. (explicit.stat_124859000)
+ [ ] # к ловкости 15.. (explicit.stat_3261801346)
+ [ ] #% к сопротивлению молнии 25.. (explicit.stat_1671376347)
+ [ ] #% повышение редкости найденных предметов 13.. (explicit.stat_3917489142)
+
+== Unique Gloves: Idle Hands
+filters.preset_pseudo: {"name":"Idle Hands","type":"Sectioned Bracers","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+
+== Rare Ring: Ruby Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"option":"accessory.ring"},"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+ [x] Всего #% сопротивления стихиям  20.. (pseudo.pseudo_total_elemental_resistance)
+ [ ] Всего +# к максимуму маны  93.. (pseudo.pseudo_total_mana)
+ [ ] #% повышение редкости найденных предметов 23.. (explicit.stat_3917489142)
+ [ ] #% повышение скорости сотворения чар 21.. (explicit.stat_2891184298)
+filters.preset_base_item: {"type":"Ruby Ring","filters":{"type_filters":{"filters":{"rarity":{"option":"nonunique"},"ilvl":{"min":81}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"fractured_item":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+ [x] #% к сопротивлению огню 22.. (implicit.stat_3372524247)
+ [x] #% повышение редкости найденных предметов 23.. (explicit.stat_3917489142)
+ [ ] # к максимуму маны 101.. (explicit.stat_1050105434)
+ [x] #% повышение скорости сотворения чар 21.. (explicit.stat_2891184298)
+ [x] # Empty Modifier 3.. (item.has_empty_modifier)
+
+== Rare Ring: Ruby Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"option":"accessory.ring"},"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+
+== Rare Ring: Ruby Ring
+filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"option":"accessory.ring"},"rarity":{"option":"nonunique"}}},"misc_filters":{"filters":{"corrupted":{"option":"false"},"mirrored":{"option":"false"},"sanctified":{"option":"false"}}}}}
+
+== Unique Sceptre: The Dark Defiler
+filters.preset_pseudo: {"name":"The Dark Defiler","type":"Rattling Sceptre","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}

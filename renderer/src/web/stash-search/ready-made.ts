@@ -2,7 +2,7 @@ import type { StashSearchWidget } from "./widget";
 
 // Exile Lens: the ready-made searches look for words of the game, so they
 // follow its language. [English, Russian, older texts of the same search]
-const SEARCHES = [
+export const SEARCHES = [
   ['"Increased Pack Size"', '"увеличение размера групп монстров"'],
   ['"Additional Packs"', '"дополнительных групп"'],
   ['"Ignited Ground"', '"подожженной земли"', '"Burning Ground"'],

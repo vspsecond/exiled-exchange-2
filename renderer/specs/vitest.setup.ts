@@ -13,6 +13,7 @@ vi.mock("@/web/Config", async () => {
         return mockConfig.widgets.find((w) => w.wmType === type)!;
       }
     }),
+    poeWebApi: vi.fn(() => "www.pathofexile.com"),
   };
 });
 let mockConfig: Config;
