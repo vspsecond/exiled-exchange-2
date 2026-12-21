@@ -6,23 +6,30 @@
       </div>
     </div>
 
-    <SettingGroup :title="t(':styles')">
-      <div :class="$style.styles">
-        <button
-          v-for="(preview, name) in previews"
-          :key="name"
-          type="button"
-          :class="[$style.tile, { [$style.chosen]: name === chosenStyle }]"
-          :aria-pressed="name === chosenStyle"
-          :data-style="name"
-          @click="setStyle(String(name))"
-        >
-          <span :class="$style.sample">
-            <MapTimerView :look="preview" :values="tileValues" :share="0.6" />
-          </span>
-          {{ t(`:style_${name}`) }}
-        </button>
-      </div>
+    <SettingGroup>
+      <SettingRow :label="t(':styles')">
+        <div :class="$style.style">
+          <button
+            type="button"
+            :title="t(':style_previous')"
+            :aria-label="t(':style_previous')"
+            @click="turnStyle(-1)"
+          >
+            <i class="fas fa-chevron-left" />
+          </button>
+          <span :data-style="chosenStyle" aria-live="polite">{{
+            t(`:style_${chosenStyle}`)
+          }}</span>
+          <button
+            type="button"
+            :title="t(':style_next')"
+            :aria-label="t(':style_next')"
+            @click="turnStyle(1)"
+          >
+            <i class="fas fa-chevron-right" />
+          </button>
+        </div>
+      </SettingRow>
       <LookSlider
         v-model="widget.size"
         :label="t(':size')"
@@ -32,8 +39,8 @@
       />
     </SettingGroup>
 
-    <SettingGroup :title="t(':shows')" :hint="t(':move_part')">
-      <SettingRow :label="t(':lines')">
+    <SettingGroup advanced :title="t(':shows')">
+      <SettingRow :label="t(':lines')" :hint="t(':move_part')">
         <SettingChoice
           :model-value="widget.lines.length"
           :options="COUNTS"
@@ -99,41 +106,28 @@
       </div>
     </SettingGroup>
 
-    <SettingGroup advanced :title="t(':colours')">
-      <SettingSwitch
-        v-model="widget.paceColours"
-        :label="t(':pace_colours')"
-        :hint="t(':pace_colours_hint')"
-      />
+    <SettingGroup advanced :title="t(':customise')">
       <SettingRow v-if="!widget.paceColours" :label="t(':time_colour')">
         <ColourChoice
           v-model="widget.timeColour"
           :own="ownLook(widget.layout, 'timeColour')"
-          :colours="TEXT_COLOURS"
+          :colours="TEXT_SWATCHES"
         />
       </SettingRow>
       <SettingRow :label="t(':text_colour')">
         <ColourChoice
           v-model="widget.textColour"
           :own="ownLook(widget.layout, 'textColour')"
-          :colours="TEXT_COLOURS"
+          :colours="TEXT_SWATCHES"
         />
       </SettingRow>
       <SettingRow :label="t(':background')">
         <ColourChoice
           v-model="widget.backColour"
           :own="ownLook(widget.layout, 'backColour')"
-          :colours="BACK_COLOURS"
+          :colours="BACK_SWATCHES"
         />
       </SettingRow>
-      <LookSlider
-        v-if="widget.layout !== 'plain' || widget.backColour"
-        v-model="widget.background"
-        :label="t(':darkness')"
-      />
-    </SettingGroup>
-
-    <SettingGroup advanced :title="t(':text')">
       <SettingRow :label="t(':font')">
         <SettingChoice
           v-model="font"
@@ -141,46 +135,67 @@
           :options="choices('font', FONT_IDS)"
         />
       </SettingRow>
-      <LookSlider
-        v-model="widget.timeSize"
-        :label="t(':time_size')"
-        :min="TIME_SIZE.min"
-        :max="TIME_SIZE.max"
-        :step="10"
-      />
+      <SettingRow :label="t(':border')">
+        <SettingChoice
+          v-model="border"
+          list
+          :options="choices('border', BORDERS)"
+        />
+      </SettingRow>
       <SettingRow :label="t(':labels')">
         <SettingChoice
           v-model="widget.labels"
+          list
           :options="choices('labels', LABELS)"
         />
       </SettingRow>
-      <SettingRow :label="t(':edge')">
-        <SettingChoice v-model="edge" :options="choices('edge', EDGES)" />
-      </SettingRow>
-      <SettingRow :label="t(':align')">
-        <SettingChoice v-model="align" :options="choices('align', aligns)" />
-      </SettingRow>
-    </SettingGroup>
-
-    <SettingGroup advanced :title="t(':frame')">
-      <SettingRow :label="t(':layout')">
-        <SettingChoice
-          v-model="widget.layout"
-          :options="choices('layout', LAYOUTS)"
-        />
-      </SettingRow>
-      <SettingRow :label="t(':border')">
-        <SettingChoice v-model="border" :options="choices('border', BORDERS)" />
-      </SettingRow>
-      <SettingRow v-if="border !== 'none'" :label="t(':border_colour')">
-        <ColourChoice
-          v-model="widget.borderColour"
-          own="#ffffff"
-          :colours="BORDER_COLOURS"
-        />
-      </SettingRow>
-      <template v-if="hasBox">
+      <button
+        v-if="!more"
+        type="button"
+        :class="$style.more"
+        data-more
+        @click="more = true"
+      >
+        {{ t(":more") }}
+      </button>
+      <template v-else>
+        <SettingRow :label="t(':layout')">
+          <SettingChoice
+            v-model="widget.layout"
+            list
+            :options="choices('layout', LAYOUTS)"
+          />
+        </SettingRow>
+        <SettingRow :label="t(':edge')">
+          <SettingChoice
+            v-model="edge"
+            list
+            :options="choices('edge', EDGES)"
+          />
+        </SettingRow>
+        <SettingRow :label="t(':align')">
+          <SettingChoice
+            v-model="align"
+            list
+            :options="choices('align', aligns)"
+          />
+        </SettingRow>
+        <SettingRow v-if="hasBox" :label="t(':padding')">
+          <SettingChoice
+            v-model="widget.padding"
+            list
+            :options="choices('padding', PADDINGS)"
+          />
+        </SettingRow>
+        <SettingRow v-if="border !== 'none'" :label="t(':border_colour')">
+          <ColourChoice
+            v-model="widget.borderColour"
+            own="#ffffff"
+            :colours="BORDER_SWATCHES"
+          />
+        </SettingRow>
         <LookSlider
+          v-if="hasBox"
           v-model="radius"
           :label="t(':radius')"
           :min="RADIUS.min"
@@ -188,47 +203,60 @@
           :step="1"
           unit=" px"
         />
-        <SettingRow :label="t(':padding')">
-          <SettingChoice
-            v-model="widget.padding"
-            :options="choices('padding', PADDINGS)"
-          />
-        </SettingRow>
-      </template>
-      <LookSlider
-        v-model="widget.opacity"
-        :label="t(':opacity')"
-        :min="OPACITY.min"
-        :max="OPACITY.max"
-      />
-      <SettingSwitch
-        v-model="widget.paceLine"
-        :label="t(':pace_line')"
-        :hint="t(':pace_line_hint')"
-      />
-      <template v-if="widget.paceLine">
-        <SettingRow :label="t(':pace_line_place')">
-          <SettingChoice
-            v-model="widget.paceLineTop"
-            :options="[
-              [true, t(':pace_line_top')],
-              [false, t(':pace_line_bottom')],
-            ]"
-          />
-        </SettingRow>
-        <SettingRow :label="t(':pace_line_colour')">
-          <ColourChoice
-            v-model="widget.paceLineColour"
-            :own="TEXT_COLOURS.gold"
-            :colours="TEXT_COLOURS"
-          />
-        </SettingRow>
+        <LookSlider
+          v-model="widget.timeSize"
+          :label="t(':time_size')"
+          :min="TIME_SIZE.min"
+          :max="TIME_SIZE.max"
+          :step="10"
+        />
+        <LookSlider
+          v-if="widget.layout !== 'plain' || widget.backColour"
+          v-model="widget.background"
+          :label="t(':darkness')"
+        />
+        <LookSlider
+          v-model="widget.opacity"
+          :label="t(':opacity')"
+          :min="OPACITY.min"
+          :max="OPACITY.max"
+        />
+        <SettingSwitch
+          v-model="widget.paceColours"
+          :label="t(':pace_colours')"
+          :hint="t(':pace_colours_hint')"
+        />
+        <SettingSwitch
+          v-model="widget.paceLine"
+          :label="t(':pace_line')"
+          :hint="t(':pace_line_hint')"
+        />
+        <template v-if="widget.paceLine">
+          <SettingRow :label="t(':pace_line_place')">
+            <SettingChoice
+              v-model="widget.paceLineTop"
+              :options="[
+                [true, t(':pace_line_top')],
+                [false, t(':pace_line_bottom')],
+              ]"
+            />
+          </SettingRow>
+          <SettingRow :label="t(':pace_line_colour')">
+            <ColourChoice
+              v-model="widget.paceLineColour"
+              :own="TEXT_COLOURS.gold"
+              :colours="TEXT_SWATCHES"
+            />
+          </SettingRow>
+        </template>
+        <div :class="$style.links">
+          <button type="button" @click="reset">{{ t(":look_reset") }}</button>
+          <button v-if="widget.moved" type="button" @click="widget.moved = false">
+            {{ t(":move_back") }}
+          </button>
+        </div>
       </template>
     </SettingGroup>
-
-    <button type="button" :class="$style.reset" @click="reset">
-      {{ t(":look_reset") }}
-    </button>
   </div>
 </template>
 
@@ -267,6 +295,7 @@ import {
   type OwnKey,
   type Part,
   type TimerLook,
+  type TimerStyle,
 } from "./widget";
 
 import SettingGroup from "../settings/SettingGroup.vue";
@@ -279,8 +308,12 @@ import MapTimerView from "./MapTimerView.vue";
 
 const COUNTS = [1, 2, 3].map((count) => [count, String(count)] as const);
 const FONT_IDS = Object.keys(FONTS) as Font[];
-const { gold, orange, red, green, blue, violet, grey } = TEXT_COLOURS;
-const BORDER_COLOURS = { gold, orange, red, green, blue, violet, grey };
+// a few to click; any other colour with the picker
+const { white, gold, green, blue, red, grey } = TEXT_COLOURS;
+const TEXT_SWATCHES = { white, gold, green, blue };
+const BORDER_SWATCHES = { gold, grey, red, blue };
+const { black, brown } = BACK_COLOURS;
+const BACK_SWATCHES = { black, brown, dark_blue: BACK_COLOURS.dark_blue };
 
 const props = defineProps(configProp());
 
@@ -343,23 +376,25 @@ watch(
   },
 );
 
-const tileValues = computed<Values>(() => ({
-  time: SAMPLE.time,
-  name: t(":map"),
-  deaths: SAMPLE.deaths,
-}));
-const previews: Record<string, TimerLook> = Object.fromEntries(
-  Object.keys(STYLES).map((name) => [
-    name,
-    {
-      ...styleOf(name),
-      size: 70,
-      lines:
-        STYLE_LINES[name] === 1 ? [["time", "deaths"]] : [["name"], ["time"]],
-    },
-  ]),
-);
-const chosenStyle = computed(() => styleName(widget.value));
+const more = shallowRef(false);
+
+// the player's own look: a stop of its own between the ready-made ones
+const OWN = "own";
+const ownStyle = shallowRef<TimerStyle | null>(null);
+const chosenStyle = computed(() => styleName(widget.value) ?? OWN);
+
+function turnStyle(step: number) {
+  if (chosenStyle.value === OWN) {
+    const keys = Object.keys(styleOf("classic")) as (keyof TimerStyle)[];
+    ownStyle.value = Object.fromEntries(
+      keys.map((key) => [key, widget.value[key]]),
+    ) as unknown as TimerStyle;
+  }
+  const names = Object.keys(STYLES);
+  if (ownStyle.value) names.push(OWN);
+  const next = names.indexOf(chosenStyle.value) + step;
+  setStyle(names[(next + names.length) % names.length]);
+}
 
 // the player's lines, while a style shows them in fewer
 let usual: Part[][] | null = null;
@@ -367,7 +402,7 @@ let usual: Part[][] | null = null;
 function setStyle(name: string) {
   const { lines } = widget.value;
   const count = STYLE_LINES[name];
-  Object.assign(widget.value, styleOf(name));
+  Object.assign(widget.value, name === OWN ? ownStyle.value : styleOf(name));
   if (count && count !== lines.length) {
     usual ??= lines;
     widget.value.lines = arrange(lines.flat(), count);
@@ -498,8 +533,7 @@ function startMove(e: PointerEvent, part: Part) {
 }
 
 /* the colours of a map in the game */
-.preview,
-.sample {
+.preview {
   background:
     radial-gradient(
       ellipse at 30% 20%,
@@ -509,45 +543,29 @@ function startMove(e: PointerEvent, part: Part) {
     linear-gradient(160deg, #3a3427, #1c1a15 55%, #0f0e0c);
 }
 
-.styles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0.625rem 0.75rem;
+.style {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.25rem;
-  color: var(--el-text-2);
-  font-size: 0.75rem;
-  line-height: 1rem;
+.style > span {
+  min-width: 6rem;
+  color: var(--el-accent);
   text-align: center;
 }
 
-.sample {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 4rem;
-  overflow: hidden;
-  border: 1px solid var(--el-border);
+.style > button {
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: var(--el-radius-control);
-  transition: border-color var(--el-dur) var(--el-ease);
+  color: var(--el-text-2);
+  font-size: 0.75rem;
 }
 
-.tile:hover .sample {
-  border-color: var(--el-border-strong);
-}
-
-.tile.chosen {
-  color: var(--el-accent);
-}
-
-.tile.chosen .sample {
-  border-color: var(--el-accent);
+.style > button:hover {
+  background: var(--el-bg-hover);
+  color: var(--el-text);
 }
 
 .line {
@@ -649,12 +667,24 @@ function startMove(e: PointerEvent, part: Part) {
   font-variant-numeric: tabular-nums;
 }
 
-.reset {
-  margin-top: 1rem;
+.more {
+  width: 100%;
+  min-height: 2.5rem;
   color: var(--el-accent);
 }
 
-.reset:hover {
+.more:hover {
+  background: var(--el-bg-hover);
+}
+
+.links {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--el-accent);
+}
+
+.links > button:hover {
   text-decoration: underline;
 }
 </style>

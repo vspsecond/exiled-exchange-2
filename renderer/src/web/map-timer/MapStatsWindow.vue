@@ -25,7 +25,7 @@
         </div>
       </div>
       <div v-if="tab === 'options'" class="min-h-0 overflow-y-auto px-2 pb-2">
-        <SettingsMapTimer :config="AppConfig()" />
+        <SettingsMapTimer :config="AppConfig()" stats />
       </div>
       <template v-else>
         <div :class="$style.tiles">
