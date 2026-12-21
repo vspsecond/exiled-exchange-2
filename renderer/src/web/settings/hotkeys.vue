@@ -1,24 +1,11 @@
 <template>
   <div class="el-settings-page">
-    <h2 class="el-section-title mb-4">{{ t("settings.hotkeys") }}</h2>
-    <div class="mb-4 el-card px-3 py-2 text-gray-400 flex items-center gap-2">
-      <i class="fas fa-info-circle text-accent"></i>
-      {{ t("settings.clear_hotkey") }}
-    </div>
-    <div class="flex flex-col gap-4 mb-8">
-      <HotkeysGeneric :hotkeys="hotkeys" />
-    </div>
-    <div class="mb-8 flex">
-      <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true"
-          >Ctrl + MouseWheel</ui-radio
-        >
-        <ui-radio v-model="stashScroll" :value="false">{{
-          t("Disabled")
-        }}</ui-radio>
-      </div>
-    </div>
+    <HotkeysGeneric :hotkeys="hotkeys">
+      <SettingSwitch v-model="stashScroll">
+        {{ t("settings.stash_scroll") }}
+        <span class="el-kbd ml-1">Ctrl + MouseWheel</span>
+      </SettingSwitch>
+    </HotkeysGeneric>
   </div>
 </template>
 
@@ -41,12 +28,12 @@ import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { Host } from "@/web/background/IPC";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
-import UiRadio from "@/web/ui/UiRadio.vue";
-import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
+import SettingSwitch from "./SettingSwitch.vue";
+import HotkeysGeneric, { HotkeyGroup } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
 
-const hotkeys = computed<HotkeySchema[]>(() => {
+const hotkeys = computed<HotkeyGroup[]>(() => {
   const priceCheckWidget = findWidget<PriceCheckWidget>(
     "price-check",
     props.config,
@@ -58,9 +45,11 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   return [
     {
       translationKey: "price_check.name",
+      hintKey: "settings.clear_hotkey",
       items: [
         {
           translationKey: "price_check.hotkey",
+          hintKey: "price_check.hotkey_hint",
           config: {
             modKey: _configModelValue(priceCheckWidget, "hotkeyHold"),
             nonModKey: _configModelValue(priceCheckWidget, "hotkey"),
@@ -82,13 +71,17 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       ],
     },
     {
-      translationKey: "settings.overlay",
-      config: _configModelValue(props.config, "overlayKey"),
-      required: true,
-    },
-    {
-      translationKey: "item.info",
-      config: _configModelValue(itemCheckWidget, "hotkey"),
+      items: [
+        {
+          translationKey: "settings.overlay",
+          config: _configModelValue(props.config, "overlayKey"),
+          required: true,
+        },
+        {
+          translationKey: "item.info",
+          config: _configModelValue(itemCheckWidget, "hotkey"),
+        },
+      ],
     },
   ];
 });

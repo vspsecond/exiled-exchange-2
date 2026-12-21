@@ -1,45 +1,28 @@
 <template>
-  <div class="el-settings-page flex flex-col h-full">
-    <div class="flex items-center gap-4 mb-5">
-      <span class="el-lens el-lens-lg" aria-hidden="true"></span>
-      <div>
-        <h2 class="text-xl font-semibold text-gray-100 leading-tight">
-          Exile Lens
-        </h2>
-        <p class="text-gray-400">{{ t("app.about_text") }}</p>
-        <p class="mt-1">
-          <span class="el-chip el-num">{{ t("app.version", [version]) }}</span>
-        </p>
-      </div>
+  <div
+    class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center"
+  >
+    <span class="el-lens el-lens-lg mb-2" aria-hidden="true"></span>
+    <h2 class="text-xl font-semibold text-gray-100">Exile Lens</h2>
+    <p class="el-chip el-num">{{ t("app.version", [version]) }}</p>
+    <div class="mt-4 max-w-md text-gray-400">
+      <i18n-t keypath="app.based_on" tag="span">
+        <a
+          class="text-accent hover:underline"
+          href="https://github.com/SnosMe/awakened-poe-trade"
+          target="_blank"
+          >Awakened PoE Trade</a
+        >
+        <a
+          class="text-accent hover:underline"
+          href="https://github.com/Kvan7/exiled-exchange-2"
+          target="_blank"
+          >Exiled Exchange 2</a
+        >
+      </i18n-t>
+      {{ t("app.price_data", ["pathofexile.com trade, poe.ninja"]) }}
     </div>
-
-    <div class="el-card p-3 mb-3 text-gray-300 flex items-start gap-2">
-      <i class="fas fa-info-circle text-accent mt-0.5"></i>
-      <p>{{ t("app.not_affiliated") }}</p>
-    </div>
-
-    <div class="el-card mb-3">
-      <div class="el-card-header">{{ t("app.credits") }}</div>
-      <ul class="p-3 flex flex-col gap-1.5 text-gray-300">
-        <i18n-t keypath="app.based_on" tag="li">
-          <a
-            class="text-accent hover:underline"
-            href="https://github.com/SnosMe/awakened-poe-trade"
-            target="_blank"
-            >Awakened PoE Trade</a
-          >
-          <a
-            class="text-accent hover:underline"
-            href="https://github.com/Kvan7/exiled-exchange-2"
-            target="_blank"
-            >Exiled Exchange 2</a
-          >
-        </i18n-t>
-        <li class="text-gray-400">
-          {{ t("app.price_data", ["pathofexile.com trade, poe.ninja"]) }}
-        </li>
-      </ul>
-    </div>
+    <p class="el-hint">{{ t("app.not_affiliated") }}</p>
   </div>
 </template>
 

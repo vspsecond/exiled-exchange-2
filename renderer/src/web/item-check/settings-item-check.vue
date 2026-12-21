@@ -1,40 +1,36 @@
 <template>
-  <div class="el-settings-page flex flex-col gap-3">
-    <h2 class="el-section-title mb-1">{{ t("item.info") }}</h2>
-    <div class="flex items-center">
-      <label class="flex-1">{{ t("item.open_on_wiki") }}</label>
-      <hotkey-input v-model="wikiKey" class="w-48" />
-    </div>
-    <div class="flex items-center">
-      <label class="flex-1">{{ t("item.open_on_poedb") }}</label>
-      <hotkey-input v-model="poedbKey" class="w-48" />
-    </div>
-    <div v-if="isEnglish" class="flex items-center">
-      <label class="flex-1">Open base item on Craft of Exile</label>
-      <hotkey-input v-model="craftOfExileKey" class="w-48" />
-    </div>
-
-    <div class="flex items-center">
-      <label class="flex-1">{{ t("item.find_in_stash") }}</label>
-      <hotkey-input v-model="stashSearchKey" class="w-48" />
-    </div>
-    <div class="flex items-center gap-2">
-      <label class="flex-1">{{ t("item.find_same_price") }}</label>
-      <select v-model="samePricedType" class="el-input w-36">
-        <option value="price">{{ t("item.price") }}</option>
-        <option value="both">{{ t("item.price_and_item") }}</option>
-      </select>
-      <hotkey-input v-model="samePricedKey" class="w-48" />
-    </div>
-    <div>
-      <div v-if="isEnglish" class="flex items-center">
-        <label class="flex-1">Open item in FilterBlade.xyz</label>
+  <div class="el-settings-page">
+    <SettingGroup
+      :title="t('settings.hotkeys')"
+      :hint="t('settings.clear_hotkey')"
+    >
+      <SettingRow :label="t('item.open_on_wiki')">
+        <hotkey-input v-model="wikiKey" class="w-48" />
+      </SettingRow>
+      <SettingRow :label="t('item.open_on_poedb')">
+        <hotkey-input v-model="poedbKey" class="w-48" />
+      </SettingRow>
+      <SettingRow v-if="isEnglish" label="Open base on Craft of Exile">
+        <hotkey-input v-model="craftOfExileKey" class="w-48" />
+      </SettingRow>
+      <SettingRow :label="t('item.find_in_stash')">
+        <hotkey-input v-model="stashSearchKey" class="w-48" />
+      </SettingRow>
+      <SettingRow :label="t('item.find_same_price')">
+        <select v-model="samePricedType" class="el-input w-32">
+          <option value="price">{{ t("item.price") }}</option>
+          <option value="both">{{ t("item.price_and_item") }}</option>
+        </select>
+        <hotkey-input v-model="samePricedKey" class="w-48" />
+      </SettingRow>
+      <SettingRow
+        v-if="isEnglish"
+        label="Open in FilterBlade"
+        hint="With the startup filter you chose on FilterBlade.xyz"
+      >
         <hotkey-input v-model="filterBladeKey" class="w-48" />
-      </div>
-      <div v-if="isEnglish" class="el-hint mt-1">
-        Note: will open your selected startup filter in FilterBlade
-      </div>
-    </div>
+      </SettingRow>
+    </SettingGroup>
   </div>
 </template>
 
@@ -51,6 +47,8 @@ import { configProp, configModelValue, findWidget } from "../settings/utils.js";
 import type { ItemCheckWidget } from "./widget.js";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import SettingGroup from "../settings/SettingGroup.vue";
+import SettingRow from "../settings/SettingRow.vue";
 
 const props = defineProps(configProp());
 

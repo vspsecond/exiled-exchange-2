@@ -1,6 +1,48 @@
 <template>
+  <template v-if="context === 'settings'">
+    <SettingRow :label="t(':listing_type')">
+      <SettingChoice
+        v-model="filters.listingType"
+        list
+        :options="[
+          ['available', t('Instant or Online')],
+          ['securable', t('Instant')],
+          ['online', t('Online')],
+          ['any', t(':offline_toggle')],
+        ]"
+      />
+    </SettingRow>
+    <SettingRow :label="t(':listed')">
+      <SettingChoice
+        v-model="filters.listed"
+        list
+        :options="[
+          [null, t(':any_time')],
+          ['1day', t(':listed_1day')],
+          ['3days', t(':listed_3days')],
+          ['1week', t(':listed_1week')],
+          ['2weeks', t(':listed_2weeks')],
+          ['1month', t(':listed_1month')],
+          ['2months', t(':listed_2months')],
+        ]"
+      />
+    </SettingRow>
+    <SettingRow :label="t('price_check.filter_currency')">
+      <SettingChoice
+        v-model="filters.currency"
+        list
+        :options="[
+          [null, t(':currency_any')],
+          ['exalted', t(':currency_only_exalted')],
+          ['chaos', t(':currency_only_chaos')],
+          ['divine', t(':currency_only_div')],
+          ['exalted_divine', t(':currency_exalted_div')],
+        ]"
+      />
+    </SettingRow>
+  </template>
   <!-- the popover closes on mouseleave, without a blur of the field -->
-  <div class="flex gap-x-8" @mouseleave="applyMaxPrice">
+  <div v-else class="flex gap-x-8" @mouseleave="applyMaxPrice">
     <div class="flex flex-col gap-y-1">
       <template v-if="api === 'trade'">
         <ui-radio v-model="filters.listingType" value="available">{{
@@ -28,42 +70,27 @@
         }}</ui-radio>
       </template>
       <template v-if="api === 'trade'">
-        <ui-radio
-          v-model="filters.listed"
-          :value="null"
-          class="mt-3"
-          >{{ t(":listed_any_time") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="1day"
-          >{{ t(":listed_1day") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="3days"
-          >{{ t(":listed_3days") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="1week"
-          >{{ t(":listed_1week") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="2weeks"
-          >{{ t(":listed_2weeks") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="1month"
-          >{{ t(":listed_1month") }}</ui-radio
-        >
-        <ui-radio
-          v-model="filters.listed"
-          value="2months"
-          >{{ t(":listed_2months") }}</ui-radio
-        >
+        <ui-radio v-model="filters.listed" :value="null" class="mt-3">{{
+          t(":listed_any_time")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="1day">{{
+          t(":listed_1day")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="3days">{{
+          t(":listed_3days")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="1week">{{
+          t(":listed_1week")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="2weeks">{{
+          t(":listed_2weeks")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="1month">{{
+          t(":listed_1month")
+        }}</ui-radio>
+        <ui-radio v-model="filters.listed" value="2months">{{
+          t(":listed_2months")
+        }}</ui-radio>
       </template>
     </div>
     <div class="flex flex-col gap-y-1">
@@ -72,7 +99,6 @@
         :key="league.id"
         v-model="filters.league"
         :value="league.id"
-        :disabled="context === 'settings'"
         >{{ league.id }}</ui-radio
       >
       <template v-if="api === 'trade'">
@@ -92,7 +118,6 @@
           t(":currency_exalted_div")
         }}</ui-radio>
         <label
-          v-if="context !== 'settings'"
           class="mt-3 flex items-center gap-2"
           :title="t(':max_price_title')"
         >
@@ -105,7 +130,9 @@
             @keydown.enter="applyMaxPrice"
             @blur="applyMaxPrice"
           />
-          <span class="text-gray-400">{{ maxPriceUnit(filters.currency) }}</span>
+          <span class="text-gray-400">{{
+            maxPriceUnit(filters.currency)
+          }}</span>
         </label>
       </template>
     </div>
@@ -119,11 +146,15 @@ import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
+import SettingRow from "@/web/settings/SettingRow.vue";
+import SettingChoice from "@/web/settings/SettingChoice.vue";
 import { maxPriceUnit, parseMaxPrice } from "./max-price";
 
 export default defineComponent({
   components: {
     UiRadio,
+    SettingRow,
+    SettingChoice,
   },
   props: {
     filters: {

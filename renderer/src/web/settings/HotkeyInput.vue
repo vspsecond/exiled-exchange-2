@@ -3,7 +3,13 @@
     @keyup="handleKeyup"
     @keydown.prevent
     :placeholder="modelValue || t('settings.no_key')"
-    :class="modelValue ? 'placeholder-gray-200' : 'placeholder-negative'"
+    :class="
+      modelValue
+        ? 'placeholder-gray-200'
+        : required
+          ? 'placeholder-negative'
+          : 'placeholder-gray-500'
+    "
     class="el-input text-center"
   />
 </template>

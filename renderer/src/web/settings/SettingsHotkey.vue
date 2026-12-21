@@ -1,8 +1,8 @@
 <template>
-  <div class="flex items-center gap-2">
-    <label class="flex-1 text-gray-300"
+  <SettingRow :hint="schema.hintKey && t(schema.hintKey)">
+    <template #label
       >{{ t(schema.translationKey) }}
-      <span v-if="schema.required" :class="$style.required">*</span></label
+      <span v-if="schema.required" :class="$style.required">*</span></template
     >
     <HotkeyInput
       v-if="'value' in schema.config"
@@ -38,16 +38,18 @@
         no-mod-keys
       />
     </div>
-  </div>
+  </SettingRow>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import SettingRow from "./SettingRow.vue";
 
 export interface HotkeySchema {
   readonly translationKey: string;
+  readonly hintKey?: string;
   readonly config:
     | { value: string | null }
     | {

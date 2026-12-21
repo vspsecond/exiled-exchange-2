@@ -1,101 +1,92 @@
 <template>
   <div class="el-settings-page">
-    <h2 class="el-section-title mb-4">{{ t("settings.general") }}</h2>
-    <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":language") }}</div>
-      <select v-model="language" class="el-input w-44">
-        <option value="en">English</option>
-        <option value="ru">Русский</option>
-        <option value="cmn-Hant">正體中文</option>
-        <option value="ko">한국어</option>
-        <option value="ja">日本語</option>
-        <option value="de">Deutsch</option>
-        <option value="es">Español</option>
-        <option value="pt">Português (Brasil)</option>
-        <option value="fr">Français</option>
-        <option value="th">ภาษา</option>
-      </select>
-    </div>
-    <div class="mb-4" v-if="language !== 'en'">
-      <div class="flex-1 mb-1">{{ t(":preferred_trade_site") }}</div>
-      <select v-model="preferredTradeSite" class="el-input w-44">
-        <option value="default">{{ tradeUrl }}</option>
-        <option value="www">www.pathofexile.com</option>
-      </select>
-    </div>
-    <div class="mb-4" v-if="language === 'cmn-Hant'">
-      <div class="mb-1 flex-1">{{ t("realm") }}</div>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="realm" value="pc-ggg">{{
-          t("realm_intl")
-        }}</ui-radio>
-        <ui-radio v-model="realm" value="pc-garena">{{
-          t("Hotcool")
-        }}</ui-radio>
-      </div>
-    </div>
-    <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":font_size") }}</div>
-      <div class="flex gap-2 items-center">
-        <input
-          v-model.number="fontSize"
-          class="el-input block w-16 text-center"
+    <SettingGroup>
+      <SettingRow :label="t(':language')">
+        <select v-model="language" class="el-input w-44">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="cmn-Hant">正體中文</option>
+          <option value="ko">한국어</option>
+          <option value="ja">日本語</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="pt">Português (Brasil)</option>
+          <option value="fr">Français</option>
+          <option value="th">ภาษา</option>
+        </select>
+      </SettingRow>
+      <SettingRow v-if="language !== 'en'" :label="t(':preferred_trade_site')">
+        <select v-model="preferredTradeSite" class="el-input w-44">
+          <option value="default">{{ tradeUrl }}</option>
+          <option value="www">www.pathofexile.com</option>
+        </select>
+      </SettingRow>
+      <SettingRow v-if="language === 'cmn-Hant'" :label="t('realm')">
+        <SettingChoice
+          v-model="realm"
+          :options="[
+            ['pc-ggg', t('realm_intl')],
+            ['pc-garena', t('Hotcool')],
+          ]"
         />
-        <span>px</span>
-      </div>
-    </div>
-    <ui-checkbox class="mb-1" v-model="restoreClipboard">{{
-      t(":restore_clipboard")
-    }}</ui-checkbox>
-    <div class="el-hint mb-4 ml-[22px]">
-      {{ t(":restore_clipboard_hint") }}
-    </div>
-    <div class="mb-4">
-      <div class="mb-1 flex-1">{{ t(":poe_cfg_file") }}</div>
-      <input
-        v-model.trim="gameConfig"
-        class="el-input block w-full"
-        placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
+      </SettingRow>
+      <SettingRow :label="t(':font_size')">
+        <input v-model.number="fontSize" class="el-input w-16 text-center" />
+        <span class="text-gray-400">px</span>
+      </SettingRow>
+      <SettingSwitch
+        v-model="newYearTheme"
+        :label="t(':new_year_theme')"
+        :hint="t(':new_year_theme_hint')"
       />
-    </div>
-    <hr class="el-divider mb-4" />
-    <div class="mb-2">
-      <div class="mb-1">{{ t(":overlay_bg") }}</div>
-      <div class="flex items-baseline gap-4">
-        <input
+    </SettingGroup>
+    <SettingGroup :title="t(':overlay')">
+      <SettingRow :label="t(':overlay_bg')" :hint="t(':overlay_bg_hint')">
+        <ui-radio
           v-model="overlayBackground"
-          class="el-input block w-48 text-center"
+          value="rgba(255, 255, 255, 0)"
+          class="mr-2"
+          >{{ t(":overlay_bg_none") }}</ui-radio
+        >
+        <input v-model="overlayBackground" class="el-input w-48 text-center" />
+      </SettingRow>
+      <SettingSwitch
+        v-if="overlayBackground !== 'rgba(255, 255, 255, 0)'"
+        v-model="overlayBackgroundClose"
+        :label="t(':overlay_bg_focus_game')"
+      />
+      <SettingSwitch
+        v-model="overlayAlwaysClose"
+        :label="t(':overlay_always_close')"
+        :hint="t(':overlay_always_close_hint')"
+      />
+      <SettingSwitch
+        v-model="hideOverlayOnBlur"
+        :label="t(':hide_overlay_on_blur')"
+        :hint="t(':hide_overlay_on_blur_hint')"
+      />
+      <SettingSwitch
+        v-model="showAttachNotification"
+        :label="t(':show_overlay_ready')"
+      />
+    </SettingGroup>
+    <SettingGroup advanced :title="t(':advanced')">
+      <SettingSwitch
+        v-model="restoreClipboard"
+        :label="t(':restore_clipboard')"
+        :hint="t(':restore_clipboard_hint')"
+      />
+      <SettingRow wide :label="t(':poe_cfg_file')">
+        <input
+          v-model.trim="gameConfig"
+          class="el-input block w-full"
+          placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
         />
-        <ui-radio v-model="overlayBackground" value="rgba(255, 255, 255, 0)">{{
-          t(":overlay_bg_none")
-        }}</ui-radio>
-      </div>
-    </div>
-    <ui-checkbox
-      class="mb-2"
-      v-if="overlayBackground !== 'rgba(255, 255, 255, 0)'"
-      v-model="overlayBackgroundClose"
-      >{{ t(":overlay_bg_focus_game") }}</ui-checkbox
-    >
-    <ui-checkbox class="mb-4" v-model="showAttachNotification">{{
-      t(":show_overlay_ready")
-    }}</ui-checkbox>
-    <ui-checkbox class="mb-4" v-model="newYearTheme">{{
-      t(":new_year_theme")
-    }}</ui-checkbox>
-    <ui-checkbox class="mb-4" v-model="overlayAlwaysClose">{{
-      t(":overlay_always_close")
-    }}</ui-checkbox>
-    <ui-checkbox class="mb-1" v-model="hideOverlayOnBlur">{{
-      t(":hide_overlay_on_blur")
-    }}</ui-checkbox>
-    <div class="el-hint mb-4 ml-[22px]">
-      {{ t(":hide_overlay_on_blur_hint") }}
-    </div>
-    <div class="mb-4">
-      <div class="mb-1 flex-1">{{ t(":window_title") }}</div>
-      <input v-model="windowTitle" class="el-input block w-full mb-1" />
-    </div>
+      </SettingRow>
+      <SettingRow :label="t(':window_title')">
+        <input v-model="windowTitle" class="el-input w-56" />
+      </SettingRow>
+    </SettingGroup>
   </div>
 </template>
 
@@ -103,13 +94,22 @@
 import { defineComponent, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import SettingGroup from "./SettingGroup.vue";
+import SettingRow from "./SettingRow.vue";
+import SettingSwitch from "./SettingSwitch.vue";
+import SettingChoice from "./SettingChoice.vue";
 import { configModelValue, configProp } from "./utils";
 import { AppConfig } from "@/web/Config";
 
 export default defineComponent({
   name: "settings.general",
-  components: { UiRadio, UiCheckbox },
+  components: {
+    UiRadio,
+    SettingGroup,
+    SettingRow,
+    SettingSwitch,
+    SettingChoice,
+  },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("settings");

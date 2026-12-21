@@ -1,28 +1,40 @@
 <template>
   <div class="el-settings-page">
-    <h2 class="el-section-title mb-4">{{ t("settings.chat") }}</h2>
-    <div class="flex flex-col gap-y-2 mb-4">
+    <SettingGroup v-if="commands.length">
       <div
-        class="flex flex-col gap-y-2 el-card p-2"
         v-for="(command, idx) in commands"
         :key="idx"
+        class="flex items-center gap-2 px-3 py-1.5"
       >
-        <input v-model.trim="command.text" class="el-input block w-full" />
-        <div class="flex gap-x-2 items-center">
-          <ui-toggle v-model="command.send" class="ml-1">{{
-            t("settings.chat_cmd_send")
-          }}</ui-toggle>
-          <button
-            @click="removeCommand(idx)"
-            class="btn btn-ghost btn-sm ml-auto"
-          >
-            {{ t("Remove") }}
-          </button>
-          <hotkey-input v-model="command.hotkey" class="w-48" />
-        </div>
+        <input
+          v-model.trim="command.text"
+          class="el-input min-w-0 flex-1"
+          placeholder="/command"
+        />
+        <hotkey-input v-model="command.hotkey" class="w-36" />
+        <button
+          type="button"
+          class="el-icon-btn"
+          :class="{ 'is-active': command.send }"
+          :title="t('settings.chat_cmd_send')"
+          :aria-label="t('settings.chat_cmd_send')"
+          :aria-pressed="command.send"
+          @click="command.send = !command.send"
+        >
+          <i class="fas fa-arrow-turn-down fa-rotate-90" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="el-icon-btn is-danger"
+          :title="t('Remove')"
+          :aria-label="t('Remove')"
+          @click="removeCommand(idx)"
+        >
+          <i class="fas fa-trash-can text-xs" aria-hidden="true"></i>
+        </button>
       </div>
-    </div>
-    <button @click="addComand" class="btn">
+    </SettingGroup>
+    <button @click="addComand" class="btn mt-3">
       <i class="fas fa-plus text-xs text-accent"></i>
       {{ t("settings.chat_cmd_add") }}
     </button>
@@ -32,13 +44,13 @@
 <script lang="ts">
 import { defineComponent, computed } from "vue";
 import { useI18n } from "vue-i18n";
-import UiToggle from "@/web/ui/UiToggle.vue";
 import { configProp } from "./utils";
 import HotkeyInput from "./HotkeyInput.vue";
+import SettingGroup from "./SettingGroup.vue";
 
 export default defineComponent({
   name: "settings.chat",
-  components: { HotkeyInput, UiToggle },
+  components: { HotkeyInput, SettingGroup },
   props: configProp(),
   setup(props) {
     const { t } = useI18n();

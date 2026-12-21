@@ -4,12 +4,12 @@
       <input
         :placeholder="t('Search') + '...'"
         v-model="search"
-        class="el-input w-56"
+        class="el-input min-w-0 flex-1"
       />
-      <UiToggle v-model="onlySelected" class="mx-2">{{
+      <UiToggle v-model="onlySelected" class="ml-3 whitespace-nowrap">{{
         t(":search_selected")
       }}</UiToggle>
-      <UiToggle v-model="showNewStats" class="ml-12">{{
+      <UiToggle v-model="showNewStats" class="ml-3 whitespace-nowrap">{{
         t(":new_mods_icon")
       }}</UiToggle>
     </div>

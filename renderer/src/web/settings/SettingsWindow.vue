@@ -97,6 +97,8 @@ const MENU_ICONS: Record<string, string> = {
   "settings.chat": "fa-comment-dots",
   "settings.general": "fa-sliders-h",
   "price_check.name": "fa-coins",
+  "map_check.name": "fa-map",
+  "item.info": "fa-search",
   "map_timer.title": "fa-stopwatch",
   "settings.debug": "fa-bug",
   "settings.about": "fa-info-circle",
@@ -281,6 +283,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 .sidebar {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 2px;
   min-width: 11rem;
   max-width: 13rem;
