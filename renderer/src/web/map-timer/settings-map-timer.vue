@@ -1,42 +1,44 @@
 <template>
   <div class="el-settings-page">
-    <h2 class="el-section-title mb-4">{{ t(":title") }}</h2>
-    <ui-checkbox class="mb-1" v-model="enabled">{{ t(":enable") }}</ui-checkbox>
-    <div class="el-hint mb-4 ml-[22px]">{{ t(":enable_hint") }}</div>
-    <template v-if="enabled">
-      <ui-checkbox class="mb-1" v-model="onScreen">{{
-        t(":on_screen")
-      }}</ui-checkbox>
-      <div class="el-hint mb-4 ml-[22px]">
-        {{ t(":move_hint", [config.overlayKey]) }}
-        <button
-          v-if="widget.moved"
-          class="text-accent underline"
-          @click="widget.moved = false"
-        >
+    <SettingGroup>
+      <SettingSwitch
+        v-model="enabled"
+        :label="t(':enable')"
+        :hint="t(':enable_hint')"
+      />
+      <SettingSwitch
+        v-if="enabled"
+        v-model="onScreen"
+        :label="t(':on_screen')"
+        :hint="t(':move_hint', [config.overlayKey])"
+      />
+      <p v-else class="el-hint px-3 py-2">{{ t(":privacy") }}</p>
+      <SettingRow v-if="enabled && widget.moved" :label="t(':moved')">
+        <button class="btn btn-sm" @click="widget.moved = false">
           {{ t(":move_back") }}
         </button>
-      </div>
-      <SettingsTimerLook v-if="onScreen" class="mb-4" :config="config" />
-    </template>
+      </SettingRow>
+    </SettingGroup>
     <div
       v-if="status === 'no-log'"
-      class="el-card mb-4 px-3 py-2 text-warning"
+      class="el-card mt-4 px-3 py-2 text-warning"
       role="alert"
     >
       {{ t(":no_log") }}
     </div>
-    <hr class="el-divider mb-4" />
-    <div class="el-hint mb-4">{{ t(":stored_hint") }}</div>
-    <button
-      v-if="finished.length"
-      class="btn"
-      :class="{ 'text-negative': confirming }"
-      @click="remove"
-      @blur="confirming = false"
-    >
-      {{ confirming ? t(":clear_confirm") : t(":clear") }}
-    </button>
+    <SettingsTimerLook v-if="enabled && onScreen" :config="config" />
+    <SettingGroup v-if="finished.length" class="mt-4">
+      <SettingRow :label="t(':stats')" :hint="t(':stored_hint')">
+        <button
+          class="btn btn-sm"
+          :class="{ 'text-negative': confirming }"
+          @click="remove"
+          @blur="confirming = false"
+        >
+          {{ confirming ? t(":clear_confirm") : t(":clear") }}
+        </button>
+      </SettingRow>
+    </SettingGroup>
   </div>
 </template>
 
@@ -53,7 +55,9 @@ import { configProp, findWidget } from "../settings/utils";
 import { useMapTimer } from "./map-timer";
 import type { MapTimerWidget } from "./widget";
 
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import SettingGroup from "../settings/SettingGroup.vue";
+import SettingRow from "../settings/SettingRow.vue";
+import SettingSwitch from "../settings/SettingSwitch.vue";
 import SettingsTimerLook from "./settings-timer-look.vue";
 
 const props = defineProps(configProp());

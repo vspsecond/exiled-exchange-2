@@ -77,6 +77,22 @@ export const SAMPLE: Required<Omit<Values, "name">> = {
   hideout: "0:41",
 };
 
+/** Drawn instead of the words. */
+export const PART_ICONS: Record<Part, string> = {
+  time: "fa-clock",
+  name: "fa-map",
+  level: "fa-layer-group",
+  today: "fa-calendar-day",
+  average: "fa-chart-simple",
+  pace: "fa-bolt",
+  best: "fa-trophy",
+  perHour: "fa-gauge-high",
+  session: "fa-flag-checkered",
+  deaths: "fa-skull",
+  ups: "fa-arrow-up",
+  hideout: "fa-house",
+};
+
 /** The lines as they are drawn; "big" draws the time on their left. */
 export function timerRows(
   look: Pick<TimerLook, "layout" | "lines">,

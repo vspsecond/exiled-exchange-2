@@ -8,11 +8,24 @@ import {
   timerValues,
   type Values,
 } from "@/web/map-timer/map-parts";
+import { toHex, toHsv } from "@/web/map-timer/colour";
 import {
+  ALIGNS,
   arrange,
+  BACK_COLOURS,
+  BORDERS,
   defaultLook,
+  EDGES,
+  FONTS,
+  LABELS,
   LAYOUTS,
+  ownLook,
+  PADDINGS,
   PARTS,
+  styleName,
+  styleOf,
+  STYLES,
+  TEXT_COLOURS,
   TIME_COLOURS,
   upgradeLook,
   type Part,
@@ -57,6 +70,25 @@ const LOOKS = LAYOUTS.flatMap((layout) =>
   ),
 );
 
+/** What 0.18.0 did not know: empty is the layout's own, as it drew it. */
+const SINCE_0_19 = {
+  textColour: "",
+  backColour: "",
+  paceColours: false,
+  font: "",
+  timeSize: 100,
+  labels: "words",
+  edge: "",
+  align: "",
+  border: "",
+  borderColour: "",
+  radius: null,
+  padding: "normal",
+  opacity: 100,
+  paceLineColour: "",
+  paceLineTop: false,
+};
+
 describe("the timer's look", () => {
   it("is the first version's for a config without one", () => {
     const old: Partial<TimerLook> = {};
@@ -68,7 +100,23 @@ describe("the timer's look", () => {
       background: 62,
       timeColour: "",
       paceLine: false,
+      ...SINCE_0_19,
     });
+    expect(old).toEqual(defaultLook());
+  });
+
+  it("stays the same for a config of 0.18.0", () => {
+    const saved = {
+      layout: "plain",
+      lines: [["time", "deaths"], ["name"]],
+      size: 60,
+      background: 100,
+      timeColour: TIME_COLOURS.blue,
+      paceLine: true,
+    };
+    const look = structuredClone(saved);
+    upgradeLook(look);
+    expect(look).toEqual({ ...saved, ...SINCE_0_19 });
   });
 
   it("keeps what the player chose", () => {
@@ -77,8 +125,23 @@ describe("the timer's look", () => {
       lines: [["pace", "time"], []],
       size: 130,
       background: 0,
-      timeColour: TIME_COLOURS.green,
+      timeColour: "#12ab9f",
       paceLine: true,
+      textColour: TEXT_COLOURS.violet,
+      backColour: BACK_COLOURS.dark_blue,
+      paceColours: true,
+      font: "mono",
+      timeSize: 200,
+      labels: "icons",
+      edge: "outline",
+      align: "right",
+      border: "double",
+      borderColour: "#8a6d3b",
+      radius: 0,
+      padding: "roomy",
+      opacity: 20,
+      paceLineColour: "#ffffff",
+      paceLineTop: true,
     };
     const look = structuredClone(chosen);
     upgradeLook(look);
@@ -101,7 +164,27 @@ describe("the timer's look", () => {
     ["a size out of range", { size: 500 }, { size: 100 }],
     ["a background out of range", { background: -5 }, { background: 62 }],
     ["an unknown colour", { timeColour: "red" }, { timeColour: "" }],
+    [
+      "a colour in capitals",
+      { timeColour: "#FF00AA" },
+      { timeColour: "#ff00aa" },
+    ],
+    [
+      "colours that are none",
+      { textColour: "#fff", backColour: 7, borderColour: "url(x)" },
+      {},
+    ],
+    ["a colour of the pace line", { paceLineColour: "#12345g" }, {}],
     ["a pace line that is no yes or no", { paceLine: 1 }, { paceLine: false }],
+    ["other yes or no fields", { paceColours: "yes", paceLineTop: null }, {}],
+    ["numbers out of range", { timeSize: 10, radius: 99, opacity: 0 }, {}],
+    ["no numbers", { timeSize: "100", radius: "8", opacity: NaN }, {}],
+    [
+      "unknown choices",
+      { font: "Comic", labels: 1, edge: "glow", align: "top" },
+      {},
+    ],
+    ["an unknown frame", { border: "dotted", padding: "huge" }, {}],
   ])("is repaired: %s", (_, broken, repaired) => {
     const look: Record<string, unknown> = { ...defaultLook(), ...broken };
     upgradeLook(look);
@@ -114,6 +197,13 @@ describe("the timer's look", () => {
     const lines = arrange(parts as Part[], count as number);
     expect(lines).toHaveLength(count as number);
     expect(lines.flat().sort()).toEqual([...(parts as Part[])].sort());
+  });
+
+  it.each(LAYOUTS)("has an own value for what is empty: %s", (layout) => {
+    expect(Object.keys(FONTS)).toContain(ownLook(layout, "font"));
+    expect(EDGES).toContain(ownLook(layout, "edge"));
+    expect(ALIGNS).toContain(ownLook(layout, "align"));
+    expect(BORDERS).toContain(ownLook(layout, "border"));
   });
 
   it("gets back to the first version's lines", () => {
@@ -129,6 +219,36 @@ describe("the timer's look", () => {
     expect(arrange(lines.flat(), 1)).toEqual([
       ["name", "time", "today", "average"],
     ]);
+  });
+});
+
+describe("the ready-made styles", () => {
+  const names = Object.keys(STYLES);
+
+  it("start with the first version's", () => {
+    expect(names.length).toBeGreaterThanOrEqual(7);
+    expect(defaultLook()).toMatchObject(styleOf(names[0]));
+    expect(styleName(defaultLook())).toBe(names[0]);
+  });
+
+  it.each(names)("can be saved and recognised: %s", (name) => {
+    const look = { ...defaultLook(), ...styleOf(name), size: 130 };
+    const saved = structuredClone(look);
+    upgradeLook(saved);
+    expect(saved).toEqual(look);
+    expect(styleName(look)).toBe(name);
+    expect(styleName({ ...look, opacity: 45 })).toBeUndefined();
+  });
+});
+
+describe("a colour", () => {
+  it.each([
+    ...Object.values(TEXT_COLOURS),
+    ...Object.values(BACK_COLOURS),
+    ...["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#7f7f80"],
+    ...["#ff00fe", "#00fffe", "#fffe00", "#010203"],
+  ])("is the same after the picker: %s", (colour) => {
+    expect(toHex(toHsv(colour))).toBe(colour);
   });
 });
 
@@ -253,9 +373,20 @@ describe("the timer's texts", () => {
       expect(t[`label_${part}`], part).toBeTruthy();
       expect(t[`phrase_${part}`], part).toContain("{0}");
     }
-    for (const layout of LAYOUTS) expect(t[`layout_${layout}`]).toBeTruthy();
-    for (const colour of Object.keys(TIME_COLOURS)) {
-      expect(t[`colour_${colour}`]).toBeTruthy();
+    const choices = {
+      ...{ layout: LAYOUTS, font: Object.keys(FONTS), labels: LABELS },
+      ...{ edge: EDGES, align: ALIGNS, border: BORDERS, padding: PADDINGS },
+    };
+    for (const [setting, values] of Object.entries(choices)) {
+      for (const value of values) {
+        expect(t[`choice_${setting}_${value}`], value).toBeTruthy();
+      }
+    }
+    for (const colour of Object.keys({ ...TEXT_COLOURS, ...BACK_COLOURS })) {
+      expect(t[`colour_${colour}`], colour).toBeTruthy();
+    }
+    for (const style of Object.keys(STYLES)) {
+      expect(t[`style_${style}`], style).toBeTruthy();
     }
     // vue-i18n reads | as plural forms and @ as a link
     const used = Object.values(t).filter((text) => /[|@]/.test(text));
