@@ -75,7 +75,7 @@
       <SettingRow
         v-if="hotkeyQuick || hotkeyLocked"
         :label="t(':auto_search')"
-        :hint="t(':warn_expensive')"
+        :hint="t(':auto_search_hint')"
       >
         <ui-toggle v-if="hotkeyQuick" v-model="smartInitialSearch" class="mr-2">
           <span class="el-kbd">{{ hotkeyQuick }}</span>

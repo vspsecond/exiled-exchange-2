@@ -57,6 +57,7 @@ const hotkeys = computed<HotkeyGroup[]>(() => {
         },
         {
           translationKey: "price_check.hotkey_locked",
+          hintKey: "price_check.hotkey_locked_hint",
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
         },
         // Exile Lens: the core reads the Runeshape Tome from the screen
