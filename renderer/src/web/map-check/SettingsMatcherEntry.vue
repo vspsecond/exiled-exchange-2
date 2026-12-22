@@ -18,7 +18,7 @@
         :class="[$style['tag'], $style['tag-uber']]"
         >{{ t("map.mods.uber") }}</span
       >
-      <span class="truncate">{{ matcher.matchStr }}</span>
+      <span class="truncate leading-normal">{{ matcher.matchStr }}</span>
     </div>
     <div
       class="flex items-baseline gap-x-4"

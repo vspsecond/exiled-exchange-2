@@ -8,7 +8,11 @@
         :roll="stat.roll"
       />
     </button>
-    <button @click="toggleSeenStatus" :class="$style.seenBtn">
+    <button
+      v-if="config.showNewStats"
+      @click="toggleSeenStatus"
+      :class="$style.seenBtn"
+    >
       <i v-if="newStatIconVisible()" class="fas fa-eye-slash"></i>
     </button>
   </div>
