@@ -1,6 +1,11 @@
 /** The typed limit as a number; null (no limit) when empty or not a price. */
 export function parseMaxPrice(text: string): number | null {
-  const price = Number(text.trim().replace(",", "."));
+  const typed = text.trim();
+  // "1,000" and "1 000" are a thousand, "1,5" is one and a half
+  const number = /^\d{1,3}(?:[,\s]\d{3})+$/.test(typed)
+    ? typed.replace(/[,\s]/g, "")
+    : typed.replace(",", ".");
+  const price = Number(number);
   return Number.isFinite(price) && price > 0 ? price : null;
 }
 

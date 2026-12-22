@@ -83,6 +83,9 @@ describe("the limits a search sends", () => {
       createTradeRequest(filters, [], item).query.filters.trade_filters?.filters
         .price,
     ).toEqual({ option: "divine", max: 2.5 });
+    expect(["1,000", "1 000", "12,500", "1,5"].map(parseMaxPrice)).toEqual([
+      1000, 1000, 12500, 1.5,
+    ]);
     expect(["", "0", "-3", "abc"].map(parseMaxPrice)).toEqual(
       Array(4).fill(null),
     );
