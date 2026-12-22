@@ -190,6 +190,14 @@ function* _statPlaceholderGenerator(stat: string) {
     };
   }
 
+  // Exile Lens: the placeholder of Headhunter's corruptions stands for the name
+  // of a monster modifier ("When stealing Hasted, instead gain a random ...")
+  const stolen = stat.replace(
+    /^(When stealing |При похищении ).+?(?=, (?:instead|вместо этого) )/,
+    "$1#",
+  );
+  if (stolen !== stat) yield { stat: stolen, values: [] };
+
   // fallback to exact stat text, without any placeholders
   // N # -> max 0 #
   yield { stat, values: [] };
