@@ -16,6 +16,7 @@ import {
   adjustRateLimits,
   RATE_LIMIT_RULES,
   preventQueueCreation,
+  throwIfLongWait,
   throwIfRefusedFor,
 } from "./common";
 import { readTradeJson } from "./TradeSiteError";
@@ -1404,6 +1405,7 @@ export async function requestResults(
   let data = cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
+    throwIfLongWait(RATE_LIMIT_RULES.FETCH);
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal);
 
     const response = await Host.proxy(

@@ -40,7 +40,11 @@
       <img v-if="priceIcon" :src="priceIcon" class="h-5 w-5" alt="" />
     </div>
 
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <div v-if="nothingFound" class="el-card p-3" role="status">
+      <h4 class="font-semibold text-gray-100">{{ t(":nothing_found") }}</h4>
+      <p class="text-gray-400">{{ t(":nothing_found_hint") }}</p>
+    </div>
+    <div v-else class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="el-table w-full">
         <thead>
           <tr class="text-left">
@@ -102,8 +106,11 @@
           </template>
         </tbody>
       </table>
-      <div v-if="nextPageSize" class="mt-2 flex items-center gap-2 px-2">
+      <div
+        v-if="nextPageSize || loadMoreError"
+        class="mt-2 flex items-center gap-2 px-2">
         <button
+          v-if="nextPageSize"
           class="btn btn-sm shrink-0"
           :disabled="loadingMore"
           @click="loadMore"
@@ -360,6 +367,7 @@ export default defineComponent({
             : []),
         ];
       }),
+      nothingFound: computed(() => searchResult.value?.result.length === 0),
       nextPageSize,
       loadingMore,
       loadMore,

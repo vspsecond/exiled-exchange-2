@@ -78,6 +78,45 @@ describe("useTradeApi", () => {
     },
   );
 
+  it("keeps the listings when a later page fails", async () => {
+    vi.mocked(createTradeRequest).mockReturnValue(
+      {} as ReturnType<typeof createTradeRequest>,
+    );
+    vi.mocked(requestTradeResultList).mockResolvedValue({
+      id: "test",
+      result: Array.from({ length: 33 }, (_, i) => `test-${i}`),
+      total: 33,
+      inexact: false,
+    });
+    const page = async (_: string, ids: string[]) =>
+      ids.map((id) => ({ id, accountName: id }) as PricingResult);
+    const start = () =>
+      composableResult.search(
+        { trade: { league: "test" } } as ItemFilters,
+        [],
+        {} as ParsedItem,
+      );
+    const api = composableResult;
+
+    vi.mocked(requestResults)
+      .mockImplementationOnce(page)
+      .mockRejectedValueOnce(new Error("second page"));
+    await start();
+    expect(api.error.value).toBeNull();
+    expect(api.loadMoreError.value?.message).toBe("second page");
+    expect(api.groupedResults.value).toHaveLength(10);
+
+    // the button goes on where it stopped
+    vi.mocked(requestResults).mockImplementation(page);
+    await api.loadMore();
+    expect(api.groupedResults.value.at(-1)?.id).toBe("test-19");
+
+    // nothing to show: the whole window says what is wrong
+    vi.mocked(requestResults).mockRejectedValueOnce(new Error("first page"));
+    await start();
+    expect(api.error.value).toBe("first page");
+  });
+
   it("loads one more page per click and keeps the listings when it fails", async () => {
     vi.mocked(createTradeRequest).mockReturnValue(
       {} as ReturnType<typeof createTradeRequest>,

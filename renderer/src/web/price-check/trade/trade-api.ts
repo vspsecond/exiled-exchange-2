@@ -78,6 +78,7 @@ export function useTradeApi() {
     controller.abort();
     controller = new AbortController();
     const { signal } = controller;
+    let fetched = 0;
     try {
       error.value = null;
       rateLimitWait.value = null;
@@ -125,11 +126,14 @@ export function useTradeApi() {
                 });
               })
             : Promise.resolve();
-        await Promise.all([r1, r2]);
-        if (_searchId === searchId) firstPagesLoaded.value = true;
+        const [first, second] = await Promise.allSettled([r1, r2]);
+        if (_searchId !== searchId) return;
+        if (first.status === "rejected") throw first.reason;
+        fetched = second.status === "rejected" ? 10 : 20;
+        if (second.status === "rejected") throw second.reason;
+        firstPagesLoaded.value = true;
       }
 
-      let fetched = 20;
       async function fetchMore(): Promise<void> {
         if (_searchId !== searchId) return;
         const totalGrouped = groupedResults.value.length;
@@ -156,7 +160,12 @@ export function useTradeApi() {
       await fetchMore();
       if (_searchId === searchId) loaded.value = fetched;
     } catch (err) {
-      if (_searchId === searchId) {
+      if (_searchId === searchId && fetched) {
+        // the listings already shown stay, "load more" goes on from there
+        firstPagesLoaded.value = true;
+        loaded.value = fetched;
+        loadMoreError.value = err as Error;
+      } else if (_searchId === searchId) {
         error.value = (err as Error).message;
         if (err instanceof RateLimitWaitError) rateLimitWait.value = err;
         if (err instanceof TradeSiteError) siteError.value = err;

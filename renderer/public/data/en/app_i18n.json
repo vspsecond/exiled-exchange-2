@@ -393,6 +393,8 @@
     "filter_exalt_divine": "Filter by Exalt/Divine",
     "highest_volume": "Highest volume:",
     "added_augments": "Added Augment Cost:",
+    "nothing_found": "No listings found",
+    "nothing_found_hint": "Turn off a stat, lower its value or widen the filters, then search again.",
     "site_page": "The trade site sent a web page instead of data. It may be down, in maintenance, or showing a check.",
     "site_page_next": "Press \"Browser\", complete any check shown there, then press \"Retry\".",
     "site_status": "The trade site answered with status {0}. It may be down, in maintenance, or asking for a check.",

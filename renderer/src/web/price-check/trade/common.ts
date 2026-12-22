@@ -242,6 +242,17 @@ export function preventQueueCreation(
   }
 }
 
+/**
+ * Exile Lens: a normal pause between two pages is waited for, a long refusal is
+ * said (with a countdown) instead of loading without end.
+ */
+export function throwIfLongWait(limiters: Iterable<RateLimiter>) {
+  const millis = RateLimiter.estimateTime(1, limiters);
+  if (millis >= 20_000) {
+    throw new RateLimitWaitError(Math.round(millis / 1000));
+  }
+}
+
 // a 429 with a Retry-After says how long the site refuses this policy
 export function throwIfRefusedFor(response: Response) {
   const seconds = Number(response.headers.get("retry-after"));
