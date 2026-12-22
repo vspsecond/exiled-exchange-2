@@ -100,7 +100,13 @@ export async function initConfig() {
     // )
   }
 
-  updateConfig(upgradeConfig(config));
+  try {
+    updateConfig(upgradeConfig(config));
+  } catch (e) {
+    // Exile Lens: readable, but not settings; without any the overlay stays blank
+    console.error(e);
+    updateConfig(defaultConfig());
+  }
 }
 
 export function poeWebApi() {

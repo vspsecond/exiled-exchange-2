@@ -64,6 +64,8 @@ describe("the saved settings", () => {
     ["damaged", '{"configVersion": 37, "wid'],
     ["of an old format", '{"configVersion": 12, "widgets": []}'],
     ["without a version", "{}"],
+    ["not settings at all", "null"],
+    ["with a widget that is none", '{"configVersion": 37, "widgets": [null]}'],
   ])("start from the defaults when they are %s", async (_, saved) => {
     expect(await start(saved)).toEqual(defaults);
   });
