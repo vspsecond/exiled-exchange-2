@@ -298,10 +298,6 @@ export default defineComponent({
         () => configWidget.value,
         "builtinBrowser",
       ),
-      requestPricePrediction: configModelValue(
-        () => configWidget.value,
-        "requestPricePrediction",
-      ),
       collapseListings: configModelValue(
         () => configWidget.value,
         "collapseListings",

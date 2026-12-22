@@ -500,7 +500,6 @@
     "auto_search": "Load prices automatically",
     "auto_search_hint": "On: the trade site is searched as soon as the window opens. Off: you see the filters first and press Search yourself, which saves requests",
     "select_stock": "\"Stock\" filter always on",
-    "show_prediction": "Show price prediction",
     "remember_currency": "Remember the Buyout Currency filter",
     "default_settings": "Default filters",
     "filter_currency": "Currency",
