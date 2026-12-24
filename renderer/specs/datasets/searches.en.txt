@@ -228,7 +228,7 @@ filters.preset_pseudo: {"name":"Temporalis","type":"Silk Robe","filters":{"misc_
  [ ] #% of Damage taken Recouped as Life 14.. (explicit.stat_1444556985)
  [ ] #% of Damage taken Recouped as Mana 23.. (explicit.stat_472520716)
  [ ] #% to all Elemental Resistances 12.. (explicit.stat_2901986750)
- [ ] Skills have # seconds to Cooldown ..-1.74 (explicit.stat_396200591)
+ [ ] Skills have # seconds to Cooldown ..-1.75 (explicit.stat_396200591)
 
 == Unique Body Armour: Waveshaper
 filters.preset_pseudo: {"name":"Waveshaper","type":"Tideseer Mantle","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
@@ -391,7 +391,7 @@ filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"optio
  [x] Physical DPS: # 142.. (item.physical_dps)
  [ ] Attacks per Second: # 1.65.. (item.aps)
  [ ] Critical Hit Chance: #% 5.. (item.crit)
- [ ] Reload Time: # ..0.76 (item.reload_time)
+ [ ] Reload Time: # ..0.75 (item.reload_time)
  [ ] Grenade Skills Fire an additional Projectile 1.. (implicit.stat_1980802737)
  [ ] #% increased Elemental Damage with Attacks 124.. (explicit.stat_387439868)
  [ ] # to Level of all Projectile Skills 3.. (explicit.stat_1202301673)
@@ -422,7 +422,7 @@ filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"optio
  [x] Elemental DPS: # 145.. (item.elemental_dps)
  [ ] Attacks per Second: # 1.65.. (item.aps)
  [ ] Critical Hit Chance: #% 5.. (item.crit)
- [ ] Reload Time: # ..0.83 (item.reload_time)
+ [ ] Reload Time: # ..0.82 (item.reload_time)
  [ ] #% chance to double Projectiles of Merging Skills 16.. (implicit.stat_2523260499)
  [ ] #% increased Elemental Damage with Attacks 73.. (explicit.stat_387439868)
  [ ] #% reduced Attribute Requirements 35.. (explicit.stat_3639275092)
@@ -446,7 +446,7 @@ filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"optio
  [x] Physical DPS: # 1357.. (item.physical_dps)
  [ ] Attacks per Second: # 2.03.. (item.aps)
  [ ] Critical Hit Chance: #% 5.. (item.crit)
- [ ] Reload Time: # ..0.61 (item.reload_time)
+ [ ] Reload Time: # ..0.6 (item.reload_time)
  [ ] Grenade Skills Fire an additional Projectile 1.. (implicit.stat_1980802737)
  [ ] # to Accuracy Rating 175.. (explicit.stat_691932474)
  [ ] # to Level of all Projectile Skills 7.. (explicit.stat_1202301673)

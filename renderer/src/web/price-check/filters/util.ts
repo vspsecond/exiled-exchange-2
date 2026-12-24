@@ -14,6 +14,17 @@ export function roundRoll(value: number, dp: boolean) {
   return Math.trunc(Number((value * rounding).toPrecision(15))) / rounding;
 }
 
+// Exile Lens: the float noise is taken off in the direction of the rounding;
+// always adding it turned a maximum of 1 into 2
+function withoutNoise(
+  value: number,
+  method: Math["floor"] | Math["ceil"],
+  rounding: number,
+): number {
+  const noise = method === Math.ceil ? -Number.EPSILON : Number.EPSILON;
+  return method((value + noise) * rounding) / rounding || 0;
+}
+
 /**
  * Modifies the roll value in a direction based on percentages.
  * Does Value +- a percent of the value, then floor/ceil to the decimal places specified
@@ -31,7 +42,7 @@ export function percentRoll(
 ): number {
   const res = value + (Math.abs(value) * percent) / 100;
   const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return method((res + Number.EPSILON) * rounding) / rounding;
+  return withoutNoise(res, method, rounding);
 }
 
 /**
@@ -53,5 +64,5 @@ export function percentRollDelta(
 ): number {
   const res = value + (delta * p) / 100;
   const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return method((res + Number.EPSILON) * rounding) / rounding;
+  return withoutNoise(res, method, rounding);
 }
