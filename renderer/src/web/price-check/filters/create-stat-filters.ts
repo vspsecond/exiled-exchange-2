@@ -33,6 +33,7 @@ import {
 } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
+import { MARTIAL_WEAPON } from "@/parser/meta";
 import { findAndResolveByRef, statToNotFilter } from "./pseudo/utils";
 import { mapProps } from "./pseudo/maps";
 
@@ -239,7 +240,7 @@ export function createExactStatFilters(
   } else if (item.category === ItemCategory.Flask) {
     applyFlaskRules(ctx.filters);
   } else if (item.category === ItemCategory.Crossbow) {
-    applyCrossbowRules(ctx, item.info.refName === "Trarthan Cannon", true);
+    applyCrossbowRules(ctx, true);
   } else if (
     item.category === ItemCategory.MemoryLine ||
     item.category === ItemCategory.SanctumRelic ||
@@ -347,7 +348,7 @@ export function initUiModFilters(
 
   // LAST apply not rule for cannons
   if (item.category === ItemCategory.Crossbow) {
-    applyCrossbowRules(ctx, item.info.refName === "Trarthan Cannon", false);
+    applyCrossbowRules(ctx, false);
   }
 
   return ctx.filters;
@@ -835,6 +836,19 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
       enableAllFilters(ctx.filters);
     }
   }
+
+  // Exile Lens: a high physical roll is what a unique weapon is paid for
+  if (item.rarity === ItemRarity.Unique && MARTIAL_WEAPON.has(item.category!)) {
+    for (const filter of ctx.filters) {
+      if (
+        filter.statRef === "#% increased Physical Damage" &&
+        !filter.hidden &&
+        (filter.roll?.goodness ?? 0) >= 0.5
+      ) {
+        filter.disabled = false;
+      }
+    }
+  }
 }
 
 function applyClusterJewelRules(filters: StatFilter[]) {
@@ -882,12 +896,10 @@ function applyFlaskRules(filters: StatFilter[]) {
   }
 }
 
-function applyCrossbowRules(
-  ctx: FiltersCreationContext,
-  isCannon: boolean,
-  exact: boolean,
-) {
-  if (isCannon) return;
+function applyCrossbowRules(ctx: FiltersCreationContext, exact: boolean) {
+  // Exile Lens: a unique (Redemption) has its own name, the base says what it is
+  const { info } = ctx.item;
+  if ((info.unique?.base ?? info.refName) === "Trarthan Cannon") return;
 
   const cannonStat = findAndResolveByRef(
     "Cannot load or fire Ammunition",

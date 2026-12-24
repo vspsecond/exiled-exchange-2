@@ -1061,3 +1061,10 @@ filters.preset_pseudo: {"name":"Headhunter","type":"Heavy Belt","filters":{"misc
 
 ==  Gem: Kurgal's Leash
 filters.preset_pseudo: {"type":"Kurgal's Leash","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+
+== Unique Crossbow: Redemption
+filters.preset_pseudo: {"name":"Redemption","type":"Trarthan Cannon","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+ [ ] #% increased Cooldown Recovery Rate for Grenade Skills 35.. (implicit.stat_1544773869)
+ [x] #% increased Physical Damage 373.. (explicit.stat_1509134228)
+ [ ] #% reduced Cooldown Recovery Rate ..35 (explicit.stat_1004011302)
+ [ ] Gain 1 Explosive Rhythm every # time you use a Grenade Skill / Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds ..1 (explicit.stat_4128965096)

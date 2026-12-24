@@ -150,9 +150,26 @@ export function mistakes(search: ReturnType<typeof searchOf>): string[] {
   return out;
 }
 
+/** Stats of the item that its own search excludes: it would never be found */
+function excludesItself(
+  item: ParsedItem,
+  search: ReturnType<typeof searchOf>,
+): string[] {
+  if (search.api === "bulk") return [];
+  const own = new Set(
+    item.statsByType.flatMap(({ stat, type }) => stat.trade.ids?.[type] ?? []),
+  );
+  return search.query.stats
+    .filter((group) => group.type === "not" && !group.disabled)
+    .flatMap((group) => group.filters)
+    .filter(({ id, disabled }) => !disabled && own.has(id))
+    .map(({ id }) => `excludes its own ${id}`);
+}
+
 /** Mistakes of every tab of the price check, also with all stats chosen */
 export function allMistakes(item: ParsedItem): string[] {
   return presetsOf(item).flatMap((preset) => [
+    ...excludesItself(item, searchOf(item, preset)),
     ...mistakes(searchOf(item, preset)),
     ...mistakes(searchOf(item, preset, true)),
   ]);

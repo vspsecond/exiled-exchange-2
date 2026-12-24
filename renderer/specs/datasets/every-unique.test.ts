@@ -89,6 +89,33 @@ describe("every unique item", () => {
     expect(problems).toEqual([]);
   });
 
+  it("selects a high physical roll of a weapon, not a low one", () => {
+    const chosen = (value: number, times: string) => {
+      const item = parse(
+        itemText({
+          name: "Redemption",
+          base: "Trarthan Cannon",
+          skills: [],
+          implicits: [{ lines: ["Cannot load or fire Ammunition"], ids: [] }],
+          mods: [],
+        }) +
+          `--------\n{ Unique Modifier }\n${value}(300-400)% increased Physical Damage\n` +
+          `{ Unique Modifier }\n33(40-20)% reduced Cooldown Recovery Rate\n` +
+          `{ Unique Modifier }\nGain 1 Explosive Rhythm every ${times} you use a Grenade Skill\n` +
+          "Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds\n" +
+          "{ Unique Modifier }\n+10(5-20) to Strength\n",
+      );
+      expect(item.unknownModifiers).toEqual([]);
+      return presetsOf(item)[0]
+        .stats.filter((stat) => !stat.disabled)
+        .map((stat) => stat.statRef);
+    };
+    expect(chosen(383, "1(1-2) time")).toEqual([
+      "#% increased Physical Damage",
+    ]);
+    expect(chosen(310, "2(1-2) times")).toEqual([]);
+  });
+
   // the trade site finds worse items than yours when this is the wrong way round
   it.each([
     ["-10(-10--5) Physical Damage taken from Attack Hits", "max"],
