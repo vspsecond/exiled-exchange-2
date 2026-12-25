@@ -116,6 +116,43 @@ describe("every unique item", () => {
     expect(chosen(310, "2(1-2) times")).toEqual([]);
   });
 
+  it("offers the DPS of a weapon, at 20% quality unless corrupted", () => {
+    const dps = (damage: string, mods: string, end = "") => {
+      const item = parse(
+        "Item Class: Quarterstaves\nRarity: Unique\nDuality\nWarding Quarterstaff\n--------\n" +
+          `${damage}\nAttacks per Second: 2.00\n--------\nItem Level: 84\n--------\n` +
+          `{ Unique Modifier }\n${mods}\n${end}`,
+      );
+      expect(allMistakes(item)).toEqual([]);
+      return presetsOf(item)[0]
+        .stats.filter(
+          ({ tradeId, hidden }) => /dps$/.test(tradeId[0]) && !hidden,
+        )
+        .map(({ tradeId, roll, disabled }) => [
+          tradeId[0],
+          roll!.value,
+          disabled,
+        ]);
+    };
+    const physical = "Physical Damage: 80-120 (augmented)";
+    const increased = "100(50-150)% increased Physical Damage";
+    expect(dps(physical, increased)).toEqual([
+      ["item.physical_dps", 240, true],
+    ]);
+    expect(dps(physical, increased, "--------\nCorrupted\n")).toEqual([
+      ["item.physical_dps", 200, true],
+    ]);
+    expect(
+      dps(
+        "Fire Damage: 80-120 (augmented)",
+        "Adds 80(70-90) to 120(110-130) Fire Damage",
+      ),
+    ).toEqual([
+      ["item.total_dps", 200, true],
+      ["item.elemental_dps", 200, true],
+    ]);
+  });
+
   // the trade site finds worse items than yours when this is the wrong way round
   it.each([
     ["-10(-10--5) Physical Damage taken from Attack Hits", "max"],

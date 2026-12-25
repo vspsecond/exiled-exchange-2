@@ -10,7 +10,7 @@ import {
 } from "@/parser/calc-q20";
 import { Stat, stat, StatBetter } from "@/assets/data";
 import { ARMOUR, WEAPON, ItemCategory } from "@/parser/meta";
-import { ParsedItem } from "@/parser";
+import { ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType, StatRoll, StatSource } from "@/parser/modifiers";
 import {
   FilterTag,
@@ -25,9 +25,28 @@ export function filterItemProp(ctx: FiltersCreationContext) {
   if (ARMOUR.has(ctx.item.category!)) {
     armourProps(ctx);
   }
-  if (WEAPON.has(ctx.item.category!)) {
+  if (WEAPON.has(ctx.item.category!) && ctx.item.rarity !== ItemRarity.Unique) {
     weaponProps(ctx);
   }
+}
+
+const DPS_IDS = ["item.total_dps", "item.physical_dps", "item.elemental_dps"];
+
+/**
+ * Exile Lens: the DPS of a unique weapon, above its modifiers. They stay as
+ * they are, and the DPS is searched only when the player selects it.
+ */
+export function filterUniqueWeaponDps(ctx: FiltersCreationContext) {
+  const { item } = ctx;
+  if (item.rarity !== ItemRarity.Unique || !WEAPON.has(item.category!)) return;
+
+  const own: FiltersCreationContext = { ...ctx, filters: [] };
+  weaponProps(own);
+  ctx.filters.unshift(
+    ...own.filters
+      .filter(({ tradeId }) => DPS_IDS.includes(tradeId[0]))
+      .map((filter) => ({ ...filter, disabled: true })),
+  );
 }
 
 export function filterBasePercentile(ctx: FiltersCreationContext) {

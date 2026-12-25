@@ -202,7 +202,7 @@ import FilterModifierTiers from "./FilterModifierTiers.vue";
 import { AppConfig } from "@/web/Config";
 import {
   ItemCategory,
-  itemIsModifiable,
+  isSearchedAt20Quality,
   ItemRarity,
   ParsedItem,
 } from "@/parser";
@@ -271,7 +271,7 @@ export default defineComponent({
           "item.energy_shield",
           "item.total_dps",
           "item.physical_dps",
-        ].includes(props.filter.tradeId[0]) && itemIsModifiable(props.item)
+        ].includes(props.filter.tradeId[0]) && isSearchedAt20Quality(props.item)
       );
     });
 

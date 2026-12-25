@@ -23,7 +23,11 @@ import { filterPseudo } from "./pseudo";
 import { applyRules as applyAtzoatlRules } from "./pseudo/atzoatl-rules";
 import { applyRules as applyMirroredTabletRules } from "./pseudo/reflection-rules";
 import { applyRules as applyMissingFracturedRules } from "./pseudo/missing-fractured-rules";
-import { filterItemProp, filterBasePercentile } from "./pseudo/item-property";
+import {
+  filterItemProp,
+  filterBasePercentile,
+  filterUniqueWeaponDps,
+} from "./pseudo/item-property";
 import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import {
   StatBetter,
@@ -341,6 +345,7 @@ export function initUiModFilters(
   }
 
   finalFilterTweaks(ctx);
+  filterUniqueWeaponDps(ctx);
 
   if (opts.defaultAllSelected) {
     enableAllFilters(ctx.filters);

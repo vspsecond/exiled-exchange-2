@@ -1119,13 +1119,7 @@ function parseWeapon(section: string[], item: ParsedItem) {
   }
 
   if (item.rarity === "Unique") {
-    // undo everything
-    item.weaponELEMENTAL = undefined;
-    item.weaponAS = undefined;
-    item.weaponPHYSICAL = undefined;
-    item.weaponCOLD = undefined;
-    item.weaponLIGHTNING = undefined;
-    item.weaponFIRE = undefined;
+    // Exile Lens: damage and attack speed stay, for the DPS of the weapon
     item.weaponCRIT = undefined;
     item.weaponRELOAD = undefined;
     item.weaponSPIRIT = undefined;
@@ -1938,7 +1932,7 @@ function transformToLegacyModifiers(item: ParsedItem) {
 }
 
 function applyElementalAdded(item: ParsedItem) {
-  if (item.weaponELEMENTAL && item.rarity !== "Unique") {
+  if (item.weaponELEMENTAL) {
     const knownRefs = new Set<string>([
       "Adds # to # Lightning Damage",
       "Adds # to # Cold Damage",

@@ -150,6 +150,17 @@ export function createVirtualItem(
   };
 }
 
+/** The trade site counts the DPS and defences of these at 20% quality or more */
+export function isSearchedAt20Quality(item: ParsedItem) {
+  return (
+    itemIsModifiable(item) ||
+    (item.rarity === ItemRarity.Unique &&
+      !item.isCorrupted &&
+      !item.isMirrored &&
+      !item.isSanctified)
+  );
+}
+
 export function itemIsModifiable(item: ParsedItem) {
   return (
     item.info.craftable &&

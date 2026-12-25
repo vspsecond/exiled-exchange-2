@@ -867,6 +867,7 @@ filters.preset_pseudo: {"filters":{"type_filters":{"filters":{"category":{"optio
 
 == Unique Spear: Tyranny's Grip
 filters.preset_pseudo: {"name":"Tyranny's Grip","type":"Ironhead Spear","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+ [ ] Physical DPS: # 48.. (item.physical_dps)
  [x] #% reduced Attack Speed ..14 (explicit.stat_210067635)
  [x] # to Strength 16.. (explicit.stat_4080418644)
  [x] #% increased Physical Damage 182.. (explicit.stat_1509134228)
@@ -1064,7 +1065,17 @@ filters.preset_pseudo: {"type":"Kurgal's Leash","filters":{"misc_filters":{"filt
 
 == Unique Crossbow: Redemption
 filters.preset_pseudo: {"name":"Redemption","type":"Trarthan Cannon","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+ [ ] Physical DPS: # 699.. (item.physical_dps)
  [ ] #% increased Cooldown Recovery Rate for Grenade Skills 35.. (implicit.stat_1544773869)
  [x] #% increased Physical Damage 373.. (explicit.stat_1509134228)
  [ ] #% reduced Cooldown Recovery Rate ..35 (explicit.stat_1004011302)
  [ ] Gain 1 Explosive Rhythm every # time you use a Grenade Skill / Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds ..1 (explicit.stat_4128965096)
+
+== Unique Warstaff: Duality
+filters.preset_pseudo: {"name":"Duality","type":"Runemastered Warding Quarterstaff","filters":{"misc_filters":{"filters":{"corrupted":{"option":"false"}}}}}
+ [ ] Physical DPS: # 770.. (item.physical_dps)
+ [ ] # to maximum Runic Ward 44.. (implicit.stat_3336230913, implicit.stat_774059442)
+ [x] #% increased Physical Damage 284.. (explicit.stat_1509134228)
+ [ ] #% to Critical Damage Bonus 27.. (explicit.stat_2694482655)
+ [ ] #% increased Attack Speed 15.. (explicit.stat_210067635)
+ [ ] Gain # Guard for 0.5 seconds per Combo expended when using Skills 817.. (explicit.stat_2443032293)
