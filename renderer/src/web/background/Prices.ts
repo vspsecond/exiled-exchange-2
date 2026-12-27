@@ -69,7 +69,8 @@ const RETRY_INTERVAL_MS = 4 * 60 * 1000;
 const FAIL_PAUSE_MS = 30 * 1000;
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000;
 const INTEREST_SPAN_MS = 20 * 60 * 1000;
-const CACHE_TIMEOUT_MS = 10 * 1000;
+const SOURCE_TIMEOUT_MS = 10 * 1000;
+const COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 interface DbQuery {
   ns: string;
@@ -532,8 +533,9 @@ interface Prices {
 }
 
 /**
- * Exile Lens: the prices from the cache, and when it cannot be reached or has
- * none for the league (new leagues, blocked by a provider), from poe.ninja.
+ * Exile Lens: the prices from the cache; when it cannot be reached or has none
+ * for the league (new leagues, blocked by a provider), from poe.ninja; and when
+ * that is blocked too, from the copy in our own repository.
  */
 async function downloadPrices(
   league: string,
@@ -544,12 +546,12 @@ async function downloadPrices(
   try {
     cached = await fetchFromCache(
       cacheLeague,
-      AbortSignal.any([signal, AbortSignal.timeout(CACHE_TIMEOUT_MS)]),
+      AbortSignal.any([signal, AbortSignal.timeout(SOURCE_TIMEOUT_MS)]),
     );
   } catch (e) {
     if (signal.aborted) throw e;
     console.warn(e);
-    return await fetchFromNinja(league, NINJA_CATEGORIES, signal);
+    return await fetchWithoutCache(league, signal);
   }
   const { rates, database, schema } = cached;
   const missing = NINJA_CATEGORIES.filter(
@@ -557,6 +559,28 @@ async function downloadPrices(
   );
   const extra = await fetchFromNinja(league, missing, signal);
   return { rates, database: database.concat(extra.database) };
+}
+
+async function fetchWithoutCache(
+  league: string,
+  signal: AbortSignal,
+): Promise<Prices> {
+  let partial: Prices | undefined;
+  try {
+    const prices = await fetchFromNinja(league, NINJA_CATEGORIES, signal);
+    if (!prices.failed) return prices;
+    partial = prices;
+  } catch (e) {
+    if (signal.aborted) throw e;
+    console.warn(e);
+  }
+  try {
+    return await fetchFromCopy(league, signal);
+  } catch (e) {
+    if (signal.aborted || !partial) throw e;
+    console.warn(e);
+    return partial;
+  }
 }
 
 async function fetchFromCache(cacheLeague: string, signal: AbortSignal) {
@@ -798,10 +822,11 @@ const NINJA_API_TYPES: Record<string, string> = {
   Ultimatum: "SoulCores",
 };
 
-const MAX_FAILED_CATEGORIES = 3;
+const MAX_FAILED_CATEGORIES = 2;
 
 interface NinjaOverview {
-  core: { primary: string; rates: Record<string, number> };
+  // not there when nobody lists such items in the league
+  core?: { primary: string; rates: Record<string, number> };
   lines: Array<{
     id: string | number;
     primaryValue: number;
@@ -820,27 +845,64 @@ interface NinjaOverview {
   items?: Array<{ id: string; name: string; detailsId: string }>;
 }
 
+interface PriceCopy {
+  savedAt: string;
+  overviews: Partial<Record<string, NinjaOverview>>;
+}
+
 // one request after the other, to go easy on poe.ninja
 async function fetchFromNinja(
   league: string,
   categories: NinjaSchemaV1["map"],
   signal: AbortSignal,
-): Promise<Prices> {
-  const database: PriceDatabase = [];
-  let rates: Prices["rates"] = {};
-  let failed = 0;
-  for (const { ns, cx, url, type } of categories) {
+) {
+  return await readCategories(categories, signal, async ({ cx, type }) => {
     const path = cx
       ? "exchange/current/overview"
       : "stash/current/item/overview";
+    return JSON.parse(
+      await fetchText(
+        `poe.ninja/poe2/api/economy/${path}?league=${encodeURIComponent(league)}&type=${NINJA_API_TYPES[type] ?? type}`,
+        AbortSignal.any([signal, AbortSignal.timeout(SOURCE_TIMEOUT_MS)]),
+      ),
+    );
+  });
+}
+
+// poe.ninja's answers of the last half hour, saved by exile-lens's workflow
+// prices.yml (scripts/save-prices.mjs)
+async function fetchFromCopy(league: string, signal: AbortSignal) {
+  const { savedAt, overviews }: PriceCopy = JSON.parse(
+    await fetchText(
+      `raw.githubusercontent.com/vspsecond/exile-lens/prices/poe2/${encodeURIComponent(league)}.json`,
+      signal,
+    ),
+  );
+  if (!(Date.now() - Date.parse(savedAt) < COPY_MAX_AGE_MS)) {
+    throw new Error("the copy of the prices is too old");
+  }
+  const saved = ({ type }: { type: string }) =>
+    overviews[NINJA_API_TYPES[type] ?? type];
+  return await readCategories(
+    NINJA_CATEGORIES.filter(saved),
+    signal,
+    async (category) => saved(category)!,
+  );
+}
+
+async function readCategories(
+  categories: NinjaSchemaV1["map"],
+  signal: AbortSignal,
+  read: (category: NinjaSchemaV1["map"][number]) => Promise<NinjaOverview>,
+): Promise<Prices & { failed: number }> {
+  const database: PriceDatabase = [];
+  let rates: Prices["rates"] = {};
+  let failed = 0;
+  for (const category of categories) {
+    const { ns, cx, url, type } = category;
     try {
-      const overview: NinjaOverview = JSON.parse(
-        await fetchText(
-          `poe.ninja/poe2/api/economy/${path}?league=${encodeURIComponent(league)}&type=${NINJA_API_TYPES[type] ?? type}`,
-          signal,
-        ),
-      );
-      if (type === "Currency") rates = ratesPerDivine(overview.core);
+      const overview = await read(category);
+      if (type === "Currency") rates = ratesPerDivine(overview.core!);
       const lines = toDenseLines(type, overview);
       if (lines) database.push({ ns, cx, url, lines });
     } catch (e) {
@@ -850,14 +912,14 @@ async function fetchFromNinja(
       if (++failed === MAX_FAILED_CATEGORIES) break;
     }
   }
-  return { rates, database };
+  return { rates, database, failed };
 }
 
 // poe.ninja's rates are for its primary currency, which is not always divine
 function ratesPerDivine({
   primary,
   rates,
-}: NinjaOverview["core"]): Prices["rates"] {
+}: NonNullable<NinjaOverview["core"]>): Prices["rates"] {
   if (primary === "divine") return rates;
   if (!rates.divine) return {};
   const perDivine: Prices["rates"] = { [primary]: 1 / rates.divine };
@@ -874,6 +936,7 @@ function toDenseLines(
   type: string,
   overview: NinjaOverview,
 ): string | undefined {
+  if (!overview.core) return undefined;
   const { primary, rates } = overview.core;
   const toDivines = primary === "divine" ? 1 : rates.divine;
   if (!toDivines) return undefined;

@@ -120,7 +120,24 @@ describe("downloadPrices", () => {
     '{"core":{"rates":{"exalted":300},"primary":"divine","secondary":"chaos"},"itemOverviews":[{"type":"Currency","lines":[{"name":"Orb of Alchemy","primaryValue":0.5,"sparkline":{"totalChange":0,"data":[]}}]}]}';
   const asked: string[] = [];
 
-  function answer(cache: () => Response, ninja = (_: string) => true) {
+  const saved = (age: number) =>
+    Response.json({
+      savedAt: new Date(Date.now() - age).toISOString(),
+      overviews: {
+        Currency: {
+          ...exchange,
+          core: { primary: "divine", rates: { exalted: 222 } },
+        },
+        SoulCores: exchange,
+        UniqueWeapons: stash,
+      },
+    });
+
+  function answer(
+    cache: () => Response,
+    ninja = (_: string) => true,
+    copy = () => new Response("", { status: 502 }),
+  ) {
     asked.length = 0;
     vi.mocked(Host.proxy).mockImplementation(async (input) => {
       const url = String(input);
@@ -129,6 +146,7 @@ describe("downloadPrices", () => {
         return Response.json({ schemaVersion: 1, map });
       }
       if (url.startsWith("api.exiledexchange2.dev/")) return cache();
+      if (url.startsWith("raw.githubusercontent.com/")) return copy();
       if (!ninja(url)) return new Response("", { status: 502 });
       return Response.json(url.includes("/stash/") ? stash : exchange);
     });
@@ -164,6 +182,16 @@ describe("downloadPrices", () => {
     expect(asked.some((url) => url.endsWith("type=SoulCores"))).toBe(true);
   });
 
+  it("takes a category without any listing as empty, not as failed", async () => {
+    answer(() => new Response("", { status: 404 }));
+    const { lines } = stash;
+    Object.assign(stash, { core: undefined, lines: [] });
+    const { database } = await download();
+    Object.assign(stash, { core: exchange.core, lines });
+    expect(database).toHaveLength(15);
+    expect(asked.some((url) => url.startsWith("raw."))).toBe(false);
+  });
+
   it("takes from poe.ninja only what the cache lacks", async () => {
     answer(() => new Response(priced));
     const { rates, database } = await download();
@@ -187,7 +215,39 @@ describe("downloadPrices", () => {
     );
     const { database } = await download();
     expect(database).toHaveLength(15);
-    expect(asked.filter((url) => url.includes("/stash/"))).toHaveLength(3);
+    expect(asked.filter((url) => url.includes("/stash/"))).toHaveLength(2);
+  });
+
+  it.each([
+    ["does not answer", () => false],
+    ["answers only in part", (url: string) => !url.includes("/stash/")],
+  ])("takes our copy when poe.ninja %s", async (_, ninja) => {
+    answer(
+      () => new Response("", { status: 502 }),
+      ninja,
+      () => saved(60_000),
+    );
+    const { rates, database } = await download();
+    expect(rates).toEqual({ exalted: 222 });
+    expect(database.map(({ url }) => url)).toContain("soul-cores");
+    expect(asked.at(-1)).toBe(
+      "raw.githubusercontent.com/vspsecond/exile-lens/prices/poe2/New%20League.json",
+    );
+  });
+
+  it("does not take a copy of days ago", async () => {
+    answer(
+      () => new Response("", { status: 502 }),
+      () => false,
+      () => saved(25 * 60 * 60_000),
+    );
+    await expect(download()).rejects.toThrow("too old");
+  });
+
+  it("leaves poe.ninja and our copy alone while the cache answers", async () => {
+    answer(() => new Response(priced));
+    await download();
+    expect(asked.some((url) => url.startsWith("raw."))).toBe(false);
   });
 
   it("fails when neither answers", async () => {
