@@ -647,7 +647,8 @@
     "config_not_saved": "Your settings could not be saved. Changes will be lost when Exile Lens closes.",
     "config_reset": "Your settings could not be read, so Exile Lens started with the defaults. The old file was kept.",
     "overlay_restarted": "The overlay stopped working and was started again.",
-    "league_changed": "{0} is no longer on the trade site. Prices are now for {1}."
+    "league_changed": "{0} is no longer on the trade site. Prices are now for {1}.",
+    "prices_failed": "Prices from poe.ninja could not be loaded, so you see \"?\" instead. Your internet provider, VPN or firewall may be blocking the site. The next price check tries again."
   },
   "map_timer": {
     "title": "Map timer",

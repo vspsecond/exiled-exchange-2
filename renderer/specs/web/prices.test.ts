@@ -2,6 +2,7 @@ import { __testExports, NinjaSchema } from "@/web/background/Prices";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
+import { Host } from "@/web/background/IPC";
 
 describe("useTradeApi", () => {
   beforeEach(async () => {
@@ -77,5 +78,136 @@ describe("useTradeApi", () => {
     expect(entry.volumePrimaryValue).toBeCloseTo(20);
     expect(entry.detailsId).toBe("incurable-hide");
     expect(lines.startsWith('{"type":"Forgemarks"')).toBe(true);
+  });
+});
+
+describe("downloadPrices", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const LEAGUE = "New League";
+  const exchange = {
+    core: { primary: "divine", rates: { exalted: 350, chaos: 24 } },
+    lines: [{ id: "alch", primaryValue: 0.004 }],
+    items: [
+      { id: "alch", name: "Orb of Alchemy", detailsId: "orb-of-alchemy" },
+    ],
+  };
+  const stash = {
+    core: exchange.core,
+    lines: [
+      {
+        id: 730,
+        name: "Mageblood",
+        baseType: "Utility Belt",
+        detailsId: "mageblood-utility-belt",
+        primaryValue: 465,
+        sparkLine: { totalChange: 1, data: [0, 1] },
+      },
+      {
+        id: 733,
+        name: "Abyss Tablet",
+        baseType: "Abyss Tablet",
+        variant: "Normal",
+        detailsId: "abyss-tablet-normal",
+        primaryValue: 0.4,
+      },
+    ],
+  };
+  const map = [{ ns: "ITEM", cx: true, url: "currency", type: "Currency" }];
+  const priced =
+    '{"core":{"rates":{"exalted":300},"primary":"divine","secondary":"chaos"},"itemOverviews":[{"type":"Currency","lines":[{"name":"Orb of Alchemy","primaryValue":0.5,"sparkline":{"totalChange":0,"data":[]}}]}]}';
+  const asked: string[] = [];
+
+  function answer(cache: () => Response, ninja = (_: string) => true) {
+    asked.length = 0;
+    vi.mocked(Host.proxy).mockImplementation(async (input) => {
+      const url = String(input);
+      asked.push(url);
+      if (url.endsWith("namespaceMap.json")) {
+        return Response.json({ schemaVersion: 1, map });
+      }
+      if (url.startsWith("api.exiledexchange2.dev/")) return cache();
+      if (!ninja(url)) return new Response("", { status: 502 });
+      return Response.json(url.includes("/stash/") ? stash : exchange);
+    });
+  }
+  const download = (signal = new AbortController().signal) =>
+    __testExports.downloadPrices(LEAGUE, LEAGUE, signal);
+
+  it.each([
+    ["is blocked", () => new Response("", { status: 502 })],
+    ["does not have the league", () => new Response("", { status: 404 })],
+    [
+      "has no prices yet",
+      () =>
+        new Response(
+          '{"core":{"rates":{},"primary":"divine","secondary":"chaos"},"itemOverviews":[{"type":"Currency","lines":[]}]}',
+        ),
+    ],
+  ])("asks poe.ninja when the cache %s", async (_, cache) => {
+    answer(cache);
+    const { rates, database } = await download();
+    expect(rates).toEqual({ exalted: 350, chaos: 24 });
+    expect(database).toHaveLength(24);
+    const text = database.map(({ lines }) => lines).join();
+    // what findPriceByQuery searches for
+    expect(text).toContain('{"name":"Orb of Alchemy","primaryValue":0.004,');
+    expect(text).toContain(
+      '{"name":"Mageblood","variant":"Utility Belt","primaryValue":465,',
+    );
+    expect(text).toContain(
+      '{"name":"Abyss Tablet","variant":"Normal","primaryValue":0.4,',
+    );
+    expect(asked.some((url) => url.includes("league=New%20League"))).toBe(true);
+    expect(asked.some((url) => url.endsWith("type=SoulCores"))).toBe(true);
+  });
+
+  it("takes from poe.ninja only what the cache lacks", async () => {
+    answer(() => new Response(priced));
+    const { rates, database } = await download();
+    expect(rates).toEqual({ exalted: 300 });
+    expect(database).toHaveLength(24);
+    expect(asked.some((url) => url.endsWith("type=Currency"))).toBe(false);
+  });
+
+  it("never takes an answer from the browser's cache unasked", async () => {
+    answer(() => new Response("", { status: 404 }));
+    await download();
+    for (const [, init] of vi.mocked(Host.proxy).mock.calls) {
+      expect(init?.cache).toBe("no-cache");
+    }
+  });
+
+  it("keeps the other prices when categories fail, and gives up soon", async () => {
+    answer(
+      () => new Response("", { status: 502 }),
+      (url) => !url.includes("/stash/"),
+    );
+    const { database } = await download();
+    expect(database).toHaveLength(15);
+    expect(asked.filter((url) => url.includes("/stash/"))).toHaveLength(3);
+  });
+
+  it("fails when neither answers", async () => {
+    answer(
+      () => new Response("", { status: 502 }),
+      () => false,
+    );
+    await expect(download()).rejects.toThrow("HTTP 502");
+    expect(asked.filter((url) => url.startsWith("poe.ninja"))).toHaveLength(1);
+  });
+
+  it("converts rates of a league whose primary currency is not divine", async () => {
+    answer(() => new Response("", { status: 404 }));
+    const { core } = exchange;
+    exchange.core = {
+      primary: "exalted",
+      rates: { divine: 0.02, chaos: 0.5 },
+    } as never;
+    const { rates } = await download();
+    exchange.core = core;
+    expect(rates).toEqual({ exalted: 50, chaos: 25 });
   });
 });

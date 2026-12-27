@@ -2,6 +2,7 @@ import { shallowRef, watch, readonly, computed } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { Host } from "@/web/background/IPC";
 import { useLeagues } from "./Leagues";
+import { useNotices } from "./notices";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import {
@@ -68,6 +69,7 @@ const RETRY_INTERVAL_MS = 4 * 60 * 1000;
 const FAIL_PAUSE_MS = 30 * 1000;
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000;
 const INTEREST_SPAN_MS = 20 * 60 * 1000;
+const CACHE_TIMEOUT_MS = 10 * 1000;
 
 interface DbQuery {
   ns: string;
@@ -163,6 +165,7 @@ export const usePoeninja = createGlobalState(() => {
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
   let lastFailTime = 0;
+  let failureShown = false;
 
   // the currency that `xchgRate` counts: the rate can fall back to exalted
   const rateCurrency = computed(
@@ -212,32 +215,15 @@ export const usePoeninja = createGlobalState(() => {
         selectedCoreCurrencyId.value = "exalted";
       }
 
-      const ninjaSchema: NinjaSchema = JSON.parse(
-        await Host.proxy(
-          "api.exiledexchange2.dev/proxy/data/namespaceMap.json",
-          {
-            signal: controller.signal,
-          },
-        ).then(readText),
-      );
-      const response = await Host.proxy(
-        `api.exiledexchange2.dev/proxy/${selectedLeagueToUrl(true)}/overviewData.json`,
-        {
-          signal: controller.signal,
-        },
-      );
-      const jsonBlob = await readText(response);
-
-      const ninjaXchg = parseXchg(jsonBlob);
-
-      const database = splitJsonBlob(jsonBlob, ninjaSchema).concat(
-        await fetchMissingExchanges(league.id, ninjaSchema, controller.signal),
+      const { rates: divineRates, database } = await downloadPrices(
+        league.id,
+        selectedLeagueToUrl(true),
+        controller.signal,
       );
       if (!database.length) throw new Error("the price data is empty");
       PRICES_DB = database;
 
       // TODO: update to search for requested currency instead of divine
-      const divineRates = ninjaXchg.rates;
       const preferred = selectedCoreCurrency.value;
       ratesOfDivine.value = {
         exalted: divineRates?.exalted,
@@ -262,11 +248,18 @@ export const usePoeninja = createGlobalState(() => {
       priceCache = new Map<string, CurrencyValue>();
 
       lastUpdateTime = Date.now();
+      failureShown = false;
     } catch (e) {
       // replaced by a newer download (another league or currency)
       if (downloadController !== controller) return;
       lastFailTime = Date.now();
       console.warn(e);
+      // Exile Lens: say once why a price check shows "?" instead of prices
+      const isWanted = Date.now() - lastInterestTime < INTEREST_SPAN_MS;
+      if (isWanted && !PRICES_DB.length && !failureShown) {
+        failureShown = true;
+        useNotices().notify("prices_failed");
+      }
     } finally {
       if (downloadController === controller) isLoading.value = false;
     }
@@ -525,6 +518,66 @@ export const usePoeninja = createGlobalState(() => {
   };
 });
 
+// Exile Lens: the cache answers "not found" and its price files with a max-age
+// of 4 hours; without `no-cache` every retry and update reads the old answer
+// from the browser's cache.
+async function fetchText(url: string, signal: AbortSignal): Promise<string> {
+  return await Host.proxy(url, { signal, cache: "no-cache" }).then(readText);
+}
+
+interface Prices {
+  /** how many of each currency one divine buys */
+  rates: Record<string, number>;
+  database: PriceDatabase;
+}
+
+/**
+ * Exile Lens: the prices from the cache, and when it cannot be reached or has
+ * none for the league (new leagues, blocked by a provider), from poe.ninja.
+ */
+async function downloadPrices(
+  league: string,
+  cacheLeague: string,
+  signal: AbortSignal,
+): Promise<Prices> {
+  let cached: Prices & { schema: NinjaSchema };
+  try {
+    cached = await fetchFromCache(
+      cacheLeague,
+      AbortSignal.any([signal, AbortSignal.timeout(CACHE_TIMEOUT_MS)]),
+    );
+  } catch (e) {
+    if (signal.aborted) throw e;
+    console.warn(e);
+    return await fetchFromNinja(league, NINJA_CATEGORIES, signal);
+  }
+  const { rates, database, schema } = cached;
+  const missing = NINJA_CATEGORIES.filter(
+    ({ type }) => !schema.map.some((entry) => entry.type === type),
+  );
+  const extra = await fetchFromNinja(league, missing, signal);
+  return { rates, database: database.concat(extra.database) };
+}
+
+async function fetchFromCache(cacheLeague: string, signal: AbortSignal) {
+  const schema: NinjaSchema = JSON.parse(
+    await fetchText(
+      "api.exiledexchange2.dev/proxy/data/namespaceMap.json",
+      signal,
+    ),
+  );
+  const jsonBlob = await fetchText(
+    `api.exiledexchange2.dev/proxy/${cacheLeague}/overviewData.json`,
+    signal,
+  );
+  const { rates } = parseXchg(jsonBlob);
+  const database = splitJsonBlob(jsonBlob, schema);
+  if (!database.some(({ lines }) => lines.includes('"primaryValue":'))) {
+    throw new Error("the price cache is empty");
+  }
+  return { rates, database, schema };
+}
+
 async function readText(response: Response): Promise<string> {
   if (!response.ok) throw new Error(`prices: HTTP ${response.status}`);
   return await response.text();
@@ -589,82 +642,269 @@ function splitJsonBlob(jsonBlob: string, schema: NinjaSchema): PriceDatabase {
   return database;
 }
 
-// Exile Lens: poe.ninja exchange categories that the namespace map of
-// api.exiledexchange2.dev does not list yet (a new league's currency), read
-// from poe.ninja itself until the cache has them. `type` is the category in
-// poe.ninja's API, `url` its page on poe.ninja (see poe.ninja's sitemap).
-const EXTRA_NINJA_EXCHANGES: NinjaSchemaV1["map"] = [
+// Exile Lens: every category of poe.ninja, to read them from poe.ninja itself
+// when the cache does not answer, or lacks one (a new league's currency).
+// `type` is the category in the cache, `url` its page on poe.ninja (see
+// poe.ninja's sitemap). Currency comes first: it has the exchange rates.
+const NINJA_CATEGORIES: NinjaSchemaV1["map"] = [
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "currency",
+    type: "Currency",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "fragments",
+    type: "Fragments",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "abyssal-bones",
+    type: "Abyss",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "uncut-gems",
+    type: "UncutGems",
+  },
+  {
+    ns: "GEM",
+    cx: true,
+    url: "lineage-support-gems",
+    type: "LineageSupportGems",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "essences",
+    type: "Essences",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "soul-cores",
+    type: "Ultimatum",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "idols",
+    type: "Idols",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "runes",
+    type: "Runes",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "omens",
+    type: "Ritual",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "expedition",
+    type: "Expedition",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "liquid-emotions",
+    type: "Delirium",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "breach-catalyst",
+    type: "Breach",
+  },
+  {
+    ns: "ITEM",
+    cx: true,
+    url: "verisium",
+    type: "Verisium",
+  },
   {
     ns: "ITEM",
     cx: true,
     url: "forgemarks-and-bloodmarks",
     type: "Forgemarks",
   },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-weapons",
+    type: "UniqueWeapons",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-armours",
+    type: "UniqueArmours",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-accessories",
+    type: "UniqueAccessories",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-flasks",
+    type: "UniqueFlasks",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-charms",
+    type: "UniqueCharms",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-jewels",
+    type: "UniqueJewels",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-tablets",
+    type: "UniqueTablets",
+  },
+  {
+    ns: "UNIQUE",
+    cx: false,
+    url: "unique-relics",
+    type: "UniqueSanctumRelics",
+  },
+  {
+    ns: "ITEM",
+    cx: false,
+    url: "precursor-tablets",
+    type: "PrecursorTablets",
+  },
 ];
 
-interface NinjaExchangeOverview {
+// categories that have another name in poe.ninja's API than in the cache
+const NINJA_API_TYPES: Record<string, string> = {
+  Ultimatum: "SoulCores",
+};
+
+const MAX_FAILED_CATEGORIES = 3;
+
+interface NinjaOverview {
   core: { primary: string; rates: Record<string, number> };
   lines: Array<{
-    id: string;
+    id: string | number;
     primaryValue: number;
+    // the currency exchange: the name is in `items`
     volumePrimaryValue?: number;
     maxVolumeCurrency?: string;
     maxVolumeRate?: number;
-    sparkline?: NinjaDenseExchangeInfo["sparkline"];
+    sparkline?: NinjaDenseStashInfo["sparkline"];
+    // listed items
+    name?: string;
+    baseType?: string;
+    variant?: string;
+    detailsId?: string;
+    sparkLine?: NinjaDenseStashInfo["sparkline"];
   }>;
-  items: Array<{ id: string; name: string; detailsId: string }>;
+  items?: Array<{ id: string; name: string; detailsId: string }>;
 }
 
-async function fetchMissingExchanges(
+// one request after the other, to go easy on poe.ninja
+async function fetchFromNinja(
   league: string,
-  schema: NinjaSchema,
+  categories: NinjaSchemaV1["map"],
   signal: AbortSignal,
-): Promise<PriceDatabase> {
+): Promise<Prices> {
   const database: PriceDatabase = [];
-  for (const extra of EXTRA_NINJA_EXCHANGES) {
-    if (schema.map.some((entry) => entry.type === extra.type)) continue;
+  let rates: Prices["rates"] = {};
+  let failed = 0;
+  for (const { ns, cx, url, type } of categories) {
+    const path = cx
+      ? "exchange/current/overview"
+      : "stash/current/item/overview";
     try {
-      const response = await Host.proxy(
-        `poe.ninja/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${extra.type}`,
-        { signal },
+      const overview: NinjaOverview = JSON.parse(
+        await fetchText(
+          `poe.ninja/poe2/api/economy/${path}?league=${encodeURIComponent(league)}&type=${NINJA_API_TYPES[type] ?? type}`,
+          signal,
+        ),
       );
-      const lines = toDenseLines(extra.type, await response.json());
-      if (lines) {
-        database.push({ ns: extra.ns, cx: extra.cx, url: extra.url, lines });
-      }
+      if (type === "Currency") rates = ratesPerDivine(overview.core);
+      const lines = toDenseLines(type, overview);
+      if (lines) database.push({ ns, cx, url, lines });
     } catch (e) {
-      if (signal.aborted) throw e;
+      // without the exchange rates the other prices are of little use
+      if (signal.aborted || type === "Currency") throw e;
       console.warn(e);
+      if (++failed === MAX_FAILED_CATEGORIES) break;
     }
   }
-  return database;
+  return { rates, database };
+}
+
+// poe.ninja's rates are for its primary currency, which is not always divine
+function ratesPerDivine({
+  primary,
+  rates,
+}: NinjaOverview["core"]): Prices["rates"] {
+  if (primary === "divine") return rates;
+  if (!rates.divine) return {};
+  const perDivine: Prices["rates"] = { [primary]: 1 / rates.divine };
+  for (const [id, rate] of Object.entries(rates)) {
+    if (id !== "divine") perDivine[id] = rate / rates.divine;
+  }
+  return perDivine;
 }
 
 // The overview in the cache's form, which findPriceByQuery searches as text:
-// `name` and `primaryValue` first, `sparkline` last, values in divines (the
-// cache's primary currency; poe.ninja's is exalted in some leagues)
+// `name`, `variant` and `primaryValue` first, `sparkline` last, values in
+// divines (the cache's primary currency; poe.ninja's is exalted in some leagues)
 function toDenseLines(
   type: string,
-  overview: NinjaExchangeOverview,
+  overview: NinjaOverview,
 ): string | undefined {
   const { primary, rates } = overview.core;
   const toDivines = primary === "divine" ? 1 : rates.divine;
   if (!toDivines) return undefined;
 
-  const items = new Map(overview.items.map((item) => [item.id, item]));
-  const lines: NinjaDenseExchangeInfo[] = [];
+  const items = new Map(overview.items?.map((item) => [item.id, item]));
+  const lines: Array<NinjaDenseExchangeInfo | NinjaDenseStashInfo> = [];
   for (const line of overview.lines) {
-    const item = items.get(line.id);
+    const primaryValue = line.primaryValue * toDivines;
+    const sparkline = line.sparkline ??
+      line.sparkLine ?? { totalChange: 0, data: [] };
+    if (line.name && line.detailsId) {
+      lines.push({
+        name: line.name,
+        variant: line.variant ?? line.baseType,
+        primaryValue,
+        detailsId: line.detailsId,
+        sparkline,
+      });
+      continue;
+    }
+    const item = items.get(String(line.id));
     if (!item) continue;
     lines.push({
       name: item.name,
-      primaryValue: line.primaryValue * toDivines,
+      primaryValue,
       detailsId: item.detailsId,
-      id: line.id,
+      id: item.id,
       volumePrimaryValue: (line.volumePrimaryValue ?? 0) * toDivines,
       maxVolumeCurrency: line.maxVolumeCurrency ?? "",
       maxVolumeRate: line.maxVolumeRate ?? 0,
-      sparkline: line.sparkline ?? { totalChange: 0, data: [] },
+      sparkline,
     });
   }
   return JSON.stringify({ type, lines });
@@ -724,4 +964,5 @@ export const __testExports = {
   parseXchg,
   splitJsonBlob,
   toDenseLines,
+  downloadPrices,
 };
